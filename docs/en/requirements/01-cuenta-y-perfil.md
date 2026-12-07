@@ -3,16 +3,16 @@
 
 # 1. Account, session and profile
 
-[← Requirements index](../../es/REQUISITOS_FUNCIONALES_Y_ACEPTACION.md)
+[← SRS Index](../../es/REQUISITOS_FUNCIONALES_Y_ACEPTACION.md)
 
 ## Functional requirements
 
 | Id | Requirement | Priority |
 | --- | --- | --- |
-| FR-1.01 | The user can create an account with username and password in the own backend. | Must |
+| FR-1.01 | The user can create an account with a username and password on the app's own backend. | Must |
 | FR-1.02 | The user can log in and receives a JWT access token. | Must |
-| FR-1.03 | The session persists across reloads and browser closes for 30 days without asking for the password again. | Must |
-| FR-1.04 | The user can log out from the account menu. | Must |
+| FR-1.03 | The session persists across page reloads and browser restarts for 30 days without asking for the password again. | Must |
+| FR-1.04 | The user can sign out from the account menu. | Must |
 | FR-1.05 | The first time they enter, the user goes through a wizard that asks for name (optional), weight and height, and can add waist, chest and leg. | Must |
 | FR-1.06 | The wizard calculates and shows the BMI and its category before finishing. | Should |
 | FR-1.07 | The user can edit their name, weight and height in Profile; the BMI is recalculated. | Must |
@@ -45,7 +45,7 @@
 
 ### AC-1.2: Lockout after failed attempts
 - **Given** a registered user.
-- **When** the password fails 5 times in a row.
+- **When** they enter the wrong password 5 times in a row.
 - **Then** the sixth attempt, even if the password is correct, is rejected for 15 minutes.
 - *Automated:* `ApiIntegrationTest.loginFailsWithWrongPasswordAndLocksAfterRepeatedFailures`.
 
@@ -78,7 +78,7 @@
 - **When** they enter 78 kg and 178 cm and continue.
 - **Then** they see a BMI of 24.6 ("normal") and, when they press Start, they reach Home with the profile saved.
 - **And** the profile is not saved until they press Start on the last step: pressing Next never sends it before showing the BMI.
-- *The formula is automated in* `calculations.test.js › calculateImc` *and* `classifyImc`*. The full flow, verified with browser test (17/11/2026).*
+- *The formula is automated in* `calculations.test.js › calculateImc` *and* `classifyImc`*. The full flow was verified with a browser test (17/11/2026).*
 
 ### AC-1.8: Measurements
 - **Given** a user in Profile.
@@ -87,7 +87,7 @@
 - **And** if they add a measurement without weight, the app marks it as an error and does not save it.
 - *Manual.*
 
-### AC-1.9: Log out
-- **When** the user presses Log out in the account menu.
+### AC-1.9: Sign out
+- **When** the user presses Sign out in the account menu.
 - **Then** they return to the login screen, and reloading the page does not recover the session.
 - *Manual.*
