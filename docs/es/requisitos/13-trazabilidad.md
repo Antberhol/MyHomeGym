@@ -30,6 +30,7 @@ Cuatro matrices: de los objetivos a los casos de uso, de los casos de uso a los 
 | CU-20 |  |  |  |  |  |  | ● |  |
 | CU-21 |  |  | ● |  |  |  |  | ● |
 | CU-22 |  |  |  |  | ● |  |  |  |
+| CU-23 | ● |  |  |  |  |  | ● |  |
 
 Todos los objetivos están cubiertos por al menos un caso de uso. OBJ-08 (móvil e idiomas) se cubre sobre todo con requisitos no funcionales (RNF-3.x, RNF-7.03).
 
@@ -59,6 +60,7 @@ Todos los objetivos están cubiertos por al menos un caso de uso. OBJ-08 (móvil
 | CU-20 | FR-6.06 |
 | CU-21 | FR-6.07, FR-6.08, FR-6.09, FR-6.10 |
 | CU-22 | FR-6.07 |
+| CU-23 | FR-1.10, FR-1.11 |
 
 Requisitos funcionales sin caso de uso: FR-6.11. FR-6.11 (instalar como PWA) se trata como requisito de plataforma y se verifica con RNF-7.03.
 
@@ -94,6 +96,10 @@ Requisitos funcionales sin caso de uso: FR-6.11. FR-6.11 (instalar como PWA) se 
 | `AccountSecurityTest.passwordsOfUpTo128CharactersWorkAndEveryCharacterCounts` | AC-1.13, RN-1.02 |
 | `AccountSecurityTest.passwordsSavedByEarlierVersionsStillWork` | AC-1.13, RN-1.02, RNF-1.02 |
 | `AccountSecurityTest.expiredRefreshTokensAreDeletedButRevokedOnesAreKeptToDetectReuse` | RN-1.07, RN-1.13 |
+| `AccountManagementApiTest.changingThePasswordClosesEveryOtherSessionAtOnceAndKeepsThisOne` | AC-1.14, RN-1.07, RN-1.16 |
+| `AccountManagementApiTest.aWrongCurrentPasswordChangesNothingAndCountsAsAFailedAttempt` | AC-1.15, RN-1.03, RN-1.15, RNF-1.06 |
+| `AccountManagementApiTest.theNewPasswordFollowsTheSameRulesAndBothActionsNeedASession` | RN-1.02, RN-1.16, RNF-1.04 |
+| `AccountManagementApiTest.deletingTheAccountRemovesEveryTraceAndNothingFromOthers` | AC-1.16, RN-1.17, RNF-1.05, RNF-2.01 |
 | `ErrorHandlingApiTest` (11 casos) | AC-6.13, RN-6.11, RN-6.15, RNF-1.08, RNF-2.01 |
 | `BackupMergeTest` (3 casos) | RN-6.03, RNF-5.06 |
 | `HttpDeliveryTest` (4 casos) | RNF-1.10, RNF-5.07 |
@@ -116,6 +122,7 @@ Requisitos funcionales sin caso de uso: FR-6.11. FR-6.11 (instalar como PWA) se 
 | `workout-session-storage.test.js` (4 casos) | AC-3.13, AC-3.15, RN-3.08, RN-3.13, RN-6.14 |
 | `finish-workout.test.js` (2 casos) | AC-3.14, RN-3.14, RN-4.15, RNF-2.03 |
 | `onboarding-and-dialogs.test.jsx` (5 casos) | AC-1.10, RN-1.14, RNF-3.09 |
+| `account.test.jsx` (5 casos) | AC-1.14, AC-1.15, AC-1.16, RN-1.15, RN-1.16, RN-1.17 |
 | `npm run check:i18n` | AC-6.7, RN-6.09, RNF-6.05 |
 
 ## 13.4 Cobertura de las reglas de negocio
@@ -136,6 +143,9 @@ Requisitos funcionales sin caso de uso: FR-6.11. FR-6.11 (instalar como PWA) se 
 | RN-1.12 | Automatizada (session.test.js) |
 | RN-1.13 | Automatizada (AccountSecurityTest) |
 | RN-1.14 | Automatizada (onboarding-and-dialogs.test.jsx) |
+| RN-1.15 | Automatizada (AccountManagementApiTest, account.test.jsx) |
+| RN-1.16 | Automatizada (AccountManagementApiTest, account.test.jsx) |
+| RN-1.17 | Automatizada (AccountManagementApiTest, account.test.jsx) |
 | RN-2.01 | Automatizada (workout-rules.test.js) |
 | RN-2.02 | Automatizada (ui-rules.test.js) |
 | RN-2.03 | Automatizada (ui-rules.test.js) |
@@ -205,7 +215,7 @@ Requisitos funcionales sin caso de uso: FR-6.11. FR-6.11 (instalar como PWA) se 
 | RN-6.14 | Automatizada (browser-cache.test.js, workout-session-storage.test.js) |
 | RN-6.15 | Automatizada (ErrorHandlingApiTest) |
 
-**71 de 82 reglas** tienen al menos un test automático. Las 11 restantes se comprueban con pruebas de aceptación manuales.
+**74 de 85 reglas** tienen al menos un test automático. Las 11 restantes se comprueban con pruebas de aceptación manuales.
 
 ## 13.5 Cobertura de las pruebas de aceptación
 
@@ -224,6 +234,9 @@ Requisitos funcionales sin caso de uso: FR-6.11. FR-6.11 (instalar como PWA) se 
 | AC-1.11 | Automatizada |
 | AC-1.12 | Automatizada |
 | AC-1.13 | Automatizada |
+| AC-1.14 | Automatizada |
+| AC-1.15 | Automatizada |
+| AC-1.16 | Automatizada |
 | AC-2.1 | Manual |
 | AC-2.2 | Manual |
 | AC-2.3 | Manual |
@@ -281,4 +294,4 @@ Requisitos funcionales sin caso de uso: FR-6.11. FR-6.11 (instalar como PWA) se 
 | AC-6.12 | Automatizada |
 | AC-6.13 | Automatizada |
 
-**52 de 69 pruebas** están automatizadas o verificadas con una prueba de navegador.
+**55 de 72 pruebas** están automatizadas o verificadas con una prueba de navegador.

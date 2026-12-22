@@ -15,7 +15,7 @@
 
 ## 8.2 Diagramas de casos de uso
 
-Los 22 casos de uso se dividen en tres diagramas para que se lean bien en pantalla y en papel. Las personas (visitante y usuario) están a la izquierda; el reloj, los servicios externos y el navegador, a la derecha. Los mismos diagramas, como imagen, están en [Diagramas](../DIAGRAMAS.md).
+Los 23 casos de uso se dividen en tres diagramas para que se lean bien en pantalla y en papel. Las personas (visitante y usuario) están a la izquierda; el reloj, los servicios externos y el navegador, a la derecha. Los mismos diagramas, como imagen, están en [Diagramas](../DIAGRAMAS.md).
 
 ### 8.2.1 Cuenta y planificación
 
@@ -27,6 +27,7 @@ flowchart LR
     CU01([CU-01 Registrarse])
     CU02([CU-02 Iniciar sesión])
     CU03([CU-03 Cerrar sesión])
+    CU23([CU-23 Gestionar la cuenta])
     CU04([CU-04 Asistente inicial])
     CU05([CU-05 Perfil y mediciones])
     CU06([CU-06 Gestionar rutinas])
@@ -35,7 +36,7 @@ flowchart LR
     CU09([CU-09 Carpetas de rutinas])
   end
   V --- CU01 & CU02
-  U --- CU03 & CU04 & CU05 & CU06 & CU07 & CU08 & CU09
+  U --- CU03 & CU23 & CU04 & CU05 & CU06 & CU07 & CU08 & CU09
 ```
 
 ### 8.2.2 Entrenamiento y análisis
@@ -108,5 +109,6 @@ flowchart LR
 | CU-20 | Borrar todos mis datos | Usuario | Elimina todos sus datos conservando la cuenta. | OBJ-07 | Must | Rara |
 | CU-21 | Configurar avisos e idioma | Usuario | Activa avisos, elige la hora del aviso de racha y cambia el idioma. | OBJ-03, OBJ-08 | Should | Ocasional |
 | CU-22 | Recibir el aviso de racha | Reloj del sistema | Avisa al usuario de que su racha está en peligro. | OBJ-05 | Could | Como mucho una vez al día |
+| CU-23 | Gestionar la cuenta | Usuario | Cambia su contraseña o borra la cuenta con todos sus datos. | OBJ-01, OBJ-07 | Must | Rara |
 
 Los casos de uso principales están detallados en [09-casos-de-uso-detallados.md](09-casos-de-uso-detallados.md). El resto son operaciones de alta, baja y modificación cuyo detalle está en sus requisitos funcionales y pruebas de aceptación.

@@ -16,6 +16,8 @@ Todos los cambios relevantes de MyHomeGym. El formato sigue [Keep a Changelog](h
 - Spring Boot 3.5.16.
 
 ### Añadido
+- **Cambiar la contraseña**, en Configuración. Cierra al momento la sesión en los demás dispositivos (FR-1.10).
+- **Borrar la cuenta** con todos sus datos, en Configuración (FR-1.11).
 - Decisiones de arquitectura (ADR) en español y en inglés: `docs/es/adr/` y `docs/en/adr/`.
 - Traducción al inglés del módulo 00 de requisitos (docs/en/requirements/00-introduccion.md).
 - Traducción al inglés del módulo 01 de requisitos (docs/en/requirements/01-cuenta-y-perfil.md).

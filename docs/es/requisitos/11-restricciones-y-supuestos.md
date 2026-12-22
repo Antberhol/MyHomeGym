@@ -63,7 +63,7 @@ Requisitos **propuestos**, aún no implementados. Están decididos por el autor,
 | EVO-04 | En la versión de Android, los avisos, la vibración, la pantalla siempre encendida durante el entreno, el gesto de atrás y la exportación de ficheros usarán las APIs nativas. | Should | Propuesto |
 | EVO-05 | El código se publicará bajo una licencia libre que obligue a mantener la autoría y a publicar las modificaciones que se distribuyan. | Could | **Implementado** (GPL-3.0-or-later, ficheros `LICENSE` y `NOTICE`). Falta publicar el repositorio. |
 
-Con EVO-02 dejan de aplicar en Android: RI-01, FR-1.01 a FR-1.04, RN-1.01 a RN-1.08 y SUP-02. OBJ-07 se cumple guardando los datos en el móvil en lugar del servidor.
+Con EVO-02 dejan de aplicar en Android: RI-01, FR-1.01 a FR-1.04, FR-1.10, FR-1.11, RN-1.01 a RN-1.08, RN-1.11 a RN-1.13, RN-1.15 a RN-1.17 y SUP-02. OBJ-07 se cumple guardando los datos en el móvil en lugar del servidor.
 
 ## 11.6 Mejoras detectadas
 

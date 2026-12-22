@@ -23,5 +23,6 @@ No abras una issue pública con los detalles. Usa **Security → Report a vulner
 ## Recomendaciones de uso
 
 - Por defecto sirve HTTP en el puerto 8080, pensado para tu equipo o tu red de casa. HTTP no va cifrado: quien esté en la misma red podría ver lo que envías, también la contraseña, así que no uses la app así en una wifi pública. Para exponerla a internet, ponla detrás de HTTPS (un proxy inverso) y arranca con `APP_COOKIES_SECURE=true`.
+- Si crees que alguien conoce tu contraseña, cámbiala en Configuración: las demás sesiones se cierran al momento.
 - Haz copias de seguridad de la carpeta `data/` o exporta la copia en JSON desde la app. No compartas `jwt-secret.key`.
 - El `.jar` de cada release lo construye GitHub Actions a partir de la etiqueta publicada; comprueba la descarga con su fichero `.sha256`.

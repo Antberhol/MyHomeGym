@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| **Versión** | 2.4 |
+| **Versión** | 2.5 |
 | **Fecha** | 22 de diciembre de 2026 |
 | **Autor** | Antonio M. Bernaza Holgado |
 | **Estado** | Aprobada para la versión 1.0.0-beta.1, con los cambios aún sin publicar de la siguiente. Incluye la evolución prevista a Android (propuesta). |
@@ -15,10 +15,10 @@ Qué debe hacer MyHomeGym, con qué reglas y con qué calidad, y cómo se compru
 | # | Sección | Contiene |
 | --- | --- | --- |
 | 0 | [Introducción, contexto y objetivos](requisitos/00-introduccion.md) | Propósito, alcance, referencias, convenciones, problema, interesados y 8 objetivos |
-| 8 | [Actores y casos de uso](requisitos/08-actores-y-casos-de-uso.md) | 6 actores, tres diagramas y catálogo de 22 casos de uso |
+| 8 | [Actores y casos de uso](requisitos/08-actores-y-casos-de-uso.md) | 6 actores, tres diagramas y catálogo de 23 casos de uso |
 | 9 | [Casos de uso detallados](requisitos/09-casos-de-uso-detallados.md) | Secuencia normal, alternativas y excepciones de los 7 casos principales |
 | 10 | [Requisitos de información](requisitos/10-requisitos-de-informacion.md) | 14 requisitos de información y diagrama entidad-relación |
-| 1 | [Cuenta, sesión y perfil](requisitos/01-cuenta-y-perfil.md) | 9 FR, 14 RN, 13 AC |
+| 1 | [Cuenta, sesión y perfil](requisitos/01-cuenta-y-perfil.md) | 11 FR, 17 RN, 16 AC |
 | 2 | [Rutinas](requisitos/02-rutinas.md) | 11 FR, 10 RN, 9 AC |
 | 3 | [Entrenamiento](requisitos/03-entrenamiento.md) | 19 FR, 14 RN, 15 AC |
 | 4 | [Inicio, progreso, récords y mapa muscular](requisitos/04-progreso.md) | 14 FR, 16 RN, 10 AC |
@@ -37,14 +37,14 @@ Qué debe hacer MyHomeGym, con qué reglas y con qué calidad, y cómo se compru
 | --- | --- |
 | Objetivos (OBJ) | 8 |
 | Actores (ACT) | 6 |
-| Casos de uso (CU) | 22, de ellos 7 detallados |
+| Casos de uso (CU) | 23, de ellos 7 detallados |
 | Requisitos de información (RI) | 14 |
-| Requisitos funcionales (FR) | 73 |
-| Reglas de negocio (RN) | 82, de ellas **71 con test automático** |
-| Pruebas de aceptación (AC) | 69, de ellas **52 automatizadas o verificadas en navegador** |
+| Requisitos funcionales (FR) | 75 |
+| Reglas de negocio (RN) | 85, de ellas **74 con test automático** |
+| Pruebas de aceptación (AC) | 72, de ellas **55 automatizadas o verificadas en navegador** |
 | Requisitos no funcionales (RNF) | 49 |
 | Restricciones / supuestos / evolución | 13 / 6 / 5 |
-| Tests automáticos | 153 del frontend y 55 del backend |
+| Tests automáticos | 158 del frontend y 59 del backend |
 
 ## Cómo se relaciona todo
 
@@ -87,6 +87,7 @@ Cada objetivo se realiza con casos de uso; cada caso de uso, con requisitos func
 
 | Versión | Fecha | Cambio |
 | --- | --- | --- |
+| 2.5 | 2026-12-22 | El usuario puede cambiar su contraseña y borrar su cuenta (FR-1.10, FR-1.11, RN-1.15 a RN-1.17, AC-1.14 a AC-1.16, CU-23). Las demás sesiones se cierran al momento (ADR-0006). |
 | 2.4 | 2026-12-22 | Revisión de fiabilidad y seguridad. La app funciona entera por HTTP desde el móvil (RNF-7.07). Sesión estable con varias pestañas y cortes de red (RN-1.11 a RN-1.13), asistente que comprueba cada paso (RN-1.14), entreno en curso por cuenta y guardado sin duplicados (RN-3.13, RN-3.14), cambios parciales atómicos (RN-6.15). Nuevos RNF-1.10, RNF-3.09, RNF-5.06 y RNF-5.07, 8 pruebas de aceptación y MEJ-10 a MEJ-18. Las decisiones quedan en 5 ADR. |
 | 2.3 | 2026-11-17 | Corregido el mapa muscular con la app en inglés, que solo reconocía bíceps y tríceps (RN-4.16, AC-4.10, MEJ-09). |
 | 2.2 | 2026-11-17 | Resueltas todas las mejoras pendientes para la versión 1.0.0-beta.1: corregir una sesión recalcula los récords en una transacción (RN-4.15, AC-4.9), las instrucciones traducidas tratan de tú (RN-5.13, AC-5.9) y borrar la caché conserva el entreno en curso (RN-6.14, AC-6.12). Corregido el asistente inicial, que se saltaba el paso del IMC (MEJ-08, AC-1.7). Dependencias sin avisos de seguridad (RNF-1.09). El diagrama de casos de uso se divide en tres para que se lea entero. |
