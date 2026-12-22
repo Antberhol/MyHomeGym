@@ -6,7 +6,10 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Component;
+
+import com.myhomegym.common.ApiException;
 
 /**
  * Bloquea temporalmente un nombre de usuario tras varios intentos fallidos seguidos,
@@ -23,9 +26,13 @@ public class LoginAttemptLimiter {
 
     private final Map<String, Attempts> attempts = new ConcurrentHashMap<>();
 
-    public boolean isLocked(String username) {
+    /** Lanza un error si la cuenta está bloqueada. Hay que llamarlo antes de comprobar cualquier contraseña. */
+    public void checkNotLocked(String username) {
         Attempts a = attempts.get(key(username));
-        return a != null && a.lockedUntil() != null && Instant.now().isBefore(a.lockedUntil());
+        if (a != null && a.lockedUntil() != null && Instant.now().isBefore(a.lockedUntil())) {
+            throw new ApiException(HttpStatus.TOO_MANY_REQUESTS, "TOO_MANY_ATTEMPTS",
+                    "Demasiados intentos fallidos. Espera 15 minutos y vuelve a intentarlo");
+        }
     }
 
     public void recordFailure(String username) {

@@ -75,10 +75,7 @@ public class AuthService {
     @Transactional
     public Session login(LoginRequest request) {
         String username = request.username().trim();
-        if (limiter.isLocked(username)) {
-            throw new ApiException(HttpStatus.TOO_MANY_REQUESTS, "TOO_MANY_ATTEMPTS",
-                    "Demasiados intentos fallidos. Espera 15 minutos y vuelve a intentarlo");
-        }
+        limiter.checkNotLocked(username);
         UserAccount user = users.findByUsernameIgnoreCase(username).orElse(null);
         String hash = user == null ? dummyHash : user.getPasswordHash();
         boolean matches = passwordEncoder.matches(request.password(), hash);
@@ -130,7 +127,8 @@ public class AuthService {
         return Duration.ofDays(props.jwt().refreshTtlDays());
     }
 
-    private Session startSession(UserAccount user) {
+    /** Emite un JWT y un token de refresco para la cuenta. */
+    Session startSession(UserAccount user) {
         Instant now = Instant.now();
         long ttlSeconds = Duration.ofMinutes(props.jwt().accessTtlMinutes()).toSeconds();
         JwtClaimsSet claims = JwtClaimsSet.builder()
@@ -139,6 +137,7 @@ public class AuthService {
                 .expiresAt(now.plusSeconds(ttlSeconds))
                 .subject(String.valueOf(user.getId()))
                 .claim("username", user.getUsername())
+                .claim(SessionVersionValidator.CLAIM, user.getSessionVersion())
                 .build();
         String accessToken = jwtEncoder
                 .encode(JwtEncoderParameters.from(JwsHeader.with(MacAlgorithm.HS256).build(), claims))
