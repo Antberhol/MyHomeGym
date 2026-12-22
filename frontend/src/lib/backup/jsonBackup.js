@@ -1,4 +1,4 @@
-import { z } from 'zod'
+import { z } from '../zod'
 import i18n from '../../i18n'
 import { db } from '../db'
 import { downloadFile, today } from './download'

@@ -10,6 +10,7 @@ import { MUSCLE_GROUPS } from '../constants/muscleGroups'
 import { EMPTY_LIST, useLiveQuery } from '../lib/liveQuery'
 import { exerciseRepository } from '../repositories/exerciseRepository'
 import { normalizeExerciseName } from '../utils/text'
+import { newId } from '../lib/id'
 
 const PAGE = 40
 const LEVELS = ['basico', 'intermedio', 'avanzado']
@@ -159,7 +160,7 @@ export function CatalogoPage() {
         <CustomExerciseSheet
           onClose={() => setCreating(false)}
           onSave={async (values) => {
-            const id = crypto.randomUUID()
+            const id = newId()
             const now = new Date().toISOString()
             await exerciseRepository.createExercise({
               id,

@@ -60,7 +60,8 @@ Un cambio de comportamiento no está terminado sin su documentación:
 - Requisito o regla nueva: su `FR`, su `RN` si tiene cálculo o condición, y al menos una prueba de aceptación `AC` en el módulo de `docs/es/requisitos/`. Si está automatizada, cita el test y añádelo a `docs/es/requisitos/13-trazabilidad.md`. Los identificadores nunca se reutilizan.
 - Si cambia lo que ve el usuario: `docs/es/FUNCIONALIDAD.md` y `docs/en/USER_GUIDE.md`.
 - Si cambia la API o la estructura: `docs/es/ARCHITECTURE.md` y `docs/en/ARCHITECTURE.md`.
-- README, CONTRIBUTING, SECURITY, AGENTS, la guía de uso y la arquitectura están en inglés y en español (`*.es.md`, `docs/en/` y `docs/es/`): cambia siempre los dos idiomas. Los requisitos y los diagramas solo están en español.
+- Si eliges entre varias opciones razonables y cambiar después sale caro (datos, seguridad, API, dependencias): un ADR en `docs/es/adr/` y `docs/en/adr/`. Lee los que hay antes de contradecirlos.
+- README, CONTRIBUTING, SECURITY, AGENTS, la guía de uso, la arquitectura y los ADR están en inglés y en español (`*.es.md`, `docs/en/` y `docs/es/`): cambia siempre los dos idiomas. Los requisitos y los diagramas solo están en español.
 - Siempre: una línea en `CHANGELOG.md`, en *Sin publicar*.
 
 ### Lo que el agente no hace por su cuenta

@@ -18,8 +18,9 @@ export const useAuthStore = create((set) => ({
     try {
       const user = await authService.restoreSession()
       set({ user, isAuthReady: true })
-    } catch {
-      set({ user: null, isAuthReady: true })
+    } catch (error) {
+      // No se sabe si la sesión vale porque el servidor no responde: se dice, en vez de callarlo (AC-6.8).
+      set({ user: null, isAuthReady: true, authError: messageFrom(error, i18n.t('errors.cannotConnect')) })
     }
   },
 

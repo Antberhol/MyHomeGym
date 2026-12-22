@@ -14,6 +14,7 @@ import { MeasurementSheet } from '../components/profile/MeasurementSheet'
 import { MEASUREMENT_FIELDS } from '../constants/measurements'
 import { ProfileEditSheet } from '../components/profile/ProfileEditSheet'
 import { db } from '../lib/db'
+import { newId } from '../lib/id'
 import { EMPTY_LIST, useLiveQuery } from '../lib/liveQuery'
 import { profileRepository } from '../repositories/profileRepository'
 import { progressRepository } from '../repositories/progressRepository'
@@ -145,7 +146,7 @@ export function PerfilPage() {
           onSave={async (values) => {
             const meters = profile.altura / 100
             await db.addBodyMeasurement({
-              id: crypto.randomUUID(),
+              id: newId(),
               ...values,
               imc: meters > 0 ? values.pesoCorporal / (meters * meters) : 0,
               fechaRegistro: new Date().toISOString(),

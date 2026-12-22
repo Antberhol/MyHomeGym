@@ -175,9 +175,12 @@ function App() {
 
   if (profileQuery === null) {
     return (
-      <Suspense fallback={<LoadingSpinner />}>
-        <OnboardingWizard />
-      </Suspense>
+      <>
+        <Suspense fallback={<LoadingSpinner />}>
+          <OnboardingWizard />
+        </Suspense>
+        <ErrorToast />
+      </>
     )
   }
 

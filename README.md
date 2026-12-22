@@ -121,7 +121,7 @@ English documentation is in `docs/en/` and Spanish documentation in `docs/es/`; 
 In English:
 
 - [docs/en/USER_GUIDE.md](docs/en/USER_GUIDE.md): what the app does, screen by screen, and the rules behind it.
-- [docs/en/ARCHITECTURE.md](docs/en/ARCHITECTURE.md): how it is built.
+- [docs/en/ARCHITECTURE.md](docs/en/ARCHITECTURE.md): how it is built, and [docs/en/adr/README.md](docs/en/adr/README.md): why (architecture decisions).
 - [CONTRIBUTING.md](CONTRIBUTING.md), [AGENTS.md](AGENTS.md) (rules for AI coding agents) and [SECURITY.md](SECURITY.md).
 
 Only in Spanish:

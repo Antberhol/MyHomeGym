@@ -32,6 +32,7 @@ public class Training extends OwnedEntity {
     @PositiveOrZero
     private Double volumenTotal;
 
+    @Size(max = 40)
     private String updatedAt;
 
     public String getRutinaId() {

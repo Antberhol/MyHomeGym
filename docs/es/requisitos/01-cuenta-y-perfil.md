@@ -21,7 +21,7 @@
 | Id | Regla |
 | --- | --- |
 | RN-1.01 | Nombre de usuario: de 3 a 40 caracteres, solo letras, números, punto, guion y guion bajo. Único en el sistema. |
-| RN-1.02 | Contraseña: de 8 a 128 caracteres. Se guarda solo su hash (BCrypt). |
+| RN-1.02 | Contraseña: de 8 a 128 caracteres, y cuentan todos, también con tildes o eñes. Se guarda solo su hash (BCrypt; las que no caben en 72 bytes se resumen antes, [ADR-0003](../adr/0003-contrasenas-de-mas-de-72-bytes.md)). |
 | RN-1.03 | Tras 5 intentos fallidos seguidos, el inicio de sesión de esa cuenta se bloquea 15 minutos. |
 | RN-1.04 | El error de acceso es el mismo tanto si el usuario no existe como si la contraseña es incorrecta, y tarda lo mismo. |
 | RN-1.05 | El token de acceso caduca a los 15 minutos y solo se guarda en memoria, nunca en `localStorage`. |
@@ -30,6 +30,10 @@
 | RN-1.08 | El propietario de cualquier dato se toma siempre del JWT, nunca del cuerpo de la petición. Un dato ajeno se comporta como inexistente. |
 | RN-1.09 | IMC = peso (kg) / altura (m)². Categorías: bajo peso (< 18,5), normal (< 25), sobrepeso (< 30) y obesidad (≥ 30). |
 | RN-1.10 | Los perímetros de una medición son opcionales; el peso es obligatorio. |
+| RN-1.11 | La sesión solo se da por caducada cuando el servidor rechaza el token de refresco. Si no responde o falla, la sesión se conserva, la acción que se intentaba avisa del fallo y se puede repetir. Si pasa al abrir la app, la pantalla de acceso explica que el servidor no responde. |
+| RN-1.12 | Las pestañas de un mismo navegador renuevan la sesión por turnos, para que ninguna envíe un token que otra ya ha usado. Solo donde el navegador lo permite: HTTPS o el propio equipo ([ADR-0002](../adr/0002-renovacion-de-la-sesion.md)). |
+| RN-1.13 | Los tokens de refresco caducados se borran al iniciar o renovar una sesión. Los revocados se conservan hasta que caducan: hacen falta para RN-1.07. |
+| RN-1.14 | El asistente inicial comprueba los datos de cada paso antes de pasar al siguiente: nombre de 60 caracteres como mucho, peso de 1 a 500 kg, altura de 80 a 250 cm y perímetros de 1 a 500 cm o vacíos. |
 
 ## Pruebas de aceptación
 
@@ -88,3 +92,29 @@
 - **Cuando** el usuario pulsa Cerrar sesión en el menú de cuenta.
 - **Entonces** vuelve a la pantalla de acceso, y recargar la página no recupera la sesión.
 - *Manual.*
+
+### AC-1.10: Datos no válidos en el asistente
+- **Dado** un usuario recién registrado en el primer paso del asistente.
+- **Cuando** escribe 1.75 como altura y pulsa Siguiente.
+- **Entonces** sigue en ese paso y ve que la altura va en centímetros, en el idioma de la app.
+- **Y** al corregirla puede continuar, y pulsar Empezar dos veces crea un solo perfil.
+- *Automatizado:* `onboarding-and-dialogs.test.jsx` (bloque "asistente inicial", 2 casos).
+
+### AC-1.11: Corte de red al renovar la sesión
+- **Dado** un usuario con la sesión abierta y el token de acceso caducado.
+- **Cuando** hace algo justo cuando se corta la red o el servidor falla.
+- **Entonces** ve el aviso del fallo y sigue dentro.
+- **Y** si abre la app con el servidor apagado, la pantalla de acceso lo explica.
+- *Automatizado:* `session.test.js › si se corta la red al renovar, la sesión no se da por caducada`, `si el servidor falla al renovar…` y `al abrir la app con el servidor apagado…`.
+
+### AC-1.12: Varias pestañas a la vez
+- **Dado** un usuario con la sesión abierta.
+- **Cuando** abre la app en tres pestañas al mismo tiempo.
+- **Entonces** entra en las tres y ninguna cierra la sesión de las demás.
+- *Automatizado en parte:* `session.test.js › solo una pestaña renueva a la vez`. Verificado además con prueba de navegador (22/12/2026, 6 repeticiones).
+
+### AC-1.13: Contraseña larga
+- **Cuando** alguien se registra con una contraseña de 128 caracteres con eñes.
+- **Entonces** puede entrar con ella, y no con otra que solo cambie la última letra.
+- **Y** las contraseñas guardadas por versiones anteriores siguen valiendo.
+- *Automatizado:* `AccountSecurityTest.passwordsOfUpTo128CharactersWorkAndEveryCharacterCounts` y `passwordsSavedByEarlierVersionsStillWork`.

@@ -3,7 +3,8 @@
  *
  * - El token de acceso (JWT, 15 min) vive solo en memoria: nunca en localStorage.
  * - El token de refresco va en una cookie HttpOnly que gestiona el navegador.
- * - Ante un 401 se intenta renovar la sesión una vez y se repite la petición.
+ * - Ante un 401 se intenta renovar la sesión una vez y se repite la petición. La sesión solo se da
+ *   por caducada si el servidor lo dice: un corte de red no cierra la sesión (ADR-0002).
  * - Las lecturas GET se cachean hasta la siguiente escritura; cada escritura avisa a
  *   los suscriptores (useLiveQuery) para que las pantallas se refresquen solas.
  */
@@ -64,7 +65,7 @@ async function toApiError(response) {
   return new ApiError(response.status, apiErrorMessage(response.status, code), code)
 }
 
-async function rawFetch(path, { method = 'GET', body, auth = true } = {}) {
+async function rawFetch(path, { method = 'GET', body, auth = true, signal } = {}) {
   const headers = {}
   if (body !== undefined) headers['Content-Type'] = 'application/json'
   if (auth && accessToken) headers.Authorization = `Bearer ${accessToken}`
@@ -73,6 +74,7 @@ async function rawFetch(path, { method = 'GET', body, auth = true } = {}) {
       method,
       headers,
       credentials: 'include',
+      signal,
       body: body === undefined ? undefined : JSON.stringify(body),
     })
   } catch {
@@ -80,11 +82,31 @@ async function rawFetch(path, { method = 'GET', body, auth = true } = {}) {
   }
 }
 
-/** Renueva el token de acceso con la cookie de refresco. Devuelve la respuesta de auth o null. */
+const REFRESH_LOCK = 'myhomegym.refresh'
+const REFRESH_TIMEOUT_MS = 30_000
+
+/**
+ * Las pestañas comparten la cookie de refresco, que solo vale para un uso. Si dos la envían a la vez, el
+ * servidor toma la segunda por un robo y cierra todas las sesiones. Con el bloqueo renuevan por turnos, y
+ * cada una envía la cookie que dejó la anterior. Por HTTP desde otro dispositivo no existe `navigator.locks`.
+ */
+function withRefreshLock(task) {
+  return navigator.locks ? navigator.locks.request(REFRESH_LOCK, task) : task()
+}
+
+/**
+ * Renueva el token de acceso con la cookie de refresco. Devuelve la respuesta de auth, o null si la
+ * sesión ya no vale. Si no hay respuesta o el servidor falla, lanza ApiError: la sesión puede seguir viva.
+ */
 export async function refreshSession() {
   if (!refreshPromise) {
-    refreshPromise = (async () => {
-      const response = await rawFetch('/auth/refresh', { method: 'POST', auth: false })
+    refreshPromise = withRefreshLock(async () => {
+      const response = await rawFetch('/auth/refresh', {
+        method: 'POST',
+        auth: false,
+        signal: AbortSignal.timeout(REFRESH_TIMEOUT_MS),
+      })
+      if (response.status >= 500) throw await toApiError(response)
       if (!response.ok) {
         accessToken = null
         return null
@@ -92,7 +114,7 @@ export async function refreshSession() {
       const data = await response.json()
       accessToken = data.accessToken
       return data
-    })().finally(() => {
+    }).finally(() => {
       refreshPromise = null
     })
   }
@@ -103,7 +125,7 @@ export async function apiRequest(path, { method = 'GET', body, auth = true, retr
   let response = await rawFetch(path, { method, body, auth })
 
   if (response.status === 401 && auth && retry) {
-    const refreshed = await refreshSession().catch(() => null)
+    const refreshed = await refreshSession()
     if (refreshed) {
       response = await rawFetch(path, { method, body, auth })
     } else {

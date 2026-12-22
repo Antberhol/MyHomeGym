@@ -35,8 +35,10 @@ public class Routine extends OwnedEntity {
     @Size(max = 64)
     private String folderId;
 
+    @Size(max = 40)
     private String createdAt;
 
+    @Size(max = 40)
     private String updatedAt;
 
     public String getNombre() {

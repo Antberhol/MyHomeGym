@@ -17,10 +17,11 @@ No abras una issue pública con los detalles. Usa **Security → Report a vulner
 - **Conexiones salientes**, y solo estas:
   - El servidor envía a [MyMemory](https://mymemory.translated.net/) el texto en inglés de las instrucciones de un ejercicio del catálogo la primera vez que alguien abre su ficha en español (y el correo de contacto, solo si lo configuras en `APP_TRANSLATION_EMAIL`). Nunca envía datos del usuario. Se desactiva con `APP_TRANSLATION_PROVIDER=none` o se cambia por tu propia instancia de LibreTranslate.
   - El navegador descarga las fotos de los ejercicios de `raw.githubusercontent.com` (repositorio free-exercise-db).
+- **El navegador lo hace cumplir:** el servidor envía una `Content-Security-Policy` que solo deja ejecutar scripts de la propia app y conectarse a ella y al dominio de las fotos ([ADR-0004](docs/es/adr/0004-cabeceras-compresion-y-cache.md)).
 - **Sin telemetría**, analítica ni anuncios.
 
 ## Recomendaciones de uso
 
-- Por defecto sirve HTTP en el puerto 8080, pensado para tu equipo o tu red de casa. Para exponerla a internet, ponla detrás de HTTPS (un proxy inverso) y arranca con `APP_COOKIES_SECURE=true`.
+- Por defecto sirve HTTP en el puerto 8080, pensado para tu equipo o tu red de casa. HTTP no va cifrado: quien esté en la misma red podría ver lo que envías, también la contraseña, así que no uses la app así en una wifi pública. Para exponerla a internet, ponla detrás de HTTPS (un proxy inverso) y arranca con `APP_COOKIES_SECURE=true`.
 - Haz copias de seguridad de la carpeta `data/` o exporta la copia en JSON desde la app. No compartas `jwt-secret.key`.
 - El `.jar` de cada release lo construye GitHub Actions a partir de la etiqueta publicada; comprueba la descarga con su fichero `.sha256`.

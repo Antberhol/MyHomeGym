@@ -2,6 +2,7 @@ import { useMemo } from 'react'
 import { EMPTY_LIST, useLiveQuery } from '../lib/liveQuery'
 import { routineAdminRepository } from '../repositories/routineAdminRepository'
 import { routineFolderRepository } from '../repositories/routineFolderRepository'
+import { newId } from '../lib/id'
 
 const now = () => new Date().toISOString()
 
@@ -26,7 +27,7 @@ export function useRoutineData() {
 
   const actions = {
     async createRoutine(values) {
-      const id = crypto.randomUUID()
+      const id = newId()
       await routineAdminRepository.createRoutine({
         id,
         activa: true,
@@ -48,7 +49,7 @@ export function useRoutineData() {
       })
       const known = template.exercises.filter((item) => exerciseById.has(item.ejercicioId))
       await routineAdminRepository.createRoutineExercises(
-        known.map((item, index) => ({ id: crypto.randomUUID(), rutinaId: id, orden: index + 1, ...item })),
+        known.map((item, index) => ({ id: newId(), rutinaId: id, orden: index + 1, ...item })),
       )
       return id
     },
@@ -61,7 +62,7 @@ export function useRoutineData() {
       if (!toAdd.length) return
       await routineAdminRepository.createRoutineExercises(
         toAdd.map((ejercicioId, index) => ({
-          id: crypto.randomUUID(),
+          id: newId(),
           rutinaId: routineId,
           ejercicioId,
           orden: base + index,
@@ -80,7 +81,7 @@ export function useRoutineData() {
 
     createFolder: (values) =>
       routineFolderRepository.createFolder({
-        id: crypto.randomUUID(),
+        id: newId(),
         ...values,
         orden: folders.length + 1,
         createdAt: now(),

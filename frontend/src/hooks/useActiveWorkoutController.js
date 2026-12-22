@@ -2,9 +2,10 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useForm, useWatch } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
-import { z } from 'zod'
+import { z } from '../lib/zod'
 
 import { finishWorkout } from '../lib/finishWorkout'
+import { newId } from '../lib/id'
 import { useLiveQuery } from '../lib/liveQuery'
 import { shareWorkoutResult } from '../lib/shareWorkoutResult'
 import { routineRepository } from '../repositories/routineRepository'
@@ -14,7 +15,11 @@ import { useAudioFeedback } from './useAudioFeedback'
 import { useFreeWorkoutDraft } from './useFreeWorkoutDraft'
 import { useHaptic } from './useHaptic'
 import { useRoutineSetTable } from './useRoutineSetTable'
-import { getPersistedWorkoutSession, usePersistedWorkoutSession } from './usePersistedWorkoutSession'
+import {
+  getPersistedWorkoutSession,
+  hasSessionInProgress,
+  usePersistedWorkoutSession,
+} from './usePersistedWorkoutSession'
 import { useWorkoutTimer } from './useWorkoutTimer'
 
 const trainingSchema = z.object({
@@ -26,24 +31,14 @@ const trainingSchema = z.object({
 
 const EMPTY_FORM = { rutinaId: '', duracionMinutos: 45, volumenTotalManual: 0, notas: '' }
 
-function hasSessionInProgress(session) {
-  return Boolean(
-    session &&
-    (session.selectedRoutineId ||
-      (session.freeExercisesDraft ?? []).length > 0 ||
-      Object.keys(session.setData ?? {}).length > 0 ||
-      (session.sessionSeconds ?? 0) > 0 ||
-      (session.activeExerciseIndex ?? 0) > 0),
-  )
-}
-
 /** Orquesta el entreno en curso. Las reglas viven en utils/workoutRules.js; el entreno libre, en useFreeWorkoutDraft. */
 export function useActiveWorkoutController() {
   const { t, i18n } = useTranslation()
   useAudioFeedback()
   useHaptic()
 
-  const persistedSession = getPersistedWorkoutSession()
+  // Solo hace falta al montar: da el valor inicial de los estados de abajo.
+  const [persistedSession] = useState(getPersistedWorkoutSession)
 
   const routines = useLiveQuery(() => routineRepository.listRoutines(), []) ?? []
   const routineExercisesData = useLiveQuery(() => routineRepository.listRoutineExercises(), [])
@@ -64,6 +59,8 @@ export function useActiveWorkoutController() {
   const [restTotal, setRestTotal] = useState(0)
   const [isPlateCalculatorOpen, setIsPlateCalculatorOpen] = useState(false)
   const [exerciseNotes, setExerciseNotes] = useState({})
+  // Id con el que se intenta guardar este entreno: no cambia al reintentar, ni al recargar (RN-3.14).
+  const [trainingId, setTrainingId] = useState(persistedSession?.trainingId ?? null)
 
   const timer = useWorkoutTimer({
     initialSessionSeconds: persistedSession?.sessionSeconds ?? 0,
@@ -114,11 +111,13 @@ export function useActiveWorkoutController() {
   })
 
   const { clearSession } = usePersistedWorkoutSession({
+    isActive: view === 'active',
     selectedRoutineId,
     setData: table.setData,
     sessionSeconds,
     activeExerciseIndex,
     freeExercisesDraft: free.drafts,
+    trainingId,
   })
 
   const nameOf = (exerciseId) =>
@@ -141,6 +140,7 @@ export function useActiveWorkoutController() {
     free.reset()
     setExerciseNotes({})
     setActiveExerciseIndex(0)
+    setTrainingId(null)
     clearSession()
   }
 
@@ -162,9 +162,12 @@ export function useActiveWorkoutController() {
     const durationMinutes = form.getFieldState('duracionMinutos').isDirty
       ? Number(values.duracionMinutos)
       : Math.max(1, Math.round(sessionSeconds / 60))
+    const attemptId = trainingId ?? newId()
+    setTrainingId(attemptId)
     let summary
     try {
       summary = await finishWorkout({
+        trainingId: attemptId,
         routineId: values.rutinaId,
         durationMinutes,
         notes: values.notas,

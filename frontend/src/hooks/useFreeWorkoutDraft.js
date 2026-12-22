@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { parseInputNumber } from '../utils/workoutRules'
+import { newId } from '../lib/id'
 
 const EMPTY_SET = { reps: 0, peso: 0, type: 'normal' }
 
@@ -26,7 +27,7 @@ export function useFreeWorkoutDraft({ initialDraft = [], latestSessions }) {
           type: set.type ?? 'normal',
         }))
       : Array.from({ length: Math.max(1, seriesCount) }, () => ({ ...EMPTY_SET }))
-    setDrafts((current) => [...current, { id: crypto.randomUUID(), ejercicioId: id, sets }])
+    setDrafts((current) => [...current, { id: newId(), ejercicioId: id, sets }])
     setExerciseId('')
   }
 

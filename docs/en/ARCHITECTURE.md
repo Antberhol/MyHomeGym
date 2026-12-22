@@ -82,9 +82,9 @@ Every route hangs from `/api`. Unless marked public, they require `Authorization
 | `DELETE /custom-exercises/{id}` | Besides deleting the exercise, removes it from routines and deletes its note. |
 | `GET /health` | Public. Health check. |
 
-Errors always look like `{"error": "text in Spanish", "code": "CODE"}`. The code is stable (`USERNAME_TAKEN`, `BAD_CREDENTIALS`, `TOO_MANY_ATTEMPTS`, `SESSION_EXPIRED`, `VALIDATION`, `BAD_JSON`, `NOT_FOUND`, `DUPLICATE_ID`): the client translates it into the user's language (`src/lib/errorMessages.js`) and never shows the server's text.
+Errors always look like `{"error": "text in Spanish", "code": "CODE"}`. The code is stable (`USERNAME_TAKEN`, `BAD_CREDENTIALS`, `TOO_MANY_ATTEMPTS`, `SESSION_EXPIRED`, `VALIDATION`, `BAD_JSON`, `NOT_FOUND`, `DUPLICATE_ID`, `INTERNAL_ERROR`; protocol errors use their HTTP name, such as `METHOD_NOT_ALLOWED`): the client translates it into the user's language (`src/lib/errorMessages.js`) and never shows the server's text. The details of an unexpected failure stay in the server log only. Everything goes through `ApiExceptionHandler`.
 
-In a `PATCH`, a field set to `null` clears that field; a missing field is left as it is. Everything that is saved is validated, including when restoring a backup.
+In a `PATCH`, a field set to `null` clears that field; a missing field is left as it is, and if a field has the wrong type none of them change. Everything that is saved is validated, including when restoring a backup. `POST /trainings/complete` is safe to repeat: if the workout was already there, it answers 409 `DUPLICATE_ID`.
 
 ### Data model
 
@@ -97,13 +97,17 @@ The entity-relationship diagram (in Spanish) is in [DIAGRAMAS.md](../es/DIAGRAMA
 
 ### Authentication
 
-1. `login` checks the password with BCrypt (cost 12). If the user doesn't exist, it still compares against a dummy hash so the response time doesn't reveal which users exist.
+1. `login` checks the password with BCrypt (cost 12). If the user doesn't exist, it still compares against a dummy hash so the response time doesn't reveal which users exist. Passwords over 72 bytes, BCrypt's maximum, are hashed first with SHA-256 (`LongPasswordEncoder`).
 2. It issues a 15-minute HS256 JWT with `sub = user id`.
 3. It issues a random 256-bit refresh token, stores only its SHA-256 and sends it in the `mhg_refresh` cookie (`HttpOnly`, `SameSite=Strict`, `Path=/api/auth`).
-4. The client keeps the JWT only in memory. On a 401 it calls `/auth/refresh`, which revokes the used token and issues another. If an already revoked token arrives, all of the user's sessions are revoked (reuse detection).
+4. The client keeps the JWT only in memory. On a 401 it calls `/auth/refresh`, which revokes the used token and issues another. If an already revoked token arrives, all of the user's sessions are revoked (reuse detection). To avoid triggering it by itself, the app refreshes the session in one tab at a time, and only treats it as expired if the server says so. Expired tokens are deleted when a new one is issued.
 5. After 5 failures in a row, the user is locked for 15 minutes.
 
 The HMAC key is generated the first time in `data/jwt-secret.key` with `600` permissions, or taken from `MYHOMEGYM_JWT_SECRET`.
+
+### HTTP delivery
+
+No proxy is needed in front: the server itself compresses responses, lets browsers keep the files in `/assets` for a year (`StaticFilesConfig`; Vite puts a fingerprint in their names) and adds the security headers (`SecurityConfig`). The `Content-Security-Policy` only allows the app's own scripts, and connections and images from the app and from the domain in `app.catalog.image-base-url`. A library that uses `eval` or loads something from another domain won't work: check it in a browser, because Vitest doesn't apply the policy.
 
 ### Catalog and translation
 
@@ -121,9 +125,11 @@ If the translator fails, the original is returned and nothing is stored, so it's
 - React 19 + Vite 7 + JavaScript, Tailwind, Zustand, i18next, Recharts, PWA. Fonts bundled with Fontsource: the app loads nothing from third parties except the catalog photos.
 - `src/lib/api.js`: HTTP client. JWT in memory, automatic refresh, a read cache invalidated on every write, and a "data changed" signal.
 - `src/lib/db.js`: data facade over the API. It's the only piece to replace to store the data on the phone (see the Android plan, in Spanish: [ANDROID.md](../es/ANDROID.md)). In a partial update, it turns empty fields into `null` so the server clears them.
+- `src/lib/id.js` and `src/lib/copyText.js`: create ids and copy to the clipboard over HTTP too, where the browser doesn't offer `crypto.randomUUID` or `navigator.clipboard`. ESLint prevents using the first one directly.
 - `src/lib/liveQuery.js`: reactive query. Re-queries on mount, when dependencies change and after any write.
 - `src/utils/` and `src/lib/prs.js`: the business rules as pure functions, without React, with their tests: volume and 1RM (`calculations`), double progression and sets (`workoutRules`), workout clock (`workoutClock`), streaks and streak reminder (`streaks`), muscle map (`muscleMap`), plates (`plateCalculator`) and records (`prs`).
 - `src/lib/backup/`: JSON backup, CSV and PDF, each format in its own file.
+- `src/hooks/usePersistedWorkoutSession.js`: the workout in progress, saved in the browser with one key per account.
 - `src/components/ui/ErrorToast.jsx`: general notice when a write fails and the screen doesn't handle it.
 - Layers: screens → hooks → repositories → `db.js` → `api.js`. The UI never calls `fetch` directly.
 
@@ -133,12 +139,14 @@ If the translator fails, the original is returned and nothing is stored, so it's
 
 ## 5. Decisions and trade-offs
 
+Decisions with more than one reasonable option have their own document, with the alternatives and the consequences: [adr/README.md](adr/README.md). This table sums up the earlier ones.
+
 | Decision | For | Against |
 | --- | --- | --- |
 | File-based H2 instead of PostgreSQL | Zero install, a single process, backup = copying a file | Not meant for many concurrent users; migrating later needs a URL and dialect change |
 | Generic per-user CRUD | A single audited implementation of the ownership rule; adding a resource takes 10 lines | Less expressive endpoints; special logic goes in its own methods (`complete`, `reorder`) |
 | Records recalculated in the client when correcting a session | A single implementation of the record rules (`prs.js`); the server only applies the change in a transaction | The client downloads workouts, sets and records to recalculate; with years of data it should move to the server |
-| Ids generated by the client | Creation without waiting for the server; simple imports | You have to check that an id doesn't belong to another user (done in `OwnedCrudController`) |
+| Ids generated by the client | Creation without waiting for the server; simple imports; retrying a save doesn't duplicate it ([ADR-0005](adr/0005-reliable-saving.md)) | You have to check that an id doesn't belong to another user (done in `OwnedCrudController`) |
 | Filtering in the client (`getTrainingsSince`, etc.) | Keeps the old interface without rewriting screens | Full lists are downloaded; with years of data, filtering should move to the server |
 | Catalog inside the backend | Works without an external API; stable ids; no matching by name | Updating the catalog requires a new version |
 | MyMemory as the default translator | Free and keyless | Limited daily quota and uneven quality (mixes "tú" and "usted", which `SpanishRegister` fixes in common cases); can be swapped for a local LibreTranslate |
