@@ -30,6 +30,7 @@ export function LoginPage() {
   const register = useAuthStore((state) => state.register)
   const isAuthLoading = useAuthStore((state) => state.isAuthLoading)
   const authError = useAuthStore((state) => state.authError)
+  const authNotice = useAuthStore((state) => state.authNotice)
   const clearAuthError = useAuthStore((state) => state.clearAuthError)
   const [mode, setMode] = useState('login')
   const [username, setUsername] = useState('')
@@ -83,6 +84,15 @@ export function LoginPage() {
             </button>
           ))}
         </div>
+
+        {authNotice && (
+          <p
+            role="status"
+            className="mt-6 rounded-xl bg-gym-card-2 px-4 py-3 text-[15px] text-gym-text-bright"
+          >
+            {authNotice}
+          </p>
+        )}
 
         <form className="mt-6 space-y-4" onSubmit={onSubmit} noValidate={false}>
           <Field

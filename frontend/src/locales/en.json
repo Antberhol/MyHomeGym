@@ -1196,6 +1196,22 @@
     "deleteAllHint": "This cannot be undone. Download a backup first.",
     "deleteAllConfirm": "Your routines, workouts, measurements and records will be deleted. Are you sure?"
   },
+  "account": {
+    "changePassword": "Change password",
+    "changePasswordInfo": "You'll be signed out on your other devices. Keep it safe: if you forget it, there's no way to recover it.",
+    "currentPassword": "Current password",
+    "newPassword": "New password",
+    "repeatPassword": "Repeat the new password",
+    "passwordLength": "The password must have between 8 and 128 characters.",
+    "passwordsDiffer": "The two new passwords don't match.",
+    "passwordChanged": "Password changed. You've been signed out on your other devices.",
+    "delete": "Delete account",
+    "deleteHint": "Deletes your user and all your data. This cannot be undone.",
+    "deleteInfo": "Your user, routines, workouts, measurements, records and notes will be deleted. This cannot be undone. If you want to keep them, close this window and download a full backup first.",
+    "yourPassword": "Your password",
+    "deleteConfirm": "Delete my account forever",
+    "deleted": "Your account and all your data have been deleted."
+  },
   "notifications": {
     "streakTitle": "MyHomeGym 🔥",
     "streakBody_one": "You're on a {{count}}-day streak. Train today to keep it going.",
@@ -1209,6 +1225,7 @@
     "serverDown": "The server isn't responding. Check that the backend is running.",
     "USERNAME_TAKEN": "That username is already taken.",
     "TOO_MANY_ATTEMPTS": "Too many failed attempts. Wait 15 minutes and try again.",
+    "WRONG_PASSWORD": "That password isn't correct.",
     "BAD_CREDENTIALS": "Wrong username or password.",
     "SESSION_EXPIRED": "Your session has expired. Sign in again.",
     "VALIDATION": "Some of the data isn't valid. Check it and try again.",

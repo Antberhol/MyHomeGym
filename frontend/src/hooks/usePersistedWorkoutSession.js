@@ -54,9 +54,10 @@ export function hasSessionInProgress(session) {
   )
 }
 
-export function clearPersistedWorkoutSession() {
+/** Borra el entreno en curso de una cuenta; por defecto, de la que está abierta. */
+export function clearPersistedWorkoutSession(userId) {
   if (typeof window === 'undefined') return
-  window.localStorage.removeItem(storageKey())
+  window.localStorage.removeItem(storageKey(userId))
 }
 
 /** Claves de los entrenos en curso que se pueden leer, de todas las cuentas de este navegador (RN-6.14). */
