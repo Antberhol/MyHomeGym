@@ -108,6 +108,15 @@ class ErrorHandlingApiTest {
     }
 
     @Test
+    void validationMessagesNameTheFieldAndNoInternalClass() throws Exception {
+        send(post("/api/data/import"), "{\"notificationSettings\":[{\"streakWarningHour\":99}]}")
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("VALIDATION"))
+                .andExpect(jsonPath("$.error").value(containsString("streakWarningHour")))
+                .andExpect(content().string(not(containsString("com.myhomegym"))));
+    }
+
+    @Test
     void unexpectedFailuresHideTheirDetails() throws Exception {
         mvc.perform(get("/api/prueba-de-fallo").header("Authorization", user))
                 .andExpect(status().isInternalServerError())

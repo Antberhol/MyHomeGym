@@ -67,6 +67,15 @@ describe('foco del teclado en los diálogos (RNF-3.09)', () => {
     expect(screen.getByText('Abrir')).toHaveFocus()
   })
 
+  it('si el botón que lo abre no recibe el foco (Safari), no vuelve a un campo anterior', () => {
+    const { rerender } = render(dialog(false))
+    screen.getByText('Abrir').focus()
+    screen.getByText('Abrir').blur()
+    rerender(dialog(true))
+    rerender(dialog(false))
+    expect(screen.getByText('Abrir')).not.toHaveFocus()
+  })
+
   it('respeta el campo que ya tiene el foco al abrirse', () => {
     render(
       <Sheet isOpen onClose={() => {}} title="Nueva">

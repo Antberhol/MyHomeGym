@@ -9,6 +9,11 @@ if (typeof document !== 'undefined') {
   document.addEventListener('focusin', (event) => {
     if (!event.target.closest('[role="dialog"]')) lastOutsideDialog = event.target
   })
+  // En Safari un botón no recibe el foco al tocarlo. Sin esto se volvería al último campo escrito, y en el
+  // móvil se abriría el teclado.
+  document.addEventListener('focusout', (event) => {
+    if (!event.relatedTarget && event.target === lastOutsideDialog) lastOutsideDialog = null
+  })
 }
 
 function keepTabInside(event, dialog) {

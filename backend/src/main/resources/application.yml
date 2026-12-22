@@ -4,7 +4,7 @@
 server:
   port: 8080
   compression:
-    # El catálogo son unos 850 KB de texto: comprimido, unos 90. Se nota al entrar desde el móvil.
+    # El catálogo son unos 850 KB de texto: comprimido, unos 50. Se nota al entrar desde el móvil.
     enabled: true
 
 spring:

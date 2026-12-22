@@ -6,6 +6,7 @@ import java.util.stream.Collectors;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.TypeMismatchException;
+import org.springframework.core.NestedExceptionUtils;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
@@ -47,7 +48,11 @@ public class ApiExceptionHandler {
 
     @ExceptionHandler(ConstraintViolationException.class)
     ResponseEntity<Map<String, String>> constraint(ConstraintViolationException ex) {
-        return error(HttpStatus.BAD_REQUEST, "VALIDATION", ex.getMessage());
+        // Se compone aquí: el mensaje de Hibernate incluye nombres de clases internas.
+        String detail = ex.getConstraintViolations().stream()
+                .map(v -> v.getPropertyPath() + ": " + v.getMessage())
+                .collect(Collectors.joining("; "));
+        return error(HttpStatus.BAD_REQUEST, "VALIDATION", detail);
     }
 
     /** Listas con elementos no válidos, parámetros de otro tipo y valores que la base de datos no admite. */
@@ -84,6 +89,10 @@ public class ApiExceptionHandler {
             HttpStatusCode status = framework.getStatusCode();
             HttpHeaders headers = framework.getHeaders();
             return ResponseEntity.status(status).headers(headers).body(body(HttpStatus.valueOf(status.value()), null, null));
+        }
+        // Lo que Hibernate valida al confirmar la transacción llega envuelto en una TransactionSystemException.
+        if (NestedExceptionUtils.getRootCause(ex) instanceof ConstraintViolationException violation) {
+            return constraint(violation);
         }
         log.error("Error inesperado en {} {}", request.getMethod(), request.getRequestURI(), ex);
         return error(HttpStatus.INTERNAL_SERVER_ERROR, "INTERNAL_ERROR", "Error interno del servidor");
