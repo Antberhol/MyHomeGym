@@ -1,6 +1,8 @@
 package com.myhomegym.backup;
 
+import java.util.HashSet;
 import java.util.List;
+import java.util.Objects;
 import java.util.Set;
 import java.util.function.Consumer;
 
@@ -22,12 +24,16 @@ import com.myhomegym.domain.RoutineFolderRepository;
 import com.myhomegym.domain.RoutineRepository;
 import com.myhomegym.domain.TrainingRepository;
 
+import jakarta.persistence.EntityManager;
 import jakarta.validation.ConstraintViolation;
 import jakarta.validation.ConstraintViolationException;
 import jakarta.validation.Validator;
 
 @Service
 public class BackupService {
+
+    /** Ids por consulta al comprobar cuáles existen ya. */
+    private static final int ID_CHUNK = 1_000;
 
     private final ProfileRepository profiles;
     private final CustomExerciseRepository exercises;
@@ -41,11 +47,13 @@ public class BackupService {
     private final NotificationSettingsRepository settings;
     private final ExerciseNoteRepository notes;
     private final Validator validator;
+    private final EntityManager entityManager;
 
     public BackupService(ProfileRepository profiles, CustomExerciseRepository exercises, RoutineRepository routines,
             RoutineFolderRepository folders, RoutineExerciseRepository routineExercises, TrainingRepository trainings,
             PerformedSetRepository sets, BodyMeasurementRepository measurements, PersonalRecordRepository records,
-            NotificationSettingsRepository settings, ExerciseNoteRepository notes, Validator validator) {
+            NotificationSettingsRepository settings, ExerciseNoteRepository notes, Validator validator,
+            EntityManager entityManager) {
         this.profiles = profiles;
         this.exercises = exercises;
         this.routines = routines;
@@ -58,6 +66,7 @@ public class BackupService {
         this.settings = settings;
         this.notes = notes;
         this.validator = validator;
+        this.entityManager = entityManager;
     }
 
     @Transactional(readOnly = true)
@@ -140,15 +149,20 @@ public class BackupService {
         notes.deleteAllByOwnerId(ownerId);
     }
 
-    /** Guarda los registros cuyo id no existe todavía. counts[0] = añadidos, counts[1] = saltados. */
+    /**
+     * Guarda los registros cuyo id no existe todavía. counts[0] = añadidos, counts[1] = saltados.
+     * Los ids se comprueban por bloques y se inserta con {@code persist}: preguntar uno a uno hacía que
+     * Hibernate revisara todo lo pendiente en cada consulta, y el tiempo crecía con el cuadrado (ADR-0005).
+     */
     private <E extends OwnedEntity> void importInto(OwnedRepository<E> repo, List<E> items, Long ownerId,
             Consumer<E> fix, int[] counts) {
         if (items == null) {
             return;
         }
+        Set<String> taken = existingIds(repo, items);
         for (E item : items) {
-            // Sin id, o con un id que ya existe (propio o de otro usuario), el registro se salta.
-            if (item.getId() == null || item.getId().isBlank() || repo.existsById(item.getId())) {
+            // Sin id, con un id que ya existe (propio o de otro usuario) o repetido en la copia: se salta.
+            if (item.getId() == null || item.getId().isBlank() || !taken.add(item.getId())) {
                 counts[1]++;
                 continue;
             }
@@ -158,8 +172,17 @@ public class BackupService {
             if (!violations.isEmpty()) {
                 throw new ConstraintViolationException(violations);
             }
-            repo.save(item);
+            entityManager.persist(item);
             counts[0]++;
         }
+    }
+
+    private static <E extends OwnedEntity> Set<String> existingIds(OwnedRepository<E> repo, List<E> items) {
+        List<String> ids = items.stream().map(OwnedEntity::getId).filter(Objects::nonNull).distinct().toList();
+        Set<String> existing = new HashSet<>();
+        for (int from = 0; from < ids.size(); from += ID_CHUNK) {
+            existing.addAll(repo.findExistingIds(ids.subList(from, Math.min(ids.size(), from + ID_CHUNK))));
+        }
+        return existing;
     }
 }
