@@ -3,8 +3,9 @@
 # por ejemplo APP_TRANSLATION_PROVIDER=none o SERVER_PORT=9090.
 server:
   port: 8080
-  error:
-    include-message: always
+  compression:
+    # El catálogo son unos 850 KB de texto: comprimido, unos 90. Se nota al entrar desde el móvil.
+    enabled: true
 
 spring:
   application:
@@ -17,6 +18,12 @@ spring:
     hibernate:
       ddl-auto: update
     open-in-view: false
+    properties:
+      hibernate:
+        # Al restaurar una copia se insertan miles de registros: se agrupan en lugar de ir uno a uno.
+        order_inserts: true
+        jdbc:
+          batch_size: 50
   h2:
     console:
       enabled: false
