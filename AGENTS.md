@@ -58,7 +58,8 @@ A behavior change isn't done without its documentation:
 - New requirement or rule: its `FR`, its `RN` if it involves a calculation or condition, and at least one acceptance test `AC` in its module of `docs/es/requisitos/`. If the test is automated, cite it and add it to `docs/es/requisitos/13-trazabilidad.md`. Identifiers are never reused.
 - If what the user sees changes: `docs/en/USER_GUIDE.md` and `docs/es/FUNCIONALIDAD.md`.
 - If the API or the structure changes: `docs/en/ARCHITECTURE.md` and `docs/es/ARCHITECTURE.md`.
-- README, CONTRIBUTING, SECURITY, AGENTS, the user guide and the architecture exist in English and Spanish (`*.es.md`, `docs/en/` and `docs/es/`): always change both languages. The requirements and the diagrams are only in Spanish.
+- If you choose between several reasonable options and changing later is expensive (data, security, API, dependencies): an ADR in `docs/en/adr/` and `docs/es/adr/`. Read the existing ones before contradicting them.
+- README, CONTRIBUTING, SECURITY, AGENTS, the user guide, the architecture and the ADRs exist in English and Spanish (`*.es.md`, `docs/en/` and `docs/es/`): always change both languages. The requirements and the diagrams are only in Spanish.
 - Always: one line in `CHANGELOG.md`, under *Sin publicar* (unreleased).
 
 ### What the agent doesn't do on its own

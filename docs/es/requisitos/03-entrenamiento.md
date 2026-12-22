@@ -37,11 +37,13 @@
 | RN-3.05 | El entreno y todas sus series se guardan en una única transacción: o todo o nada. Si ya existe un entreno o una serie con ese id, se rechaza. |
 | RN-3.06 | Borrar un entreno borra también sus series. |
 | RN-3.07 | Volumen de una serie = kilos × repeticiones. El volumen de un entreno es la suma de sus series que no son de calentamiento. |
-| RN-3.08 | El estado del entreno en curso se guarda en el navegador (`localStorage`) a cada cambio y se borra al terminar o descartar. |
+| RN-3.08 | El estado del entreno en curso se guarda en el navegador (`localStorage`) a cada cambio y se borra al terminar o descartar: recargar la página en el resumen no lo vuelve a abrir. |
 | RN-3.09 | **Calculadora de discos:** reparte (objetivo − barra) / 2 por lado con discos de 25, 20, 15, 10, 5, 2,5 y 1,25 kg, de mayor a menor. Si no es exacto, informa del peso más cercano por debajo y de la diferencia. Barra por defecto: 20 kg. |
 | RN-3.10 | El cronómetro y el descanso se calculan con la hora real, no contando segundos: siguen siendo correctos aunque el móvil se bloquee o la app pase a segundo plano. Al volver, el descanso que ya ha vencido termina en el acto. |
 | RN-3.11 | El aviso de fin de descanso se programa para la hora exacta de fin. Si el descanso se alarga o se acorta, se reprograma; si se salta, se cancela. Saltar el descanso no suena ni vibra. |
 | RN-3.12 | Una serie admite RPE de 1 a 10 y uno de los cuatro tipos (`normal`, `warmup`, `dropset`, `failure`); el servidor rechaza otros valores. |
+| RN-3.13 | Cada cuenta tiene su propio entreno en curso en el navegador: otra cuenta que entre en el mismo dispositivo ni lo ve ni lo pisa. |
+| RN-3.14 | Un entreno conserva su identificador en todos los intentos de guardarlo, también tras recargar. Si un intento llegó al servidor pero se perdió la respuesta, el siguiente no lo duplica: el resumen muestra lo que se guardó ([ADR-0005](../adr/0005-guardado-fiable.md)). |
 
 ## Pruebas de aceptación
 
@@ -120,3 +122,22 @@
 - **Entonces** el aviso llega a los 45 s restantes, no antes.
 - **Y** si pulsa Saltar, no llega ningún aviso ni suena el pitido.
 - *Automatizado:* `workout-timer.test.js › saltar el descanso no suena ni deja un aviso pendiente` y `al alargar el descanso, el aviso se reprograma con el tiempo nuevo`.
+
+### AC-3.13: Dos cuentas en el mismo dispositivo
+- **Dado** que Ana deja un entreno a medias y cierra sesión.
+- **Cuando** Bruno entra en el mismo navegador, empieza un entreno y lo termina.
+- **Entonces** Bruno no ve el de Ana, y ella lo encuentra como lo dejó al volver a entrar.
+- **Y** un entreno a medias guardado por una versión anterior se recupera.
+- *Automatizado:* `workout-session-storage.test.js` (4 casos).
+
+### AC-3.14: Se pierde la respuesta al guardar
+- **Dado** un entreno que el servidor guarda, pero cuya respuesta no llega al móvil.
+- **Cuando** el usuario ve el aviso, recarga la página y pulsa Terminar otra vez.
+- **Entonces** el entreno está guardado una sola vez y el resumen muestra los datos guardados.
+- *Automatizado:* `finish-workout.test.js` (2 casos). Verificado además con prueba de navegador, recargando entre medias (22/12/2026).
+
+### AC-3.15: Recargar en el resumen
+- **Dado** un entreno guiado recién terminado, con el resumen en pantalla.
+- **Cuando** el usuario recarga la página.
+- **Entonces** no aparece ningún entreno en curso.
+- *Automatizado:* `workout-session-storage.test.js › al terminar se borra…`. Verificado además con prueba de navegador (22/12/2026).

@@ -97,9 +97,9 @@ Todas las rutas cuelgan de `/api`. Salvo las marcadas como públicas, requieren 
 | `DELETE /custom-exercises/{id}` | Además de borrar el ejercicio, lo quita de las rutinas y borra su nota. |
 | `GET /health` | Pública. Comprobación de vida. |
 
-Los errores siempre tienen la forma `{"error": "texto en español", "code": "CODIGO"}`. El código es estable (`USERNAME_TAKEN`, `BAD_CREDENTIALS`, `TOO_MANY_ATTEMPTS`, `SESSION_EXPIRED`, `VALIDATION`, `BAD_JSON`, `NOT_FOUND`, `DUPLICATE_ID`): el cliente lo traduce al idioma del usuario (`src/lib/errorMessages.js`) y nunca muestra el texto del servidor.
+Los errores siempre tienen la forma `{"error": "texto en español", "code": "CODIGO"}`. El código es estable (`USERNAME_TAKEN`, `BAD_CREDENTIALS`, `TOO_MANY_ATTEMPTS`, `SESSION_EXPIRED`, `VALIDATION`, `BAD_JSON`, `NOT_FOUND`, `DUPLICATE_ID`, `INTERNAL_ERROR`; los errores del protocolo usan su nombre HTTP, como `METHOD_NOT_ALLOWED`): el cliente lo traduce al idioma del usuario (`src/lib/errorMessages.js`) y nunca muestra el texto del servidor. El detalle de un fallo inesperado queda solo en el registro del servidor. Todo pasa por `ApiExceptionHandler`.
 
-En un `PATCH`, un campo con `null` vacía ese campo; un campo ausente no se toca. Todo lo que se guarda se valida, también al restaurar una copia.
+En un `PATCH`, un campo con `null` vacía ese campo; un campo ausente no se toca, y si un campo tiene otro tipo no cambia ninguno. Todo lo que se guarda se valida, también al restaurar una copia. `POST /trainings/complete` se puede repetir sin miedo: si el entreno ya estaba, responde 409 `DUPLICATE_ID`.
 
 ### Modelo de datos
 
@@ -110,13 +110,17 @@ En un `PATCH`, un campo con `null` vacía ese campo; un campo ausente no se toca
 
 ### Autenticación
 
-1. `login` comprueba la contraseña con BCrypt (coste 12). Si el usuario no existe, compara igualmente contra un hash ficticio para que el tiempo de respuesta no revele qué usuarios existen.
+1. `login` comprueba la contraseña con BCrypt (coste 12). Si el usuario no existe, compara igualmente contra un hash ficticio para que el tiempo de respuesta no revele qué usuarios existen. Las contraseñas de más de 72 bytes, el máximo de BCrypt, se resumen antes con SHA-256 (`LongPasswordEncoder`).
 2. Emite un JWT HS256 de 15 minutos con `sub = id de usuario`.
 3. Emite un token de refresco aleatorio de 256 bits, guarda solo su SHA-256 y lo envía en la cookie `mhg_refresh` (`HttpOnly`, `SameSite=Strict`, `Path=/api/auth`).
-4. El cliente guarda el JWT solo en memoria. Ante un 401 llama a `/auth/refresh`, que revoca el token usado y emite otro. Si llega un token ya revocado se revocan todas las sesiones del usuario (detección de reutilización).
+4. El cliente guarda el JWT solo en memoria. Ante un 401 llama a `/auth/refresh`, que revoca el token usado y emite otro. Si llega un token ya revocado se revocan todas las sesiones del usuario (detección de reutilización). Para no provocarla ella misma, la app renueva la sesión en una sola pestaña a la vez, y solo la da por caducada si lo dice el servidor. Los tokens caducados se borran al emitir uno nuevo.
 5. Tras 5 fallos seguidos, el usuario queda bloqueado 15 minutos.
 
 La clave HMAC se genera la primera vez en `data/jwt-secret.key` con permisos `600`, o se toma de `MYHOMEGYM_JWT_SECRET`.
+
+### Entrega HTTP
+
+No hace falta un proxy delante: el propio servidor comprime las respuestas, deja guardar un año los ficheros de `/assets` (`StaticFilesConfig`; Vite pone una huella en su nombre) y añade las cabeceras de seguridad (`SecurityConfig`). La `Content-Security-Policy` solo permite scripts de la app, y conexiones e imágenes de la app y del dominio de `app.catalog.image-base-url`. Una librería que use `eval` o cargue algo de otro dominio no funcionará: compruébalo en el navegador, porque los tests de Vitest no aplican la política.
 
 ### Catálogo y traducción
 
@@ -134,9 +138,11 @@ Si el traductor falla, se devuelve el original y no se guarda nada, de modo que 
 - React 19 + Vite 7 + JavaScript, Tailwind, Zustand, i18next, Recharts, PWA. Tipografías empaquetadas con Fontsource: la app no carga nada de terceros salvo las fotos del catálogo.
 - `src/lib/api.js`: cliente HTTP. JWT en memoria, refresco automático, caché de lecturas que se invalida con cada escritura y aviso de "datos cambiados".
 - `src/lib/db.js`: fachada de datos sobre la API. Es el único punto que habría que sustituir para guardar los datos en el móvil (ver [ANDROID.md](ANDROID.md)). En un cambio parcial, convierte los campos sin valor en `null` para que el servidor los vacíe.
+- `src/lib/id.js` y `src/lib/copyText.js`: crear identificadores y copiar al portapapeles también por HTTP, donde el navegador no ofrece `crypto.randomUUID` ni `navigator.clipboard`. ESLint impide usar el primero directamente.
 - `src/lib/liveQuery.js`: consulta reactiva. Vuelve a consultar al montar, al cambiar dependencias y tras cualquier escritura.
 - `src/utils/` y `src/lib/prs.js`: las reglas de negocio como funciones puras, sin React, con sus tests: volumen y 1RM (`calculations`), doble progresión y series (`workoutRules`), reloj del entreno (`workoutClock`), rachas y aviso de racha (`streaks`), mapa muscular (`muscleMap`), discos (`plateCalculator`) y récords (`prs`).
 - `src/lib/backup/`: copia JSON, CSV y PDF, cada formato en su fichero.
+- `src/hooks/usePersistedWorkoutSession.js`: el entreno en curso, guardado en el navegador con una clave por cuenta.
 - `src/components/ui/ErrorToast.jsx`: aviso general cuando una escritura falla y la pantalla no lo gestiona.
 - Capas: pantallas → hooks → repositorios → `db.js` → `api.js`. La UI no llama a `fetch` directamente.
 
@@ -146,12 +152,14 @@ Si el traductor falla, se devuelve el original y no se guarda nada, de modo que 
 
 ## 5. Decisiones y compromisos
 
+Las decisiones con más de una opción razonable tienen su propio documento, con las alternativas y las consecuencias: [adr/README.md](adr/README.md). Esta tabla resume las anteriores.
+
 | Decisión | A favor | En contra |
 | --- | --- | --- |
 | H2 en fichero en vez de PostgreSQL | Cero instalación, un solo proceso, copia de seguridad = copiar un fichero | No pensado para muchos usuarios concurrentes; migrar más adelante requiere un cambio de URL y de dialecto |
 | CRUD genérico por usuario | Una sola implementación auditada de la regla de propiedad; añadir un recurso son 10 líneas | Endpoints menos expresivos; la lógica especial va en métodos propios (`complete`, `reorder`) |
 | Récords recalculados en el cliente al corregir una sesión | Una sola implementación de las reglas de récords (`prs.js`); el servidor solo aplica el cambio en una transacción | El cliente descarga entrenos, series y récords para recalcular; con muchos años de datos convendrá hacerlo en el servidor |
-| Ids generados en el cliente | Creación sin esperar al servidor; importación sencilla | Hay que comprobar que un id no pertenezca a otro usuario (hecho en `OwnedCrudController`) |
+| Ids generados en el cliente | Creación sin esperar al servidor; importación sencilla; reintentar un guardado no lo duplica ([ADR-0005](adr/0005-guardado-fiable.md)) | Hay que comprobar que un id no pertenezca a otro usuario (hecho en `OwnedCrudController`) |
 | Filtrado en el cliente (`getTrainingsSince`, etc.) | Mantiene la interfaz antigua sin reescribir pantallas | Se descargan listas completas; con años de datos convendrá filtrar en el servidor |
 | Catálogo dentro del backend | Funciona sin API externa; ids estables; ningún emparejamiento por nombre | Actualizar el catálogo exige una nueva versión |
 | MyMemory como traductor por defecto | Gratis y sin clave | Cuota diaria limitada y calidad irregular (mezcla tú y usted, que `SpanishRegister` corrige en los casos frecuentes); se puede cambiar por LibreTranslate local |

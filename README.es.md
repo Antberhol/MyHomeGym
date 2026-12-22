@@ -105,6 +105,7 @@ La documentación en español está en `docs/es/` y la inglesa en `docs/en/`; el
 - [docs/es/FUNCIONALIDAD.md](docs/es/FUNCIONALIDAD.md): qué hace la app, pantalla por pantalla, y con qué reglas.
 - [docs/es/REQUISITOS_FUNCIONALES_Y_ACEPTACION.md](docs/es/REQUISITOS_FUNCIONALES_Y_ACEPTACION.md): especificación de requisitos (ERS): objetivos, casos de uso, requisitos de información, funcionales y no funcionales, reglas de negocio, pruebas de aceptación y trazabilidad a los tests. La misma ERS en un solo documento de Word: [docs/es/MyHomeGym-ERS.docx](docs/es/MyHomeGym-ERS.docx).
 - [docs/es/ARCHITECTURE.md](docs/es/ARCHITECTURE.md): cómo está construida.
+- [docs/es/adr/README.md](docs/es/adr/README.md): por qué se hizo así (decisiones de arquitectura).
 - [docs/es/DIAGRAMAS.md](docs/es/DIAGRAMAS.md): todos los diagramas (casos de uso, datos, arquitectura) en imagen.
 - [docs/es/ANDROID.md](docs/es/ANDROID.md): guía para llevarla a Android.
 - [docs/es/RELEASE.md](docs/es/RELEASE.md): cómo publicar una versión.

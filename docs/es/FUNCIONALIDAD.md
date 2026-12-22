@@ -33,13 +33,13 @@ En el móvil la navegación es una barra inferior con Inicio, Rutinas, Entrenar 
 
 - **Registro:** usuario de 3 a 40 caracteres (letras, números, punto, guion y guion bajo) y contraseña de 8 a 128. No puede haber dos usuarios con el mismo nombre.
 - **Entrada:** con 5 intentos fallidos seguidos la cuenta queda bloqueada 15 minutos, y la app lo dice. Con una contraseña incorrecta, el mensaje no dice si falló el usuario o la contraseña.
-- **Sesión:** el token de acceso (JWT) dura 15 minutos y vive solo en memoria. Para no pedirte la contraseña cada vez, hay un token de refresco en una cookie HttpOnly que dura 30 días y cambia en cada uso. Si alguien reutiliza un token de refresco ya usado, se cierran todas las sesiones de ese usuario.
+- **Sesión:** el token de acceso (JWT) dura 15 minutos y vive solo en memoria. Para no pedirte la contraseña cada vez, hay un token de refresco en una cookie HttpOnly que dura 30 días y cambia en cada uso. Si alguien reutiliza un token de refresco ya usado, se cierran todas las sesiones de ese usuario. Un corte de red no te saca de la app: solo tienes que volver a entrar si el servidor dice que la sesión ha caducado.
 - **Aislamiento:** el servidor saca tu identidad del token, nunca de lo que envía el navegador. Si pides o tocas un dato de otra persona, la respuesta es la misma que si no existiera.
 - **Cerrar sesión:** desde el menú de cuenta. Borra la cookie y revoca el token de refresco.
 
 ## Asistente inicial
 
-La primera vez que entras, la app te pide en tres pasos nombre (opcional), peso corporal y altura; después cintura, pecho y pierna (opcionales), y por último te enseña tu IMC y su categoría. El perfil se guarda al pulsar **Empezar** en ese último paso. Todo se puede cambiar después en Perfil.
+La primera vez que entras, la app te pide en tres pasos nombre (opcional), peso corporal y altura; después cintura, pecho y pierna (opcionales), y por último te enseña tu IMC y su categoría. Cada paso se comprueba antes de pasar al siguiente: si escribes 1,75 en la altura, te recuerda que va en centímetros. El perfil se guarda al pulsar **Empezar** en ese último paso. Todo se puede cambiar después en Perfil.
 
 ## Inicio
 
@@ -83,14 +83,14 @@ Añades ejercicios con el buscador según vas entrenando. Si ya hiciste ese ejer
 - **El reloj no se pierde:** el cronómetro y el descanso se calculan con la hora real. Si bloqueas el móvil o cambias de app, al volver marcan lo correcto.
 - **Descanso:** barra con cuenta atrás, ±15 segundos y botón para saltarlo. Al terminar suena un pitido doble y el móvil vibra (si lo permite). Si tienes activado el aviso de fin de descanso y la app está en segundo plano, llega una notificación a la hora exacta: si alargas o acortas el descanso, el aviso se mueve con él, y si lo saltas, se cancela sin sonar.
 - **Calculadora de discos:** con el peso objetivo y la barra (20 kg por defecto), dice qué discos poner en cada lado con los de 25, 20, 15, 10, 5, 2,5 y 1,25 kg, y lo dibuja. Si no se puede exacto, da el peso más cercano.
-- **Recuperación:** el entreno en curso se guarda en el navegador a cada cambio. Si cierras la pestaña o se recarga, al volver sigue donde lo dejaste.
+- **Recuperación:** el entreno en curso se guarda en el navegador a cada cambio. Si cierras la pestaña o se recarga, al volver sigue donde lo dejaste. Cada cuenta tiene el suyo: si alguien más entra en el mismo dispositivo, no ve el tuyo.
 
 ### Terminar
 
 - El entreno y todas sus series se guardan juntos en una sola operación: o se guarda todo o nada.
 - La duración sale del cronómetro (sin pausas), salvo que la cambies a mano.
 - Las series con 0 repeticiones no se guardan. Las de 0 kg sí (ejercicios con el peso del cuerpo).
-- Si el servidor no responde al terminar, la app avisa y el entreno sigue abierto, con el cronómetro en marcha, para volver a pulsar Terminar.
+- Si el servidor no responde al terminar, la app avisa y el entreno sigue abierto, con el cronómetro en marcha, para volver a pulsar Terminar. Puedes pulsarlo las veces que haga falta: el entreno se guarda una sola vez.
 - El **resumen** muestra duración, volumen, series, el desglose por ejercicio, tus notas y los récords batidos. Desde ahí puedes compartir una imagen de la sesión.
 
 ## Volumen, 1RM y récords
@@ -158,5 +158,6 @@ Es una PWA: se puede instalar en el móvil o en el escritorio desde el navegador
 
 ## Limitaciones conocidas
 
+- **Desde el móvil por HTTP** (`http://<ip>:8080`) funciona todo menos las notificaciones, la instalación como app y el uso sin conexión: los navegadores los reservan a HTTPS. Ahí, además, abrir la app en varias pestañas a la vez puede cerrar la sesión.
 - Las **fotos del catálogo** se cargan desde Internet (GitHub); sin conexión se ve un icono en su lugar. El resto de la app no carga nada de terceros: las tipografías van dentro.
 - No hay modo claro: la app es solo oscura.

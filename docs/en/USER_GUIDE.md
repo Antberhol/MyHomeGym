@@ -33,13 +33,13 @@ On a phone, navigation is a bottom bar with Home, Routines, Train (center button
 
 - **Sign up:** a username of 3 to 40 characters (letters, numbers, dot, hyphen and underscore) and a password of 8 to 128. Two users can't have the same name.
 - **Sign in:** after 5 failed attempts in a row the account is locked for 15 minutes, and the app says so. With a wrong password, the message doesn't reveal whether the username or the password was wrong.
-- **Session:** the access token (JWT) lasts 15 minutes and lives only in memory. So you don't have to type your password every time, a refresh token in an HttpOnly cookie lasts 30 days and changes on every use. If someone reuses a refresh token that was already used, all of that user's sessions are closed.
+- **Session:** the access token (JWT) lasts 15 minutes and lives only in memory. So you don't have to type your password every time, a refresh token in an HttpOnly cookie lasts 30 days and changes on every use. If someone reuses a refresh token that was already used, all of that user's sessions are closed. A network cut doesn't sign you out: you only have to sign in again if the server says the session has expired.
 - **Isolation:** the server takes your identity from the token, never from what the browser sends. If you ask for or change someone else's data, the answer is the same as if it didn't exist.
 - **Sign out:** from the account menu. It deletes the cookie and revokes the refresh token.
 
 ## Onboarding
 
-The first time you sign in, the app asks in three steps for your name (optional), body weight and height; then waist, chest and leg (optional); and finally shows your BMI and its category. The profile is saved when you press **Start** on that last step. You can change everything later in Profile.
+The first time you sign in, the app asks in three steps for your name (optional), body weight and height; then waist, chest and leg (optional); and finally shows your BMI and its category. Each step is checked before moving to the next one: if you type 1.75 as your height, it reminds you that it goes in centimeters. The profile is saved when you press **Start** on that last step. You can change everything later in Profile.
 
 ## Home
 
@@ -83,14 +83,14 @@ You add exercises with the search as you train. If you've done that exercise bef
 - **The clock doesn't drift:** the stopwatch and the rest timer use the real time. If you lock your phone or switch apps, they show the right time when you come back.
 - **Rest:** a countdown bar, ±15 seconds and a button to skip it. When it ends there's a double beep and the phone vibrates (if it can). If the rest-finished reminder is on and the app is in the background, a notification arrives at the exact time: if you make the rest longer or shorter, the notification moves with it, and if you skip it, it's cancelled without sounding.
 - **Plate calculator:** with the target weight and the bar (20 kg by default), it tells you which plates to load on each side using 25, 20, 15, 10, 5, 2.5 and 1.25 kg plates, and draws them. If the exact weight isn't possible, it gives the closest one.
-- **Recovery:** the workout in progress is saved in the browser on every change. If you close the tab or it reloads, you continue where you left off.
+- **Recovery:** the workout in progress is saved in the browser on every change. If you close the tab or it reloads, you continue where you left off. Each account has its own: if someone else signs in on the same device, they don't see yours.
 
 ### Finishing
 
 - The workout and all its sets are saved together in one operation: either everything is saved or nothing is.
 - The duration comes from the stopwatch (without pauses), unless you change it by hand.
 - Sets with 0 reps aren't saved. Sets with 0 kg are (bodyweight exercises).
-- If the server doesn't answer when you finish, the app tells you and the workout stays open, with the stopwatch running, so you can press Finish again.
+- If the server doesn't answer when you finish, the app tells you and the workout stays open, with the stopwatch running, so you can press Finish again. Press it as many times as you need: the workout is saved only once.
 - The **summary** shows duration, volume, sets, the breakdown by exercise, your notes and the records you beat. From there you can share an image of the session.
 
 ## Volume, 1RM and records
@@ -158,5 +158,6 @@ It's a PWA: it can be installed on your phone or desktop from the browser (insta
 
 ## Known limitations
 
+- **From your phone over HTTP** (`http://<ip>:8080`) everything works except notifications, installing it as an app and offline use: browsers keep those for HTTPS. There, opening the app in several tabs at once can also sign you out.
 - **Catalog photos** load from the internet (GitHub); offline you see an icon instead. The rest of the app loads nothing from third parties: the fonts are bundled.
 - There's no light mode: the app is dark only.

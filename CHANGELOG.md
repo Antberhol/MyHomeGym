@@ -9,8 +9,14 @@ Todos los cambios relevantes de MyHomeGym. El formato sigue [Keep a Changelog](h
 - Las reglas para asistentes de IA pasan de `CLAUDE.md` a `AGENTS.md`, válido para cualquier herramienta, con lo que debe hacer la persona y lo que debe hacer el agente.
 - La documentación se divide en `docs/es/` (español) y `docs/en/` (inglés), con un índice en `docs/README.md`. El README principal pasa a estar en inglés; el español está en `README.es.md`.
 - Notas de la versión 1.0.0-beta.1 en inglés y en español.
+- La app se descarga mucho más ligera, sobre todo desde el móvil: las respuestas van comprimidas (el catálogo pasa de 849 a 50 KB) y los ficheros se guardan en el navegador entre visitas (RNF-5.07).
+- Restaurar una copia grande tarda segundos: 10.500 registros pasan de 23 a 1,7 s (RNF-5.06).
+- Las fotos del catálogo ya vistas salen al momento, sin esperar a la red, y Configuración pesa 9 KB en vez de 429: el generador de PDF se descarga al usarlo.
+- Los diálogos se pueden usar solo con el teclado (RNF-3.09).
+- Spring Boot 3.5.16.
 
 ### Añadido
+- Decisiones de arquitectura (ADR) en español y en inglés: `docs/es/adr/` y `docs/en/adr/`.
 - Traducción al inglés del módulo 00 de requisitos (docs/en/requirements/00-introduccion.md).
 - Traducción al inglés del módulo 01 de requisitos (docs/en/requirements/01-cuenta-y-perfil.md).
 - Tests unitarios para `units.js` y `text.js` (`frontend/tests/unit/units-and-text.test.js`): conversiones, round trips y normalización de nombres.
@@ -20,8 +26,23 @@ Todos los cambios relevantes de MyHomeGym. El formato sigue [Keep a Changelog](h
 - Insignias en el README (CI, versión, licencia y tecnologías).
 - Plantillas de GitHub para issues (fallo, mejora y traducción) y para pull requests, con la lista de comprobación de `AGENTS.md`.
 
+### Seguridad
+
+- El servidor envía `Content-Security-Policy`, `Referrer-Policy` y `Permissions-Policy`: el navegador solo ejecuta código de la app y solo se conecta a ella y a las fotos del catálogo (RNF-1.10).
+- Un fallo inesperado del servidor ya no incluye detalles internos en la respuesta (RN-6.11).
+- Los tokens de sesión caducados se borran (RN-1.13).
+- Actualizados parse5, terser y minimatch, con avisos de seguridad en `npm audit`.
+
 ### Corregido
 
+- **Desde el móvil, entrando por `http://<ip>:8080`, no se podía terminar el asistente inicial, guardar un entreno, crear una rutina ni apuntar una medición** (RNF-7.07). Copiar una sesión tampoco funcionaba.
+- Al recargar en el resumen, el entreno recién terminado volvía a estar en curso y se podía guardar dos veces (RN-3.08).
+- Reintentar un guardado cuya respuesta se había perdido duplicaba el entreno (RN-3.14).
+- El entreno a medias de una cuenta aparecía en otra del mismo navegador (RN-3.13).
+- Abrir la app en varias pestañas a la vez, o un corte de red al renovar la sesión, obligaba a volver a entrar (RN-1.11, RN-1.12).
+- El asistente inicial se quedaba parado sin decir por qué si un dato no era válido, por ejemplo la altura en metros (RN-1.14).
+- Una contraseña de más de 72 letras (o 36 con tildes) daba un error al registrarse (RN-1.02).
+- Un cambio con un campo de tipo erróneo guardaba los anteriores aunque respondiera con un error (RN-6.15).
 - Con la app en inglés, el mapa muscular solo marcaba bíceps y tríceps; ahora reconoce todos los músculos en los dos idiomas.
 
 ## [1.0.0-beta.1] - 2026-11-17

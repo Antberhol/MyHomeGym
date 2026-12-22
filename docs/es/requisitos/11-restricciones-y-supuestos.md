@@ -78,6 +78,15 @@ Con EVO-02 dejan de aplicar en Android: RI-01, FR-1.01 a FR-1.04, RN-1.01 a RN-1
 | MEJ-07 | "Borrar caché y recargar", en la pantalla de error, borra también un entreno en curso. | RNF-2.02 | Resuelta en la 2.2 (RN-6.14): se conserva y se puede descartar aparte |
 | MEJ-08 | El asistente inicial se saltaba el paso del IMC: al pulsar Siguiente en el segundo paso, el formulario se enviaba. | FR-1.05, AC-1.7 | Resuelta en la 2.2 |
 | MEJ-09 | Con la app en inglés, el mapa muscular solo marcaba bíceps y tríceps: el resto de músculos llegaban en inglés y no se reconocían. Afecta a la 1.0.0-beta.1. | RN-4.10, FR-4.10 | Resuelta en la 2.3 (RN-4.16) |
+| MEJ-10 | Desde el móvil por HTTP no se podía terminar el asistente, guardar un entreno, crear una rutina ni apuntar una medición. Afecta a la 1.0.0-beta.1. | RNF-7.07 | Resuelta en la 2.4 |
+| MEJ-11 | El asistente aceptaba una altura en metros y se quedaba parado al final, sin decir por qué. | RN-1.14, AC-1.10 | Resuelta en la 2.4 |
+| MEJ-12 | Abrir varias pestañas a la vez, o un corte de red en mal momento, cerraba la sesión. | RN-1.11, RN-1.12 | Resuelta en la 2.4, salvo varias pestañas por HTTP (ADR-0002) |
+| MEJ-13 | Al recargar en el resumen, el entreno terminado volvía a estar en curso y se podía guardar dos veces. | RN-3.08, AC-3.15 | Resuelta en la 2.4 |
+| MEJ-14 | Reintentar un guardado cuya respuesta se había perdido duplicaba el entreno. | RNF-2.03, RN-3.14 | Resuelta en la 2.4 |
+| MEJ-15 | El entreno a medias de una cuenta aparecía en otra del mismo navegador. | RN-3.13 | Resuelta en la 2.4 |
+| MEJ-16 | Un cambio parcial con un tipo erróneo guardaba la mitad, y algunos datos no válidos daban un error 500. | RN-6.15 | Resuelta en la 2.4 |
+| MEJ-17 | No se podía usar una contraseña de más de 72 bytes. | RN-1.02 | Resuelta en la 2.4 |
+| MEJ-18 | Restaurar una copia grande tardaba más de 20 segundos. | RNF-5.06 | Resuelta en la 2.4 |
 
 ## 11.7 Riesgos
 

@@ -32,10 +32,11 @@
 | RN-6.08 | El cambio de idioma se aplica al momento, sin recargar, y se recuerda en el navegador. |
 | RN-6.09 | Todo texto visible existe en `es.json` y en `en.json` con las mismas claves. Esto incluye los avisos, los mensajes de error, el PDF, el texto para compartir y el texto de una sesión copiada. |
 | RN-6.10 | El service worker guarda en caché la interfaz, nunca las llamadas a `/api`. |
-| RN-6.11 | Cada error del servidor lleva un código estable (`USERNAME_TAKEN`, `BAD_CREDENTIALS`, `TOO_MANY_ATTEMPTS`, `SESSION_EXPIRED`, `VALIDATION`, `BAD_JSON`, `NOT_FOUND`, `DUPLICATE_ID`). La app muestra el mensaje de ese código en el idioma del usuario, nunca el texto técnico. |
+| RN-6.11 | Cada error del servidor lleva un código estable (`USERNAME_TAKEN`, `BAD_CREDENTIALS`, `TOO_MANY_ATTEMPTS`, `SESSION_EXPIRED`, `VALIDATION`, `BAD_JSON`, `NOT_FOUND`, `DUPLICATE_ID`, `INTERNAL_ERROR`); los del propio protocolo usan su nombre HTTP (`METHOD_NOT_ALLOWED`, `UNSUPPORTED_MEDIA_TYPE`…). Un fallo inesperado nunca incluye detalles internos: quedan en el registro del servidor. La app muestra el mensaje de ese código en el idioma del usuario, nunca el texto técnico. |
 | RN-6.12 | Si una acción que guarda en el servidor falla y la pantalla no lo gestiona, aparece un aviso general con el motivo. Ningún fallo de guardado pasa en silencio. |
 | RN-6.13 | El idioma del documento (`<html lang>`) sigue al idioma elegido en la app. |
 | RN-6.14 | "Borrar caché y recargar", en la pantalla de error, borra lo guardado en el navegador salvo el idioma y el entreno en curso, que se conserva si se puede leer. Si hay un entreno en curso, la pantalla lo dice y ofrece descartarlo aparte, por si el error viene de él. |
+| RN-6.15 | Un cambio parcial se aplica entero o no se aplica. Un campo de otro tipo, un elemento vacío en una lista o un texto que no cabe se rechazan con `BAD_JSON` o `VALIDATION`, y no cambia nada. |
 
 ## Pruebas de aceptación
 
@@ -117,3 +118,10 @@
 - **Entonces** la app vuelve a cargar con el mismo idioma y el entreno en curso sigue ahí.
 - **Y** si los datos del entreno estaban dañados, se descartan en vez de conservarse.
 - *Automatizado:* `browser-cache.test.js › conserva el idioma y el entreno en curso y borra lo demás` y `descarta un entreno en curso que ya no se puede leer`.
+
+### AC-6.13: Datos erróneos
+- **Dado** una serie de 50 kg.
+- **Cuando** llega un cambio con 60 kg y unas repeticiones que no son un número.
+- **Entonces** se rechaza con el código `BAD_JSON` y la serie sigue en 50 kg.
+- **Y** un fallo inesperado del servidor responde `INTERNAL_ERROR`, sin contar nada de lo que ha pasado por dentro.
+- *Automatizado:* `ErrorHandlingApiTest` (11 casos).
