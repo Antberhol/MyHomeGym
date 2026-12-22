@@ -22,6 +22,7 @@ public class ExerciseNote extends OwnedEntity {
     @Column(length = 4000)
     private String texto;
 
+    @Size(max = 40)
     private String updatedAt;
 
     public String getEjercicioId() {

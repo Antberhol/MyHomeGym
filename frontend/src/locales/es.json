@@ -18,7 +18,6 @@
     "logout": "Cerrar sesión",
     "signedInAs": "Sesión iniciada como {{name}}",
     "accountMenu": "Menú de la cuenta",
-    "serverDown": "No se puede conectar con el servidor. Arranca el backend (cd backend && ./mvnw spring-boot:run) y vuelve a intentarlo.",
     "heroAlt": "Barra olímpica cargada con discos de colores"
   },
   "common": {
@@ -297,7 +296,13 @@
     "estimatedImcTitle": "Tu IMC estimado",
     "back": "Atrás",
     "next": "Siguiente",
-    "start": "Empezar"
+    "start": "Empezar",
+    "errors": {
+      "name": "Escribe un nombre de 60 letras como mucho.",
+      "weight": "Escribe un peso entre 1 y 500 kg.",
+      "height": "Escribe la altura en centímetros, entre 80 y 250 cm (por ejemplo, 175).",
+      "perimeter": "Escribe una medida entre 1 y 500 cm, o déjala vacía."
+    }
   },
   "imcStatus": {
     "underweight": "Bajo peso",
@@ -981,6 +986,7 @@
     "copied": "Copiado",
     "copyText": "Copiar texto",
     "copyCsv": "Copiar CSV",
+    "copyFailed": "No se ha podido copiar. Prueba con otro navegador.",
     "minutes_one": "{{count}} minuto",
     "minutes_other": "{{count}} minutos"
   },

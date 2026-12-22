@@ -1,6 +1,7 @@
 import { Copy, FileSpreadsheet } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { copyText } from '../../lib/copyText'
 import { correctSession } from '../../lib/correctSession'
 import { formatWorkoutToCSV, formatWorkoutToText } from '../../utils/clipboard'
 import { formatLongDate } from '../../utils/format'
@@ -31,6 +32,7 @@ export function SessionSheet({ session, routineName, nameById, onClose }) {
   const { t, i18n } = useTranslation()
   const [drafts, setDrafts] = useState({})
   const [copied, setCopied] = useState('')
+  const [copyFailed, setCopyFailed] = useState(false)
   const [saving, setSaving] = useState(false)
 
   if (!session) return <Sheet isOpen={false} onClose={onClose} title="" />
@@ -59,10 +61,11 @@ export function SessionSheet({ session, routineName, nameById, onClose }) {
   }
 
   const copy = async (format) => {
-    if (!navigator.clipboard) return
-    await navigator.clipboard.writeText(
+    const done = await copyText(
       format === 'text' ? formatWorkoutToText(plain, t, i18n.language) : formatWorkoutToCSV(plain, t),
     )
+    setCopyFailed(!done)
+    if (!done) return
     setCopied(format)
     window.setTimeout(() => setCopied(''), 2000)
   }
@@ -105,6 +108,11 @@ export function SessionSheet({ session, routineName, nameById, onClose }) {
         {formatLongDate(training.fecha, i18n.language)},{' '}
         {t('session.minutes', { count: training.duracionMinutos })}
       </p>
+      {copyFailed && (
+        <p role="alert" className="mb-4 text-[15px] text-gym-danger">
+          {t('session.copyFailed')}
+        </p>
+      )}
       {groups.length === 0 ? (
         <p className="text-gym-text-muted">{t('dashboard.recentSessions.editorEmpty')}</p>
       ) : (

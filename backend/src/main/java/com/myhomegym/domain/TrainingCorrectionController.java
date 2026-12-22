@@ -23,6 +23,7 @@ import jakarta.validation.Validator;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.PositiveOrZero;
+import jakarta.validation.constraints.Size;
 
 /**
  * Corrige una sesión pasada (FR-3.19, RN-4.15): cambia kilos y repeticiones de sus series, su volumen
@@ -49,11 +50,13 @@ public class TrainingCorrectionController {
     }
 
     /** Récords que dejan de valer y récords nuevos, calculados por la app con las series corregidas. */
-    public record RecordChanges(@NotNull List<String> remove, @NotNull List<@Valid PersonalRecord> add) {
+    public record RecordChanges(@NotNull List<@NotNull String> remove,
+            @NotNull List<@NotNull @Valid PersonalRecord> add) {
     }
 
-    public record Correction(@NotNull List<@Valid SetCorrection> sets, @NotNull @PositiveOrZero Double volumenTotal,
-            @NotNull @Valid RecordChanges records, String updatedAt) {
+    public record Correction(@NotNull List<@NotNull @Valid SetCorrection> sets,
+            @NotNull @PositiveOrZero Double volumenTotal, @NotNull @Valid RecordChanges records,
+            @Size(max = 40) String updatedAt) {
     }
 
     @PostMapping("/api/trainings/{id}/correction")

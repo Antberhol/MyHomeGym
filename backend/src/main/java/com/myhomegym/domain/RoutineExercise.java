@@ -48,6 +48,7 @@ public class RoutineExercise extends OwnedEntity {
     @Column(length = 1000)
     private String notas;
 
+    @Size(max = 40)
     private String updatedAt;
 
     public String getRutinaId() {

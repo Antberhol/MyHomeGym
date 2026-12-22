@@ -17,10 +17,11 @@ Please don't open a public issue with the details. Use **Security → Report a v
 - **Outgoing connections**, and only these:
   - The server sends [MyMemory](https://mymemory.translated.net/) the English instruction text of a catalog exercise the first time someone opens it in Spanish (plus your contact email, only if you set `APP_TRANSLATION_EMAIL`). It never sends user data. Turn it off with `APP_TRANSLATION_PROVIDER=none`, or replace it with your own LibreTranslate instance.
   - The browser downloads exercise photos from `raw.githubusercontent.com` (the free-exercise-db repository).
+- **The browser enforces it:** the server sends a `Content-Security-Policy` that only lets the app's own scripts run and only allows connections to the app and to the photo domain ([ADR-0004](docs/en/adr/0004-security-headers-compression-and-caching.md)).
 - **No telemetry**, analytics or ads.
 
 ## Recommendations
 
-- By default it serves plain HTTP on port 8080, meant for your computer or your home network. To expose it to the internet, put it behind HTTPS (a reverse proxy) and start it with `APP_COOKIES_SECURE=true`.
+- By default it serves plain HTTP on port 8080, meant for your computer or your home network. HTTP isn't encrypted: anyone on the same network could see what you send, including your password, so don't use the app like this on public Wi-Fi. To expose it to the internet, put it behind HTTPS (a reverse proxy) and start it with `APP_COOKIES_SECURE=true`.
 - Back up the `data/` folder, or export the JSON backup from the app. Don't share `jwt-secret.key`.
 - The `.jar` of each release is built by GitHub Actions from the published tag; verify the download with its `.sha256` file.

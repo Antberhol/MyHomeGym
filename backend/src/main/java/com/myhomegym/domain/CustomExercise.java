@@ -51,8 +51,10 @@ public class CustomExercise extends OwnedEntity {
 
     private Boolean esPersonalizado;
 
+    @Size(max = 40)
     private String createdAt;
 
+    @Size(max = 40)
     private String updatedAt;
 
     public String getNombre() {

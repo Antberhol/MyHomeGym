@@ -45,7 +45,8 @@ CI runs exactly the same checks, and nothing red gets merged.
 - A new feature or rule is added to its module of the requirements specification, `docs/es/requisitos/`, with its `FR` (functional requirement), its `RN` (business rule) if it involves a calculation or condition, and at least one `AC` (acceptance test).
 - If the test is automated, cite it and add it to the matrix in `docs/es/requisitos/13-trazabilidad.md`.
 - If what the user sees changes, also update `docs/en/USER_GUIDE.md` and its Spanish version, `docs/es/FUNCIONALIDAD.md`.
-- README, CONTRIBUTING, SECURITY, AGENTS, the user guide and the architecture exist in English and Spanish: change both. The requirements (`docs/es/requisitos/`) and the diagrams are only in Spanish; if you don't speak Spanish, say so in the pull request and the maintainer will update them.
+- A decision with more than one reasonable option that is expensive to change (data, security, API, dependencies) is explained in an ADR: [docs/en/adr/README.md](docs/en/adr/README.md).
+- README, CONTRIBUTING, SECURITY, AGENTS, the user guide, the architecture and the ADRs exist in English and Spanish: change both. The requirements (`docs/es/requisitos/`) and the diagrams are only in Spanish; if you don't speak Spanish, say so in the pull request and the maintainer will update them.
 
 ## If you use an AI assistant
 

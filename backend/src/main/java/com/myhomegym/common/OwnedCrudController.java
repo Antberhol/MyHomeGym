@@ -65,11 +65,10 @@ public abstract class OwnedCrudController<E extends OwnedEntity> {
 
     @PatchMapping("/{id}")
     @Transactional
-    public E patch(@PathVariable String id, @RequestBody JsonNode changes, @AuthenticationPrincipal Jwt jwt)
-            throws IOException {
+    public E patch(@PathVariable String id, @RequestBody JsonNode changes, @AuthenticationPrincipal Jwt jwt) {
         Long ownerId = CurrentUser.id(jwt);
         E entity = findOwned(id, ownerId);
-        mapper.readerForUpdating(entity).readValue(changes);
+        apply(changes, entity);
         entity.setId(id);
         entity.setOwnerId(ownerId);
         validate(entity);
@@ -110,6 +109,22 @@ public abstract class OwnedCrudController<E extends OwnedEntity> {
                 .orElseThrow(() -> new NotFoundException("No existe el recurso " + id));
     }
 
+    /**
+     * Copia los cambios sobre la entidad. Un tipo erróneo se convierte en una excepción no comprobada: con
+     * una IOException, {@code @Transactional} confirmaría los campos que ya se habían copiado (RN-6.15).
+     */
+    private void apply(JsonNode changes, E entity) {
+        try {
+            if (changes.isObject()) {
+                mapper.readerForUpdating(entity).readValue(changes);
+                return;
+            }
+        } catch (IOException wrongType) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "BAD_JSON", "Algún campo no tiene el tipo esperado");
+        }
+        throw new ApiException(HttpStatus.BAD_REQUEST, "BAD_JSON", "Los cambios deben ser un objeto JSON");
+    }
+
     private void assertNotOwnedByOther(String id, Long ownerId) {
         repository.findById(id).ifPresent(existing -> {
             if (!existing.getOwnerId().equals(ownerId)) {
@@ -119,6 +134,9 @@ public abstract class OwnedCrudController<E extends OwnedEntity> {
     }
 
     private void validate(E entity) {
+        if (entity == null) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "VALIDATION", "La lista tiene un elemento vacío");
+        }
         Set<ConstraintViolation<E>> violations = validator.validate(entity);
         if (!violations.isEmpty()) {
             throw new ConstraintViolationException(violations);

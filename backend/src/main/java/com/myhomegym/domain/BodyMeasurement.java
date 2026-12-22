@@ -35,6 +35,7 @@ public class BodyMeasurement extends OwnedEntity {
     @Size(max = 40)
     private String fechaRegistro;
 
+    @Size(max = 40)
     private String updatedAt;
 
     public Double getPesoCorporal() {

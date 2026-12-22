@@ -1,5 +1,6 @@
 import { sessionVolume } from '../utils/workoutRules'
 import { db } from './db'
+import { newId } from './id'
 import { recomputeRecordsFrom } from './prs'
 
 const nonNegative = (value) => Math.max(0, Number(value) || 0)
@@ -42,7 +43,7 @@ export async function correctSession(training, changes, now = new Date().toISOSt
   const recordChanges = recomputeRecordsFrom(
     training.id,
     { trainings: correctedTrainings, sets: correctedSets, records },
-    () => crypto.randomUUID(),
+    newId,
   )
 
   await db.correctTraining(training.id, {

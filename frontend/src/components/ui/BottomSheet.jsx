@@ -1,7 +1,8 @@
 import { AnimatePresence, motion } from 'framer-motion'
 import { X } from 'lucide-react'
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useDialogFocus } from '../../hooks/useDialogFocus'
 
 /**
  * Hoja inferior para formularios y detalles. En escritorio se centra como un diálogo.
@@ -9,6 +10,8 @@ import { useTranslation } from 'react-i18next'
  */
 export function Sheet({ isOpen, onClose, title, footer, children }) {
   const { t } = useTranslation()
+  const dialogRef = useRef(null)
+  useDialogFocus(dialogRef, isOpen)
   useEffect(() => {
     if (!isOpen) return undefined
     const onKey = (event) => event.key === 'Escape' && onClose()
@@ -28,10 +31,12 @@ export function Sheet({ isOpen, onClose, title, footer, children }) {
           onClick={onClose}
         >
           <motion.section
+            ref={dialogRef}
+            tabIndex={-1}
             role="dialog"
             aria-modal="true"
             aria-label={title}
-            className="flex max-h-[92dvh] w-full max-w-lg flex-col rounded-t-3xl border border-gym-border bg-gym-card md:rounded-3xl"
+            className="flex max-h-[92dvh] w-full outline-none max-w-lg flex-col rounded-t-3xl border border-gym-border bg-gym-card md:rounded-3xl"
             initial={{ y: '100%' }}
             animate={{ y: 0 }}
             exit={{ y: '100%' }}

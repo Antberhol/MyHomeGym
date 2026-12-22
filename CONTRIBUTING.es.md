@@ -45,7 +45,8 @@ La CI ejecuta exactamente lo mismo y no se fusiona nada en rojo.
 - Una funcionalidad o regla nueva se apunta en su módulo de `docs/es/requisitos/` con su `FR`, su `RN` si tiene cálculo o condición, y al menos una prueba de aceptación `AC`.
 - Si la prueba está automatizada, cita el test y añádelo a la matriz de `docs/es/requisitos/13-trazabilidad.md`.
 - Si cambia lo que ve el usuario, actualiza también `docs/es/FUNCIONALIDAD.md` y su versión en inglés, `docs/en/USER_GUIDE.md`.
-- README, CONTRIBUTING, SECURITY, AGENTS, la guía de uso y la arquitectura están en inglés y en español: cambia los dos idiomas. Los requisitos (`docs/es/requisitos/`) y los diagramas solo están en español.
+- Una decisión con más de una opción razonable y cara de cambiar (datos, seguridad, API, dependencias) se explica en un ADR: [docs/es/adr/README.md](docs/es/adr/README.md).
+- README, CONTRIBUTING, SECURITY, AGENTS, la guía de uso, la arquitectura y los ADR están en inglés y en español: cambia los dos idiomas. Los requisitos (`docs/es/requisitos/`) y los diagramas solo están en español.
 
 ## Si usas un asistente de IA
 

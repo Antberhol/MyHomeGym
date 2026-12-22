@@ -3,19 +3,15 @@ import { useTranslation } from 'react-i18next'
 import { LANGUAGE_STORAGE_KEY } from '../../i18n'
 import { clearStorageExcept } from '../../lib/browserCache'
 import {
-  WORKOUT_SESSION_STORAGE_KEY,
   clearPersistedWorkoutSession,
   getPersistedWorkoutSession,
+  listWorkoutSessionKeys,
 } from '../../hooks/usePersistedWorkoutSession'
 
 async function clearCacheAndReload() {
   try {
-    // Se conservan el idioma y el entreno en curso, si se puede leer (RN-6.14).
-    clearStorageExcept(
-      localStorage,
-      [LANGUAGE_STORAGE_KEY, WORKOUT_SESSION_STORAGE_KEY],
-      (key) => key !== WORKOUT_SESSION_STORAGE_KEY || getPersistedWorkoutSession() !== null,
-    )
+    // Se conservan el idioma y los entrenos en curso que se puedan leer (RN-6.14).
+    clearStorageExcept(localStorage, [LANGUAGE_STORAGE_KEY, ...listWorkoutSessionKeys()])
     sessionStorage.clear()
 
     if ('serviceWorker' in navigator) {

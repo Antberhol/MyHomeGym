@@ -2,12 +2,13 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { useState } from 'react'
 import { useForm, useWatch } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
-import { z } from 'zod'
+import { z } from '../../lib/zod'
 import { Button } from '../design-system/Button'
 import { Card } from '../design-system/Card'
 import { Input } from '../design-system/Input'
 import { profileRepository } from '../../repositories/profileRepository'
 import { calculateImc, classifyImc } from '../../utils/calculations'
+import { newId } from '../../lib/id'
 
 const optionalNumber = z.preprocess(
   (val) => (val === '' || val === undefined || val === null ? undefined : Number(val)),
@@ -22,6 +23,9 @@ const profileSchema = z.object({
   pecho: optionalNumber,
   diametroPierna: optionalNumber,
 })
+
+/** Campos de cada paso: se comprueban antes de avanzar, para que el error salga donde se corrige. */
+const STEP_FIELDS = { 1: ['nombre', 'pesoCorporal', 'altura'], 2: ['cintura', 'pecho', 'diametroPierna'] }
 
 export function OnboardingWizard() {
   const { t } = useTranslation()
@@ -49,11 +53,16 @@ export function OnboardingWizard() {
           ? 'overweight'
           : 'obesity'
   const localizedImcStatus = t(`imcStatus.${imcStatusKey}`, { defaultValue: imcStatus.label })
-  const errors = form.formState.errors
+  const { errors, isSubmitting } = form.formState
+  const errorOf = (field, key) => (errors[field] ? t(`onboarding.errors.${key}`) : undefined)
+
+  const goToNextStep = async () => {
+    if (await form.trigger(STEP_FIELDS[step])) setStep((current) => Math.min(3, current + 1))
+  }
 
   const onSubmit = form.handleSubmit(async (data) => {
     const now = new Date().toISOString()
-    const profileId = crypto.randomUUID()
+    const profileId = newId()
     const calculatedImc = calculateImc(data.pesoCorporal, data.altura)
 
     await profileRepository.upsertProfile({
@@ -70,7 +79,7 @@ export function OnboardingWizard() {
     })
 
     await profileRepository.createBodyMeasurement({
-      id: crypto.randomUUID(),
+      id: newId(),
       pesoCorporal: data.pesoCorporal,
       cintura: data.cintura,
       pecho: data.pecho,
@@ -93,7 +102,7 @@ export function OnboardingWizard() {
                 {...form.register('nombre')}
                 label={t('onboarding.nameLabel')}
                 placeholder={t('onboarding.namePlaceholder')}
-                error={errors.nombre?.message}
+                error={errorOf('nombre', 'name')}
               />
 
               <Input
@@ -101,14 +110,14 @@ export function OnboardingWizard() {
                 step="0.1"
                 {...form.register('pesoCorporal')}
                 label={t('onboarding.weightLabel')}
-                error={errors.pesoCorporal?.message}
+                error={errorOf('pesoCorporal', 'weight')}
               />
 
               <Input
                 type="number"
                 {...form.register('altura')}
                 label={t('onboarding.heightLabel')}
-                error={errors.altura?.message}
+                error={errorOf('altura', 'height')}
               />
             </>
           )}
@@ -119,21 +128,21 @@ export function OnboardingWizard() {
                 type="number"
                 {...form.register('cintura')}
                 label={t('onboarding.waistLabel')}
-                error={errors.cintura?.message}
+                error={errorOf('cintura', 'perimeter')}
               />
 
               <Input
                 type="number"
                 {...form.register('pecho')}
                 label={t('onboarding.chestLabel')}
-                error={errors.pecho?.message}
+                error={errorOf('pecho', 'perimeter')}
               />
 
               <Input
                 type="number"
                 {...form.register('diametroPierna')}
                 label={t('onboarding.legLabel')}
-                error={errors.diametroPierna?.message}
+                error={errorOf('diametroPierna', 'perimeter')}
               />
             </>
           )}
@@ -158,11 +167,11 @@ export function OnboardingWizard() {
             {/* Claves distintas: si React reutilizara el mismo botón, al pasar al paso 3 se convertiría en
                 "submit" durante el propio clic y el formulario se enviaría sin enseñar el IMC. */}
             {step < 3 ? (
-              <Button key="next" type="button" onClick={() => setStep((current) => Math.min(3, current + 1))}>
+              <Button key="next" type="button" onClick={goToNextStep}>
                 {t('onboarding.next')}
               </Button>
             ) : (
-              <Button key="submit" type="submit">
+              <Button key="submit" type="submit" disabled={isSubmitting}>
                 {t('onboarding.start')}
               </Button>
             )}

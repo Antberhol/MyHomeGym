@@ -24,7 +24,7 @@
 | Id | Rule |
 | --- | --- |
 | RN-1.01 | Username: 3 to 40 characters, only letters, numbers, dot, hyphen and underscore. Unique in the system. |
-| RN-1.02 | Password: 8 to 128 characters. Only its hash is stored (BCrypt). |
+| RN-1.02 | Password: 8 to 128 characters, and all of them count, including accented letters. Only its hash is stored (BCrypt; those that don't fit in 72 bytes are hashed first, [ADR-0003](../adr/0003-passwords-over-72-bytes.md)). |
 | RN-1.03 | After 5 consecutive failed attempts, login for that account is blocked for 15 minutes. |
 | RN-1.04 | The login error is the same whether the user does not exist or the password is incorrect, and it takes the same time. |
 | RN-1.05 | The access token expires after 15 minutes and is only kept in memory, never in `localStorage`. |
@@ -33,6 +33,10 @@
 | RN-1.08 | The owner of any data is always taken from the JWT, never from the request body. Someone else's data behaves as non-existent. |
 | RN-1.09 | BMI = weight (kg) / height (m)². Categories: underweight (< 18.5), normal (< 25), overweight (< 30) and obesity (≥ 30). |
 | RN-1.10 | The circumferences of a measurement are optional; weight is mandatory. |
+| RN-1.11 | The session counts as expired only when the server rejects the refresh token. If it doesn't answer or fails, the session is kept, the action being attempted reports the failure and can be repeated. If it happens when opening the app, the login screen explains that the server isn't responding. |
+| RN-1.12 | Tabs of the same browser take turns to refresh the session, so none of them sends a token another one has already used. Only where the browser allows it: HTTPS or the computer itself ([ADR-0002](../adr/0002-session-refresh.md)). |
+| RN-1.13 | Expired refresh tokens are deleted when a session starts or is refreshed. Revoked ones are kept until they expire: RN-1.07 needs them. |
+| RN-1.14 | The initial wizard checks the data of each step before moving to the next one: name of at most 60 characters, weight from 1 to 500 kg, height from 80 to 250 cm, and circumferences from 1 to 500 cm or empty. |
 
 ## Acceptance tests
 
@@ -91,3 +95,29 @@
 - **When** the user presses Sign out in the account menu.
 - **Then** they return to the login screen, and reloading the page does not recover the session.
 - *Manual.*
+
+### AC-1.10: Invalid data in the wizard
+- **Given** a newly registered user on the first step of the wizard.
+- **When** they enter 1.75 as their height and press Next.
+- **Then** they stay on that step and see that the height goes in centimeters, in the app's language.
+- **And** once corrected they can continue, and pressing Start twice creates a single profile.
+- *Automated:* `onboarding-and-dialogs.test.jsx` (block "asistente inicial", 2 cases).
+
+### AC-1.11: Network cut while refreshing the session
+- **Given** a logged-in user whose access token has expired.
+- **When** they do something just as the network is cut or the server fails.
+- **Then** they see the failure message and stay logged in.
+- **And** if they open the app with the server off, the login screen explains it.
+- *Automated:* `session.test.js › si se corta la red al renovar, la sesión no se da por caducada`, `si el servidor falla al renovar…` and `al abrir la app con el servidor apagado…`.
+
+### AC-1.12: Several tabs at once
+- **Given** a logged-in user.
+- **When** they open the app in three tabs at the same time.
+- **Then** they are logged in in all three, and none closes the session of the others.
+- *Partly automated:* `session.test.js › solo una pestaña renueva a la vez`. Also verified with a browser test (22/12/2026, 6 repetitions).
+
+### AC-1.13: Long password
+- **When** someone registers with a 128-character password with "ñ" in it.
+- **Then** they can log in with it, and not with another one that only changes the last letter.
+- **And** passwords saved by earlier versions still work.
+- *Automated:* `AccountSecurityTest.passwordsOfUpTo128CharactersWorkAndEveryCharacterCounts` and `passwordsSavedByEarlierVersionsStillWork`.

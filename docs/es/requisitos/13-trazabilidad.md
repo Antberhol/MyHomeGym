@@ -91,6 +91,12 @@ Requisitos funcionales sin caso de uso: FR-6.11. FR-6.11 (instalar como PWA) se 
 | `SpanishRegisterTest.leavesNounsAndTextAlreadyInTuUntouched` | AC-5.9, RN-5.13 |
 | `SpanishRegisterTest.appliesOnlyToSpanishAndToCachedTranslationsToo` | AC-5.9, RN-5.05, RN-5.13 |
 | `SpaRoutesTest.reactRoutesForwardToIndex` | RNF-7.02 |
+| `AccountSecurityTest.passwordsOfUpTo128CharactersWorkAndEveryCharacterCounts` | AC-1.13, RN-1.02 |
+| `AccountSecurityTest.passwordsSavedByEarlierVersionsStillWork` | AC-1.13, RN-1.02, RNF-1.02 |
+| `AccountSecurityTest.expiredRefreshTokensAreDeletedButRevokedOnesAreKeptToDetectReuse` | RN-1.07, RN-1.13 |
+| `ErrorHandlingApiTest` (11 casos) | AC-6.13, RN-6.11, RN-6.15, RNF-1.08, RNF-2.01 |
+| `BackupMergeTest` (3 casos) | RN-6.03, RNF-5.06 |
+| `HttpDeliveryTest` (4 casos) | RNF-1.10, RNF-5.07 |
 | `api.test.js` (8 casos) | AC-1.3, AC-1.4, AC-6.8, AC-6.9, RN-6.11, RNF-1.03, RNF-3.08, RNF-5.05 |
 | `prs.test.js` (9 casos) | AC-4.2, AC-4.8, RN-4.05, RN-4.06, RN-4.07, RN-4.08, RN-4.09 |
 | `calculations.test.js` (20 casos) | AC-1.7, AC-4.3, RN-1.09, RN-3.07, RN-4.04 |
@@ -105,6 +111,11 @@ Requisitos funcionales sin caso de uso: FR-6.11. FR-6.11 (instalar como PWA) se 
 | `exports.test.js` (8 casos) | AC-6.5, AC-6.10, RN-6.04, RN-6.09 |
 | `session-correction.test.js` (4 casos) | AC-4.9, RN-4.05, RN-4.07, RN-4.08, RN-4.15, RN-3.07 |
 | `browser-cache.test.js` (2 casos) | AC-6.12, RN-6.14, RNF-2.02 |
+| `insecure-context.test.js` (4 casos) | RNF-7.07 |
+| `session.test.js` (5 casos) | AC-1.11, AC-1.12, AC-6.8, RN-1.11, RN-1.12 |
+| `workout-session-storage.test.js` (4 casos) | AC-3.13, AC-3.15, RN-3.08, RN-3.13, RN-6.14 |
+| `finish-workout.test.js` (2 casos) | AC-3.14, RN-3.14, RN-4.15, RNF-2.03 |
+| `onboarding-and-dialogs.test.jsx` (5 casos) | AC-1.10, RN-1.14, RNF-3.09 |
 | `npm run check:i18n` | AC-6.7, RN-6.09, RNF-6.05 |
 
 ## 13.4 Cobertura de las reglas de negocio
@@ -112,7 +123,7 @@ Requisitos funcionales sin caso de uso: FR-6.11. FR-6.11 (instalar como PWA) se 
 | Regla | Verificación |
 | --- | --- |
 | RN-1.01 | Automatizada (ApiIntegrationTest) |
-| RN-1.02 | Automatizada (ApiIntegrationTest) |
+| RN-1.02 | Automatizada (ApiIntegrationTest, AccountSecurityTest) |
 | RN-1.03 | Automatizada (ApiIntegrationTest) |
 | RN-1.04 | Automatizada (ApiIntegrationTest) |
 | RN-1.05 | Automatizada (ApiIntegrationTest) |
@@ -121,6 +132,10 @@ Requisitos funcionales sin caso de uso: FR-6.11. FR-6.11 (instalar como PWA) se 
 | RN-1.08 | Automatizada (ApiIntegrationTest) |
 | RN-1.09 | Automatizada (calculations.test.js) |
 | RN-1.10 | Manual (ver la prueba de aceptación del módulo) |
+| RN-1.11 | Automatizada (session.test.js) |
+| RN-1.12 | Automatizada (session.test.js) |
+| RN-1.13 | Automatizada (AccountSecurityTest) |
+| RN-1.14 | Automatizada (onboarding-and-dialogs.test.jsx) |
 | RN-2.01 | Automatizada (workout-rules.test.js) |
 | RN-2.02 | Automatizada (ui-rules.test.js) |
 | RN-2.03 | Automatizada (ui-rules.test.js) |
@@ -138,11 +153,13 @@ Requisitos funcionales sin caso de uso: FR-6.11. FR-6.11 (instalar como PWA) se 
 | RN-3.05 | Automatizada (ApiIntegrationTest) |
 | RN-3.06 | Automatizada (ApiIntegrationTest) |
 | RN-3.07 | Automatizada (calculations.test.js, session-correction.test.js, workout-rules.test.js) |
-| RN-3.08 | Manual (ver la prueba de aceptación del módulo) |
+| RN-3.08 | Automatizada (workout-session-storage.test.js) |
 | RN-3.09 | Automatizada (streaks-and-plates.test.js) |
 | RN-3.10 | Automatizada (workout-timer.test.js) |
 | RN-3.11 | Automatizada (workout-timer.test.js) |
 | RN-3.12 | Automatizada (DataIntegrityApiTest) |
+| RN-3.13 | Automatizada (workout-session-storage.test.js) |
+| RN-3.14 | Automatizada (finish-workout.test.js) |
 | RN-4.01 | Automatizada (streaks-and-plates.test.js) |
 | RN-4.02 | Automatizada (streaks-and-plates.test.js) |
 | RN-4.03 | Automatizada (streaks-and-plates.test.js, ui-rules.test.js) |
@@ -174,7 +191,7 @@ Requisitos funcionales sin caso de uso: FR-6.11. FR-6.11 (instalar como PWA) se 
 | RN-5.13 | Automatizada (SpanishRegisterTest) |
 | RN-6.01 | Automatizada (ApiIntegrationTest, ExerciseNotesApiTest) |
 | RN-6.02 | Automatizada (backup-and-notes.test.js) |
-| RN-6.03 | Automatizada (DataIntegrityApiTest) |
+| RN-6.03 | Automatizada (DataIntegrityApiTest, BackupMergeTest) |
 | RN-6.04 | Automatizada (exports.test.js) |
 | RN-6.05 | Automatizada (ApiIntegrationTest) |
 | RN-6.06 | Automatizada (streaks-and-plates.test.js) |
@@ -182,12 +199,13 @@ Requisitos funcionales sin caso de uso: FR-6.11. FR-6.11 (instalar como PWA) se 
 | RN-6.08 | Manual (ver la prueba de aceptación del módulo) |
 | RN-6.09 | Automatizada (check:i18n, exports.test.js, notifications.test.js) |
 | RN-6.10 | Manual (ver la prueba de aceptación del módulo) |
-| RN-6.11 | Automatizada (api.test.js) |
+| RN-6.11 | Automatizada (api.test.js, ErrorHandlingApiTest) |
 | RN-6.12 | Manual (ver la prueba de aceptación del módulo) |
 | RN-6.13 | Manual (ver la prueba de aceptación del módulo) |
-| RN-6.14 | Automatizada (browser-cache.test.js) |
+| RN-6.14 | Automatizada (browser-cache.test.js, workout-session-storage.test.js) |
+| RN-6.15 | Automatizada (ErrorHandlingApiTest) |
 
-**63 de 75 reglas** tienen al menos un test automático. Las 12 restantes se comprueban con pruebas de aceptación manuales.
+**71 de 82 reglas** tienen al menos un test automático. Las 11 restantes se comprueban con pruebas de aceptación manuales.
 
 ## 13.5 Cobertura de las pruebas de aceptación
 
@@ -202,6 +220,10 @@ Requisitos funcionales sin caso de uso: FR-6.11. FR-6.11 (instalar como PWA) se 
 | AC-1.7 | Automatizada |
 | AC-1.8 | Manual |
 | AC-1.9 | Manual |
+| AC-1.10 | Automatizada |
+| AC-1.11 | Automatizada |
+| AC-1.12 | Automatizada |
+| AC-1.13 | Automatizada |
 | AC-2.1 | Manual |
 | AC-2.2 | Manual |
 | AC-2.3 | Manual |
@@ -223,6 +245,9 @@ Requisitos funcionales sin caso de uso: FR-6.11. FR-6.11 (instalar como PWA) se 
 | AC-3.10 | Automatizada |
 | AC-3.11 | Automatizada |
 | AC-3.12 | Automatizada |
+| AC-3.13 | Automatizada |
+| AC-3.14 | Automatizada |
+| AC-3.15 | Automatizada |
 | AC-4.1 | Automatizada |
 | AC-4.2 | Automatizada |
 | AC-4.3 | Automatizada |
@@ -254,5 +279,6 @@ Requisitos funcionales sin caso de uso: FR-6.11. FR-6.11 (instalar como PWA) se 
 | AC-6.10 | Automatizada |
 | AC-6.11 | Prueba de navegador (17/11/2026) |
 | AC-6.12 | Automatizada |
+| AC-6.13 | Automatizada |
 
-**44 de 61 pruebas** están automatizadas o verificadas con una prueba de navegador.
+**52 de 69 pruebas** están automatizadas o verificadas con una prueba de navegador.
