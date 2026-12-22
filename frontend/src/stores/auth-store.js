@@ -62,6 +62,8 @@ export const useAuthStore = create((set) => ({
   /** Los fallos se lanzan: el formulario que lo pide los enseña junto al campo. */
   changePassword: (passwords) => authService.changePassword(passwords),
 
+  logoutOthers: (password) => authService.logoutOthers(password),
+
   deleteAccount: async (password) => {
     await authService.deleteAccount(password)
     set({ user: null, authError: undefined, authNotice: i18n.t('account.deleted') })

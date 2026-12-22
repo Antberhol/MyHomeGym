@@ -58,12 +58,12 @@ La gracia de un JWT es no consultar la base de datos, y con la opción A se pier
 ## Consecuencias
 
 - Las sesiones abiertas con una versión anterior siguen valiendo tras actualizar: un JWT sin número cuenta como versión 0, igual que una cuenta que aún no lo tiene.
-- Añadir "cerrar sesión en todos los dispositivos" sería llamar a `invalidateAccessTokens()` y borrar los tokens de refresco.
-- **Una contraseña olvidada no se puede recuperar**: la app no pide correo. El formulario lo avisa.
+- Cerrar la sesión en los demás dispositivos sin cambiar la contraseña usa este mismo mecanismo (FR-1.12).
+- La app no pide correo, así que una contraseña olvidada se restablece de otra manera: [ADR-0007](0007-restablecer-la-contrasena.md).
 - Un tipo de dato nuevo tiene que borrarse también con la cuenta. `AccountManagementApiTest` falla si se olvida.
 
 ## Tareas
 
 - [x] Endpoints, formularios y tests (`AccountManagementApiTest`, `account.test.jsx`).
 - [x] Prueba con dos navegadores a la vez y actualizando desde la 1.0.0-beta.1.
-- [ ] Decidir si quien administra el servidor debe poder restablecer la contraseña de una cuenta.
+- [x] Decidir si quien administra el servidor debe poder restablecer la contraseña de una cuenta: sí ([ADR-0007](0007-restablecer-la-contrasena.md)).

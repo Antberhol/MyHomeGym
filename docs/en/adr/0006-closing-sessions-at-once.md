@@ -58,12 +58,12 @@ The point of a JWT is not having to query the database, and option A gives that 
 ## Consequences
 
 - Sessions opened with an earlier version still work after updating: a JWT without a number counts as version 0, and so does an account that doesn't have one yet.
-- Adding "sign out on all devices" would mean calling `invalidateAccessTokens()` and deleting the refresh tokens.
-- **A forgotten password can't be recovered**: the app doesn't ask for an email. The form warns about it.
+- Signing out on the other devices without changing the password uses this same mechanism (FR-1.12).
+- The app doesn't ask for an email, so a forgotten password is reset in another way: [ADR-0007](0007-resetting-the-password.md).
 - A new kind of data must also be deleted with the account. `AccountManagementApiTest` fails if that's forgotten.
 
 ## Tasks
 
 - [x] Endpoints, forms and tests (`AccountManagementApiTest`, `account.test.jsx`).
 - [x] Test with two browsers at once and updating from 1.0.0-beta.1.
-- [ ] Decide whether whoever runs the server should be able to reset an account's password.
+- [x] Decide whether whoever runs the server should be able to reset an account's password: yes ([ADR-0007](0007-resetting-the-password.md)).

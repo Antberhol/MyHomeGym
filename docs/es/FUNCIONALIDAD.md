@@ -36,7 +36,15 @@ En el móvil la navegación es una barra inferior con Inicio, Rutinas, Entrenar 
 - **Sesión:** el token de acceso (JWT) dura 15 minutos y vive solo en memoria. Para no pedirte la contraseña cada vez, hay un token de refresco en una cookie HttpOnly que dura 30 días y cambia en cada uso. Si alguien reutiliza un token de refresco ya usado, se cierran todas las sesiones de ese usuario. Un corte de red no te saca de la app: solo tienes que volver a entrar si el servidor dice que la sesión ha caducado.
 - **Aislamiento:** el servidor saca tu identidad del token, nunca de lo que envía el navegador. Si pides o tocas un dato de otra persona, la respuesta es la misma que si no existiera.
 - **Cerrar sesión:** desde el menú de cuenta. Borra la cookie y revoca el token de refresco.
-- **Cambiar la contraseña:** en Configuración. Te pide la actual y la nueva dos veces. Tú sigues dentro y la sesión se cierra al momento en los demás dispositivos. Si olvidas la contraseña no hay forma de recuperarla, porque la app no te pide ningún correo: guárdala bien.
+- **Cambiar la contraseña:** en Configuración. Te pide la actual y la nueva dos veces. Tú sigues dentro y la sesión se cierra al momento en los demás dispositivos.
+- **Cerrar sesión en los demás dispositivos:** en Configuración, con tu contraseña. Por si te la has dejado abierta en otro sitio. En este sigues dentro y la contraseña no cambia.
+- **Contraseña olvidada:** la app no te pide ningún correo, así que se cambia en el ordenador donde está instalada. Para la app y ejecuta esto en la carpeta desde la que la arrancas, con el nombre de tu `.jar` y tu usuario:
+
+  ```bash
+  java -jar myhomegym-1.0.0-beta.1.jar --reset-password=usuario
+  ```
+
+  Te da una contraseña nueva y cierra las sesiones de esa cuenta; tus datos no se tocan. Arranca la app como siempre, entra con ella y cámbiala en Configuración. Si no recuerdas tu usuario, deja solo `--reset-password` y te dirá qué cuentas hay. Si arrancas desde el código, ejecuta en `backend/`: `./mvnw spring-boot:run -Dspring-boot.run.arguments=--reset-password=usuario`.
 - **Borrar la cuenta:** en Configuración, con tu contraseña. Borra tu usuario y todos tus datos, y no se puede deshacer.
 
 ## Asistente inicial
@@ -145,7 +153,7 @@ Nombre, peso, altura e IMC. **Mediciones** con fecha: peso y, opcionalmente, cin
   - *Restaurar una copia:* añade lo que falte sin borrar lo que ya tienes; el perfil se sustituye por el de la copia. Se hace de una vez en el servidor: si la copia trae algún dato no válido, no se añade nada. Al acabar dice cuántos registros ha añadido y cuántos ya tenías.
   - *Entrenos en CSV* (exportar e importar) para Excel o Google Sheets, con los acentos correctos y las notas de varias líneas.
   - *Resumen en PDF* para imprimir, en el idioma de la app.
-- **Cuenta:** cambiar la contraseña, cerrar sesión, *Borrar todos mis datos* (con confirmación; borra todo excepto la cuenta) y *Borrar la cuenta* (con tu contraseña; no deja nada).
+- **Cuenta:** cambiar la contraseña, cerrar sesión (aquí o en los demás dispositivos), *Borrar todos mis datos* (con confirmación; borra todo excepto la cuenta) y *Borrar la cuenta* (con tu contraseña; no deja nada).
 
 ## Cuando algo falla
 

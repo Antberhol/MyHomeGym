@@ -30,7 +30,7 @@ import com.myhomegym.domain.NotificationSettingsRepository;
 
 import jakarta.servlet.http.Cookie;
 
-/** Cambiar la contraseña y borrar la cuenta (FR-1.10, FR-1.11, RN-1.15 a RN-1.17). */
+/** Cambiar la contraseña, cerrar las demás sesiones y borrar la cuenta (FR-1.10 a FR-1.12, RN-1.15 a RN-1.18). */
 @SpringBootTest
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
@@ -94,6 +94,11 @@ class AccountManagementApiTest {
                 .content("{\"password\":\"" + password + "\"}"));
     }
 
+    private ResultActions signOutOthers(Session session, String password) throws Exception {
+        return as(session, post("/api/auth/logout-others").contentType(MediaType.APPLICATION_JSON)
+                .content("{\"password\":\"" + password + "\"}"));
+    }
+
     @Test
     void changingThePasswordClosesEveryOtherSessionAtOnceAndKeepsThisOne() throws Exception {
         Session renewed = session(changePassword(phone, PASSWORD, NEW_PASSWORD).andExpect(status().isOk())
@@ -109,6 +114,30 @@ class AccountManagementApiTest {
 
         credentials("login", PASSWORD).andExpect(status().isUnauthorized());
         credentials("login", NEW_PASSWORD).andExpect(status().isOk());
+    }
+
+    @Test
+    void signingOutTheOtherDevicesKeepsThisOneAndThePassword() throws Exception {
+        Session renewed = session(signOutOthers(phone, PASSWORD).andExpect(status().isOk())
+                .andExpect(cookie().httpOnly("mhg_refresh", true)));
+
+        as(laptop, get("/api/routines")).andExpect(status().isUnauthorized());
+        // Que el otro dispositivo intente renovar no puede cerrar esta sesión (RN-1.07).
+        mvc.perform(post("/api/auth/refresh").cookie(laptop.refresh())).andExpect(status().isUnauthorized());
+        as(renewed, get("/api/routines")).andExpect(status().isOk());
+        mvc.perform(post("/api/auth/refresh").cookie(renewed.refresh())).andExpect(status().isOk());
+
+        credentials("login", PASSWORD).andExpect(status().isOk());
+    }
+
+    @Test
+    void signingOutTheOtherDevicesNeedsThePasswordAndASession() throws Exception {
+        signOutOthers(phone, "no-es-esta").andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.code").value("WRONG_PASSWORD"));
+        signOutOthers(phone, "").andExpect(status().isBadRequest());
+        signOutOthers(new Session(0, "", null), PASSWORD).andExpect(status().isUnauthorized());
+        as(laptop, get("/api/routines")).andExpect(status().isOk());
+        mvc.perform(post("/api/auth/refresh").cookie(laptop.refresh())).andExpect(status().isOk());
     }
 
     @Test

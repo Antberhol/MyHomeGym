@@ -18,7 +18,11 @@
     "logout": "Sign out",
     "signedInAs": "Signed in as {{name}}",
     "accountMenu": "Account menu",
-    "heroAlt": "Olympic barbell loaded with coloured plates"
+    "heroAlt": "Olympic barbell loaded with coloured plates",
+    "forgotPassword": "Forgot your password?",
+    "forgotPasswordHelp": "It's reset on the computer where MyHomeGym is installed. If that isn't yours, ask whoever has it. Stop the app and run this in its folder:",
+    "forgotPasswordUser": "username",
+    "forgotPasswordAfter": "Use the real name of the .jar file and your username. You'll get a new password; your data isn't touched."
   },
   "common": {
     "menu": "Menu",
@@ -1198,13 +1202,18 @@
   },
   "account": {
     "changePassword": "Change password",
-    "changePasswordInfo": "You'll be signed out on your other devices. Keep it safe: if you forget it, there's no way to recover it.",
+    "changePasswordInfo": "You'll be signed out on your other devices.",
     "currentPassword": "Current password",
     "newPassword": "New password",
     "repeatPassword": "Repeat the new password",
     "passwordLength": "The password must have between 8 and 128 characters.",
     "passwordsDiffer": "The two new passwords don't match.",
     "passwordChanged": "Password changed. You've been signed out on your other devices.",
+    "logoutOthers": "Sign out on other devices",
+    "logoutOthersHint": "In case you left it open somewhere else.",
+    "logoutOthersInfo": "You'll have to sign in again on them. You stay signed in on this device and your password doesn't change.",
+    "logoutOthersConfirm": "Sign out the others",
+    "othersLoggedOut": "You've been signed out on your other devices.",
     "delete": "Delete account",
     "deleteHint": "Deletes your user and all your data. This cannot be undone.",
     "deleteInfo": "Your user, routines, workouts, measurements, records and notes will be deleted. This cannot be undone. If you want to keep them, close this window and download a full backup first.",

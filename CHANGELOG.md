@@ -17,6 +17,8 @@ Todos los cambios relevantes de MyHomeGym. El formato sigue [Keep a Changelog](h
 
 ### Añadido
 - **Cambiar la contraseña**, en Configuración. Cierra al momento la sesión en los demás dispositivos (FR-1.10).
+- **Recuperar una contraseña olvidada** desde el ordenador del servidor, con `--reset-password=usuario`. La pantalla de acceso explica cómo (FR-1.13).
+- **Cerrar sesión en los demás dispositivos**, en Configuración, sin cambiar la contraseña (FR-1.12).
 - **Borrar la cuenta** con todos sus datos, en Configuración (FR-1.11).
 - Decisiones de arquitectura (ADR) en español y en inglés: `docs/es/adr/` y `docs/en/adr/`.
 - Traducción al inglés del módulo 00 de requisitos (docs/en/requirements/00-introduccion.md).

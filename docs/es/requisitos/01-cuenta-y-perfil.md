@@ -17,6 +17,8 @@
 | FR-1.09 | El usuario puede borrar una medición. | Should |
 | FR-1.10 | El usuario puede cambiar su contraseña desde Configuración. | Must |
 | FR-1.11 | El usuario puede borrar su cuenta, con todos sus datos, desde Configuración. | Must |
+| FR-1.12 | El usuario puede cerrar la sesión en los demás dispositivos desde Configuración, sin cambiar la contraseña. | Should |
+| FR-1.13 | Quien tiene acceso al ordenador del servidor puede dar una contraseña nueva a una cuenta que ha olvidado la suya. La pantalla de acceso explica cómo. | Must |
 
 ## Reglas de negocio
 
@@ -36,9 +38,12 @@
 | RN-1.12 | Las pestañas de un mismo navegador renuevan la sesión por turnos, para que ninguna envíe un token que otra ya ha usado. Solo donde el navegador lo permite: HTTPS o el propio equipo ([ADR-0002](../adr/0002-renovacion-de-la-sesion.md)). |
 | RN-1.13 | Los tokens de refresco caducados se borran al iniciar o renovar una sesión. Los revocados se conservan hasta que caducan: hacen falta para RN-1.07. |
 | RN-1.14 | El asistente inicial comprueba los datos de cada paso antes de pasar al siguiente: nombre de 60 caracteres como mucho, peso de 1 a 500 kg, altura de 80 a 250 cm y perímetros de 1 a 500 cm o vacíos. |
-| RN-1.15 | Cambiar la contraseña y borrar la cuenta piden la contraseña actual aunque la sesión esté abierta. Equivocarse cuenta como un intento fallido (RN-1.03), no cierra la sesión y no cambia nada. |
+| RN-1.15 | Cambiar la contraseña, cerrar las demás sesiones y borrar la cuenta piden la contraseña actual aunque la sesión esté abierta. Equivocarse cuenta como un intento fallido (RN-1.03), no cierra la sesión y no cambia nada. |
 | RN-1.16 | La contraseña nueva cumple RN-1.02 y se escribe dos veces. Al cambiarla se cierran al momento las demás sesiones de la cuenta, sin esperar a que caduque su token, y la de este dispositivo sigue abierta ([ADR-0006](../adr/0006-cerrar-sesiones-al-momento.md)). |
 | RN-1.17 | Borrar la cuenta elimina el usuario, todos sus datos y todas sus sesiones, en una sola transacción y sin vuelta atrás, y también su entreno en curso de este navegador. El nombre queda libre. |
+| RN-1.18 | Cerrar las demás sesiones las cierra al momento, como RN-1.16, y no cambia nada más: ni la contraseña ni la sesión de este dispositivo. |
+| RN-1.19 | Una contraseña olvidada solo se restablece con la orden `--reset-password=usuario` del servidor, nunca por la red. Pone una contraseña al azar de 16 letras y números, la enseña una sola vez y cierra todas las sesiones de esa cuenta. No toca sus datos ni las demás cuentas ([ADR-0007](../adr/0007-restablecer-la-contrasena.md)). |
+| RN-1.20 | Esa orden no cambia nada, dice por qué y termina con el código de salida 1 si la app está en marcha, si en esa carpeta no hay datos (y no crea una base de datos vacía) o si la cuenta no existe. En el último caso enseña las que hay. |
 
 ## Pruebas de aceptación
 
@@ -145,3 +150,19 @@
 - **Y** los datos de la otra cuenta no cambian.
 - **Y** quien se registre después con ese nombre empieza de cero.
 - *Automatizado:* `AccountManagementApiTest.deletingTheAccountRemovesEveryTraceAndNothingFromOthers` y `account.test.jsx › borra la cuenta…`. Verificado además con dos navegadores (22/12/2026).
+
+### AC-1.17: Cerrar sesión en los demás dispositivos
+- **Dado** un usuario con la sesión abierta en el móvil y en el portátil.
+- **Cuando** pulsa "Cerrar sesión en los demás dispositivos" en el móvil y escribe su contraseña.
+- **Entonces** sigue dentro en el móvil, y el portátil queda fuera en su siguiente petición.
+- **Y** su contraseña sigue siendo la misma.
+- **Y** con una contraseña equivocada no se cierra ninguna sesión.
+- *Automatizado:* `AccountManagementApiTest.signingOutTheOtherDevicesKeepsThisOneAndThePassword` y `signingOutTheOtherDevicesNeedsThePasswordAndASession`, y `account.test.jsx › cierra la sesión en los demás dispositivos…`. Verificado además con dos navegadores (22/12/2026).
+
+### AC-1.18: Contraseña olvidada
+- **Dado** un usuario que ha olvidado su contraseña y tiene una sesión abierta en otro dispositivo.
+- **Cuando** alguien para la app y ejecuta `java -jar myhomegym.jar --reset-password=usuario` en su carpeta.
+- **Entonces** la consola enseña una contraseña nueva, con la que puede entrar y encontrar todos sus datos.
+- **Y** la contraseña antigua ya no vale, la sesión del otro dispositivo se ha cerrado y las demás cuentas siguen igual.
+- **Y** con la app en marcha, en otra carpeta o con un nombre que no existe, la orden explica qué pasa y no cambia nada.
+- *Automatizado:* `PasswordResetCommandTest` (3 casos) y `account.test.jsx › la pantalla de acceso explica qué hacer si se olvida la contraseña`. Verificado además con el `.jar` y dos navegadores (22/12/2026).
