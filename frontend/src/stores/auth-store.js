@@ -13,6 +13,8 @@ export const useAuthStore = create((set) => ({
   isAuthReady: false,
   isAuthLoading: false,
   authError: undefined,
+  /** Aviso que no es un error, para la pantalla de acceso. */
+  authNotice: undefined,
 
   restoreSession: async () => {
     try {
@@ -25,7 +27,7 @@ export const useAuthStore = create((set) => ({
   },
 
   login: async (credentials) => {
-    set({ isAuthLoading: true, authError: undefined })
+    set({ isAuthLoading: true, authError: undefined, authNotice: undefined })
     try {
       const user = await authService.login(credentials)
       set({ user, isAuthLoading: false })
@@ -37,7 +39,7 @@ export const useAuthStore = create((set) => ({
   },
 
   register: async (data) => {
-    set({ isAuthLoading: true, authError: undefined })
+    set({ isAuthLoading: true, authError: undefined, authNotice: undefined })
     try {
       const user = await authService.register(data)
       set({ user, isAuthLoading: false })
@@ -57,7 +59,15 @@ export const useAuthStore = create((set) => ({
     }
   },
 
-  clearAuthError: () => set({ authError: undefined }),
+  /** Los fallos se lanzan: el formulario que lo pide los enseña junto al campo. */
+  changePassword: (passwords) => authService.changePassword(passwords),
+
+  deleteAccount: async (password) => {
+    await authService.deleteAccount(password)
+    set({ user: null, authError: undefined, authNotice: i18n.t('account.deleted') })
+  },
+
+  clearAuthError: () => set({ authError: undefined, authNotice: undefined }),
 }))
 
 onSessionExpired(() => {

@@ -18,6 +18,8 @@
 | FR-1.07 | The user can edit their name, weight and height in Profile; the BMI is recalculated. | Must |
 | FR-1.08 | The user can record dated measurements: weight and, optionally, waist, chest, shoulders, biceps, leg and calf. | Must |
 | FR-1.09 | The user can delete a measurement. | Should |
+| FR-1.10 | The user can change their password from Settings. | Must |
+| FR-1.11 | The user can delete their account, with all their data, from Settings. | Must |
 
 ## Business rules
 
@@ -37,6 +39,9 @@
 | RN-1.12 | Tabs of the same browser take turns to refresh the session, so none of them sends a token another one has already used. Only where the browser allows it: HTTPS or the computer itself ([ADR-0002](../adr/0002-session-refresh.md)). |
 | RN-1.13 | Expired refresh tokens are deleted when a session starts or is refreshed. Revoked ones are kept until they expire: RN-1.07 needs them. |
 | RN-1.14 | The initial wizard checks the data of each step before moving to the next one: name of at most 60 characters, weight from 1 to 500 kg, height from 80 to 250 cm, and circumferences from 1 to 500 cm or empty. |
+| RN-1.15 | Changing the password and deleting the account ask for the current password even if the session is open. Getting it wrong counts as a failed attempt (RN-1.03), doesn't close the session and changes nothing. |
+| RN-1.16 | The new password follows RN-1.02 and is typed twice. Changing it closes the account's other sessions at once, without waiting for their token to expire, and this device's session stays open ([ADR-0006](../adr/0006-closing-sessions-at-once.md)). |
+| RN-1.17 | Deleting the account removes the user, all their data and all their sessions, in a single transaction and with no way back, and also their workout in progress in this browser. The username becomes available. |
 
 ## Acceptance tests
 
@@ -121,3 +126,25 @@
 - **Then** they can log in with it, and not with another one that only changes the last letter.
 - **And** passwords saved by earlier versions still work.
 - *Automated:* `AccountSecurityTest.passwordsOfUpTo128CharactersWorkAndEveryCharacterCounts` and `passwordsSavedByEarlierVersionsStillWork`.
+
+### AC-1.14: Changing the password
+- **Given** a user logged in on their phone and their laptop.
+- **When** they change the password on the phone.
+- **Then** they stay logged in on the phone, and the laptop is out on its next request.
+- **And** the laptop trying to refresh its session doesn't close the phone's.
+- **And** only the new password works to log in.
+- *Automated:* `AccountManagementApiTest.changingThePasswordClosesEveryOtherSessionAtOnceAndKeepsThisOne` and `account.test.jsx › cambia la contraseña y sigue con el token nuevo`. Also verified with two browsers (22/12/2026).
+
+### AC-1.15: Wrong current password
+- **When** the user gets their current password wrong when changing it or deleting the account.
+- **Then** they see "That password isn't correct.", stay logged in and nothing changes.
+- **And** after the fifth failure in a row the account is locked for 15 minutes for these actions too.
+- *Automated:* `AccountManagementApiTest.aWrongCurrentPasswordChangesNothingAndCountsAsAFailedAttempt` and `account.test.jsx › con la contraseña actual mal…`.
+
+### AC-1.16: Deleting the account
+- **Given** a user with every kind of data, and another account on the same server.
+- **When** they delete their account with their password.
+- **Then** they return to the login screen with a notice, none of their data is left and no other device can keep using the account.
+- **And** the other account's data doesn't change.
+- **And** anyone who registers later with that username starts from scratch.
+- *Automated:* `AccountManagementApiTest.deletingTheAccountRemovesEveryTraceAndNothingFromOthers` and `account.test.jsx › borra la cuenta…`. Also verified with two browsers (22/12/2026).

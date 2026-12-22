@@ -1196,6 +1196,22 @@
     "deleteAllHint": "No se puede deshacer. Descarga antes una copia.",
     "deleteAllConfirm": "Se borrarán tus rutinas, entrenos, mediciones y récords. ¿Seguro?"
   },
+  "account": {
+    "changePassword": "Cambiar la contraseña",
+    "changePasswordInfo": "Se cerrará la sesión en los demás dispositivos. Guárdala bien: si la olvidas, no hay forma de recuperarla.",
+    "currentPassword": "Contraseña actual",
+    "newPassword": "Contraseña nueva",
+    "repeatPassword": "Repite la contraseña nueva",
+    "passwordLength": "La contraseña debe tener entre 8 y 128 caracteres.",
+    "passwordsDiffer": "Las dos contraseñas nuevas no coinciden.",
+    "passwordChanged": "Contraseña cambiada. Se ha cerrado la sesión en los demás dispositivos.",
+    "delete": "Borrar la cuenta",
+    "deleteHint": "Borra tu usuario y todos tus datos. No se puede deshacer.",
+    "deleteInfo": "Se borrarán tu usuario, tus rutinas, entrenos, mediciones, récords y notas. No se puede deshacer. Si quieres conservarlos, cierra esta ventana y descarga antes una copia completa.",
+    "yourPassword": "Tu contraseña",
+    "deleteConfirm": "Borrar mi cuenta para siempre",
+    "deleted": "Tu cuenta y todos tus datos se han borrado."
+  },
   "notifications": {
     "streakTitle": "MyHomeGym 🔥",
     "streakBody_one": "Llevas {{count}} día seguido. Entrena hoy para no perder la racha.",
@@ -1209,6 +1225,7 @@
     "serverDown": "El servidor no responde. Comprueba que el backend está arrancado.",
     "USERNAME_TAKEN": "Ese nombre de usuario ya existe.",
     "TOO_MANY_ATTEMPTS": "Demasiados intentos fallidos. Espera 15 minutos y vuelve a intentarlo.",
+    "WRONG_PASSWORD": "La contraseña no es correcta.",
     "BAD_CREDENTIALS": "Usuario o contraseña incorrectos.",
     "SESSION_EXPIRED": "La sesión ha caducado. Inicia sesión de nuevo.",
     "VALIDATION": "Hay datos que no son válidos. Revísalos y vuelve a intentarlo.",

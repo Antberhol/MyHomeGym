@@ -15,6 +15,8 @@
 | FR-1.07 | El usuario puede editar su nombre, peso y altura en Perfil; el IMC se recalcula. | Must |
 | FR-1.08 | El usuario puede registrar mediciones con fecha: peso y, opcionalmente, cintura, pecho, hombros, bíceps, pierna y gemelo. | Must |
 | FR-1.09 | El usuario puede borrar una medición. | Should |
+| FR-1.10 | El usuario puede cambiar su contraseña desde Configuración. | Must |
+| FR-1.11 | El usuario puede borrar su cuenta, con todos sus datos, desde Configuración. | Must |
 
 ## Reglas de negocio
 
@@ -34,6 +36,9 @@
 | RN-1.12 | Las pestañas de un mismo navegador renuevan la sesión por turnos, para que ninguna envíe un token que otra ya ha usado. Solo donde el navegador lo permite: HTTPS o el propio equipo ([ADR-0002](../adr/0002-renovacion-de-la-sesion.md)). |
 | RN-1.13 | Los tokens de refresco caducados se borran al iniciar o renovar una sesión. Los revocados se conservan hasta que caducan: hacen falta para RN-1.07. |
 | RN-1.14 | El asistente inicial comprueba los datos de cada paso antes de pasar al siguiente: nombre de 60 caracteres como mucho, peso de 1 a 500 kg, altura de 80 a 250 cm y perímetros de 1 a 500 cm o vacíos. |
+| RN-1.15 | Cambiar la contraseña y borrar la cuenta piden la contraseña actual aunque la sesión esté abierta. Equivocarse cuenta como un intento fallido (RN-1.03), no cierra la sesión y no cambia nada. |
+| RN-1.16 | La contraseña nueva cumple RN-1.02 y se escribe dos veces. Al cambiarla se cierran al momento las demás sesiones de la cuenta, sin esperar a que caduque su token, y la de este dispositivo sigue abierta ([ADR-0006](../adr/0006-cerrar-sesiones-al-momento.md)). |
+| RN-1.17 | Borrar la cuenta elimina el usuario, todos sus datos y todas sus sesiones, en una sola transacción y sin vuelta atrás, y también su entreno en curso de este navegador. El nombre queda libre. |
 
 ## Pruebas de aceptación
 
@@ -118,3 +123,25 @@
 - **Entonces** puede entrar con ella, y no con otra que solo cambie la última letra.
 - **Y** las contraseñas guardadas por versiones anteriores siguen valiendo.
 - *Automatizado:* `AccountSecurityTest.passwordsOfUpTo128CharactersWorkAndEveryCharacterCounts` y `passwordsSavedByEarlierVersionsStillWork`.
+
+### AC-1.14: Cambiar la contraseña
+- **Dado** un usuario con la sesión abierta en el móvil y en el portátil.
+- **Cuando** cambia la contraseña en el móvil.
+- **Entonces** sigue dentro en el móvil, y el portátil queda fuera en su siguiente petición.
+- **Y** que el portátil intente renovar su sesión no cierra la del móvil.
+- **Y** solo se puede entrar con la contraseña nueva.
+- *Automatizado:* `AccountManagementApiTest.changingThePasswordClosesEveryOtherSessionAtOnceAndKeepsThisOne` y `account.test.jsx › cambia la contraseña y sigue con el token nuevo`. Verificado además con dos navegadores (22/12/2026).
+
+### AC-1.15: Contraseña actual equivocada
+- **Cuando** el usuario se equivoca con su contraseña actual al cambiarla o al borrar la cuenta.
+- **Entonces** ve "La contraseña no es correcta.", sigue dentro y no cambia nada.
+- **Y** al quinto fallo seguido la cuenta se bloquea 15 minutos también para estas acciones.
+- *Automatizado:* `AccountManagementApiTest.aWrongCurrentPasswordChangesNothingAndCountsAsAFailedAttempt` y `account.test.jsx › con la contraseña actual mal…`.
+
+### AC-1.16: Borrar la cuenta
+- **Dado** un usuario con datos de todos los tipos, y otra cuenta en el mismo servidor.
+- **Cuando** borra su cuenta con su contraseña.
+- **Entonces** vuelve a la pantalla de acceso con un aviso, no queda ningún dato suyo y ningún otro dispositivo puede seguir usándola.
+- **Y** los datos de la otra cuenta no cambian.
+- **Y** quien se registre después con ese nombre empieza de cero.
+- *Automatizado:* `AccountManagementApiTest.deletingTheAccountRemovesEveryTraceAndNothingFromOthers` y `account.test.jsx › borra la cuenta…`. Verificado además con dos navegadores (22/12/2026).

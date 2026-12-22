@@ -66,6 +66,8 @@ Every route hangs from `/api`. Unless marked public, they require `Authorization
 | --- | --- |
 | `POST /auth/register`, `POST /auth/login` | Public. Return `{accessToken, expiresIn, user}` and set the refresh cookie. |
 | `POST /auth/refresh`, `POST /auth/logout` | Public, use the cookie. Refresh with rotation. |
+| `PUT /auth/password` | Changes the password (`{currentPassword, newPassword}`), closes the other sessions and returns a new one, like `login`. |
+| `POST /auth/delete-account` | Deletes the account and all its data (`{password}`). |
 | `GET /auth/me` | Current user. |
 | `GET /catalog/exercises?lang=es` | Public. Full catalog without instructions. |
 | `GET /catalog/exercises/{id}?lang=es` | Public. Exercise detail with translated steps. |
@@ -82,7 +84,7 @@ Every route hangs from `/api`. Unless marked public, they require `Authorization
 | `DELETE /custom-exercises/{id}` | Besides deleting the exercise, removes it from routines and deletes its note. |
 | `GET /health` | Public. Health check. |
 
-Errors always look like `{"error": "text in Spanish", "code": "CODE"}`. The code is stable (`USERNAME_TAKEN`, `BAD_CREDENTIALS`, `TOO_MANY_ATTEMPTS`, `SESSION_EXPIRED`, `VALIDATION`, `BAD_JSON`, `NOT_FOUND`, `DUPLICATE_ID`, `INTERNAL_ERROR`; protocol errors use their HTTP name, such as `METHOD_NOT_ALLOWED`): the client translates it into the user's language (`src/lib/errorMessages.js`) and never shows the server's text. The details of an unexpected failure stay in the server log only. Everything goes through `ApiExceptionHandler`.
+Errors always look like `{"error": "text in Spanish", "code": "CODE"}`. The code is stable (`USERNAME_TAKEN`, `BAD_CREDENTIALS`, `WRONG_PASSWORD`, `TOO_MANY_ATTEMPTS`, `SESSION_EXPIRED`, `VALIDATION`, `BAD_JSON`, `NOT_FOUND`, `DUPLICATE_ID`, `INTERNAL_ERROR`; protocol errors use their HTTP name, such as `METHOD_NOT_ALLOWED`): the client translates it into the user's language (`src/lib/errorMessages.js`) and never shows the server's text. The details of an unexpected failure stay in the server log only. Everything goes through `ApiExceptionHandler`.
 
 In a `PATCH`, a field set to `null` clears that field; a missing field is left as it is, and if a field has the wrong type none of them change. Everything that is saved is validated, including when restoring a backup. `POST /trainings/complete` is safe to repeat: if the workout was already there, it answers 409 `DUPLICATE_ID`.
 
@@ -101,7 +103,8 @@ The entity-relationship diagram (in Spanish) is in [DIAGRAMAS.md](../es/DIAGRAMA
 2. It issues a 15-minute HS256 JWT with `sub = user id`.
 3. It issues a random 256-bit refresh token, stores only its SHA-256 and sends it in the `mhg_refresh` cookie (`HttpOnly`, `SameSite=Strict`, `Path=/api/auth`).
 4. The client keeps the JWT only in memory. On a 401 it calls `/auth/refresh`, which revokes the used token and issues another. If an already revoked token arrives, all of the user's sessions are revoked (reuse detection). To avoid triggering it by itself, the app refreshes the session in one tab at a time, and only treats it as expired if the server says so. Expired tokens are deleted when a new one is issued.
-5. After 5 failures in a row, the user is locked for 15 minutes.
+5. After 5 failures in a row, the user is locked for 15 minutes. Failures when changing the password or deleting the account count too.
+6. Each JWT carries its account's session version (`sv`), and `SessionVersionValidator` compares it on every request. Changing the password raises it and deleting the account removes it, so earlier JWTs stop working at once ([ADR-0006](adr/0006-closing-sessions-at-once.md)).
 
 The HMAC key is generated the first time in `data/jwt-secret.key` with `600` permissions, or taken from `MYHOMEGYM_JWT_SECRET`.
 

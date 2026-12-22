@@ -25,7 +25,7 @@ Everything runs on your own server: the backend stores the data in an H2 databas
 | Progress | `/progreso` | Summary, strength, records and body measurements |
 | Body diagram | `/diagrama-corporal` | Muscles trained per period |
 | Profile | `/perfil` | Your details and measurements |
-| Settings | `/configuracion` | Language, reminders, backups and deleting data |
+| Settings | `/configuracion` | Language, reminders, backups, password and deleting data |
 
 On a phone, navigation is a bottom bar with Home, Routines, Train (center button), Catalog and Progress. Profile and Settings are in the account menu (your initial, top right). On wide screens there is a collapsible sidebar with every section.
 
@@ -36,6 +36,8 @@ On a phone, navigation is a bottom bar with Home, Routines, Train (center button
 - **Session:** the access token (JWT) lasts 15 minutes and lives only in memory. So you don't have to type your password every time, a refresh token in an HttpOnly cookie lasts 30 days and changes on every use. If someone reuses a refresh token that was already used, all of that user's sessions are closed. A network cut doesn't sign you out: you only have to sign in again if the server says the session has expired.
 - **Isolation:** the server takes your identity from the token, never from what the browser sends. If you ask for or change someone else's data, the answer is the same as if it didn't exist.
 - **Sign out:** from the account menu. It deletes the cookie and revokes the refresh token.
+- **Change your password:** in Settings. It asks for the current one and for the new one twice. You stay signed in, and your other devices are signed out at once. If you forget your password there's no way to recover it, because the app doesn't ask for an email: keep it safe.
+- **Delete your account:** in Settings, with your password. It deletes your user and all your data, and can't be undone.
 
 ## Onboarding
 
@@ -143,7 +145,7 @@ Name, weight, height and BMI. Dated **measurements**: weight and, optionally, wa
   - *Restore a backup:* adds what's missing without deleting what you already have; the profile is replaced by the one in the backup. It's done in one go on the server: if the backup has any invalid record, nothing is added. When it finishes it says how many records it added and how many you already had.
   - *Workouts as CSV* (export and import) for Excel or Google Sheets, with correct accents and multi-line notes.
   - *PDF summary* to print, in the app's language.
-- **Delete all my data:** with confirmation. Deletes everything except the account.
+- **Account:** change your password, sign out, *Delete all my data* (with confirmation; deletes everything except the account) and *Delete account* (with your password; leaves nothing).
 
 ## When something goes wrong
 

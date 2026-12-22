@@ -25,7 +25,7 @@ Todo funciona en tu propio servidor: el backend guarda los datos en una base de 
 | Progreso | `/progreso` | Resumen, fuerza, récords y medidas del cuerpo |
 | Diagrama corporal | `/diagrama-corporal` | Músculos trabajados por periodo |
 | Perfil | `/perfil` | Tus datos y mediciones |
-| Configuración | `/configuracion` | Idioma, avisos, copias de seguridad y borrado |
+| Configuración | `/configuracion` | Idioma, avisos, copias de seguridad, contraseña y borrado |
 
 En el móvil la navegación es una barra inferior con Inicio, Rutinas, Entrenar (botón central), Catálogo y Progreso. Perfil y Configuración están en el menú de cuenta (la inicial de tu nombre, arriba a la derecha). En pantallas anchas aparece una barra lateral con todas las secciones, que se puede plegar.
 
@@ -36,6 +36,8 @@ En el móvil la navegación es una barra inferior con Inicio, Rutinas, Entrenar 
 - **Sesión:** el token de acceso (JWT) dura 15 minutos y vive solo en memoria. Para no pedirte la contraseña cada vez, hay un token de refresco en una cookie HttpOnly que dura 30 días y cambia en cada uso. Si alguien reutiliza un token de refresco ya usado, se cierran todas las sesiones de ese usuario. Un corte de red no te saca de la app: solo tienes que volver a entrar si el servidor dice que la sesión ha caducado.
 - **Aislamiento:** el servidor saca tu identidad del token, nunca de lo que envía el navegador. Si pides o tocas un dato de otra persona, la respuesta es la misma que si no existiera.
 - **Cerrar sesión:** desde el menú de cuenta. Borra la cookie y revoca el token de refresco.
+- **Cambiar la contraseña:** en Configuración. Te pide la actual y la nueva dos veces. Tú sigues dentro y la sesión se cierra al momento en los demás dispositivos. Si olvidas la contraseña no hay forma de recuperarla, porque la app no te pide ningún correo: guárdala bien.
+- **Borrar la cuenta:** en Configuración, con tu contraseña. Borra tu usuario y todos tus datos, y no se puede deshacer.
 
 ## Asistente inicial
 
@@ -143,7 +145,7 @@ Nombre, peso, altura e IMC. **Mediciones** con fecha: peso y, opcionalmente, cin
   - *Restaurar una copia:* añade lo que falte sin borrar lo que ya tienes; el perfil se sustituye por el de la copia. Se hace de una vez en el servidor: si la copia trae algún dato no válido, no se añade nada. Al acabar dice cuántos registros ha añadido y cuántos ya tenías.
   - *Entrenos en CSV* (exportar e importar) para Excel o Google Sheets, con los acentos correctos y las notas de varias líneas.
   - *Resumen en PDF* para imprimir, en el idioma de la app.
-- **Borrar todos mis datos:** con confirmación. Borra todo excepto la cuenta.
+- **Cuenta:** cambiar la contraseña, cerrar sesión, *Borrar todos mis datos* (con confirmación; borra todo excepto la cuenta) y *Borrar la cuenta* (con tu contraseña; no deja nada).
 
 ## Cuando algo falla
 

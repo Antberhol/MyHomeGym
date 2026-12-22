@@ -11,6 +11,7 @@ Each file explains one important decision: what the problem was, which options w
 | [0003](0003-passwords-over-72-bytes.md) | Passwords over 72 bytes are hashed before BCrypt | Accepted |
 | [0004](0004-security-headers-compression-and-caching.md) | The server itself adds the security policy, compression and caching | Accepted |
 | [0005](0005-reliable-saving.md) | Retrying doesn't duplicate, a partial change is all or nothing, and backups are restored in blocks | Accepted |
+| [0006](0006-closing-sessions-at-once.md) | Changing the password or deleting the account closes sessions at once | Accepted |
 
 "Accepted" means it's in `main`. Decisions made before these ADRs are summarized in [ARCHITECTURE.md](../ARCHITECTURE.md#5-decisions-and-trade-offs).
 

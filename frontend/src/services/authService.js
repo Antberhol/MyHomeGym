@@ -30,6 +30,22 @@ export const authService = {
     return data?.user ?? null
   },
 
+  /** Cambia la contraseña. El servidor cierra las demás sesiones y da un token nuevo para esta. */
+  async changePassword({ currentPassword, newPassword }) {
+    const data = await apiRequest('/auth/password', {
+      method: 'PUT',
+      body: { currentPassword, newPassword },
+    })
+    setAccessToken(data.accessToken)
+  },
+
+  /** Borra la cuenta y todos sus datos en el servidor. No se puede deshacer. */
+  async deleteAccount(password) {
+    await apiRequest('/auth/delete-account', { method: 'POST', body: { password } })
+    setAccessToken(null)
+    invalidateCache()
+  },
+
   async logout() {
     try {
       await apiRequest('/auth/logout', { method: 'POST', auth: false })

@@ -1,7 +1,9 @@
-import { Bell, Download, FileText, LogOut, Trash2, Upload } from 'lucide-react'
+import { Bell, Download, FileText, Upload } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { AccountSection } from '../components/account/AccountSection'
 import { Button, Chips, ListGroup, PageHeader, Section } from '../components/design-system'
+import { ActionRow } from '../components/settings/ActionRow'
 import { useLanguage } from '../context/useLanguage'
 import {
   exportAllDataJson,
@@ -32,29 +34,10 @@ function Toggle({ label, hint, checked, onChange }) {
   )
 }
 
-function ActionRow({ icon: Icon, label, hint, onClick, danger }) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      className="flex w-full items-center gap-3 px-4 py-3 text-left hover:bg-gym-card-2"
-    >
-      <Icon size={20} className={danger ? 'text-gym-danger' : 'text-gym-text-dim'} />
-      <span className="min-w-0 flex-1">
-        <span className={`block font-semibold ${danger ? 'text-gym-danger' : 'text-gym-text-bright'}`}>
-          {label}
-        </span>
-        {hint && <span className="block text-sm text-gym-text-muted">{hint}</span>}
-      </span>
-    </button>
-  )
-}
-
 export function ConfiguracionPage() {
   const { t } = useTranslation()
   const { currentLanguage, changeLanguage } = useLanguage()
   const user = useAuthStore((state) => state.user)
-  const logout = useAuthStore((state) => state.logout)
   const stored = useLiveQuery(() => settingsRepository.getNotificationSettings(), [])
   const [draft, setDraft] = useState(null)
   const [status, setStatus] = useState('')
@@ -216,22 +199,7 @@ export function ConfiguracionPage() {
         />
       </Section>
 
-      <Section title={t('settingsPage.account')}>
-        <ListGroup>
-          <ActionRow icon={LogOut} label={t('auth.logout')} onClick={() => void logout()} />
-          <ActionRow
-            icon={Trash2}
-            danger
-            label={t('settingsPage.deleteAll')}
-            hint={t('settingsPage.deleteAllHint')}
-            onClick={async () => {
-              if (!window.confirm(t('settingsPage.deleteAllConfirm'))) return
-              await settingsRepository.clearAllData()
-              window.location.reload()
-            }}
-          />
-        </ListGroup>
-      </Section>
+      <AccountSection />
     </div>
   )
 }

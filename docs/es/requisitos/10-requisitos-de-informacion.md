@@ -10,10 +10,10 @@ Notación: **obligatorio** = el servidor rechaza el registro si falta; ≥ 0 = c
 
 | Atributo | Valor |
 | --- | --- |
-| Objetivos / requisitos | OBJ-01, OBJ-07 / FR-1.01 a FR-1.04, RN-1.01 a RN-1.07 |
-| Datos | Nombre de usuario (obligatorio, 3 a 40 caracteres, `[a-zA-Z0-9._-]`, único); hash BCrypt de la contraseña (nunca la contraseña); fecha de alta. |
+| Objetivos / requisitos | OBJ-01, OBJ-07 / FR-1.01 a FR-1.04, FR-1.10, FR-1.11, RN-1.01 a RN-1.07, RN-1.15 a RN-1.17 |
+| Datos | Nombre de usuario (obligatorio, 3 a 40 caracteres, `[a-zA-Z0-9._-]`, único); hash BCrypt de la contraseña (nunca la contraseña); fecha de alta; versión de sesión, un número que sube al cerrar todas las sesiones. |
 | Datos asociados | Tokens de refresco: solo el SHA-256 del token, fecha de caducidad (30 días) y si está revocado. |
-| Vida | Indefinida. "Borrar todos mis datos" no borra la cuenta. |
+| Vida | Hasta que el usuario borra la cuenta (RN-1.17). "Borrar todos mis datos" no la borra. |
 | Ocurrencias simultáneas | Ilimitadas (uso previsto: de 1 a 5 cuentas por servidor). |
 
 ## RI-02 Perfil

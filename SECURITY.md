@@ -23,5 +23,6 @@ Please don't open a public issue with the details. Use **Security → Report a v
 ## Recommendations
 
 - By default it serves plain HTTP on port 8080, meant for your computer or your home network. HTTP isn't encrypted: anyone on the same network could see what you send, including your password, so don't use the app like this on public Wi-Fi. To expose it to the internet, put it behind HTTPS (a reverse proxy) and start it with `APP_COOKIES_SECURE=true`.
+- If you think someone knows your password, change it in Settings: your other sessions are closed at once.
 - Back up the `data/` folder, or export the JSON backup from the app. Don't share `jwt-secret.key`.
 - The `.jar` of each release is built by GitHub Actions from the published tag; verify the download with its `.sha256` file.

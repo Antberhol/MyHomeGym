@@ -11,6 +11,7 @@ Cada fichero explica una decisión importante: qué problema había, qué opcion
 | [0003](0003-contrasenas-de-mas-de-72-bytes.md) | Las contraseñas de más de 72 bytes se resumen antes de BCrypt | Aceptado |
 | [0004](0004-cabeceras-compresion-y-cache.md) | El propio servidor añade política de seguridad, compresión y caché | Aceptado |
 | [0005](0005-guardado-fiable.md) | Reintentar no duplica, un cambio parcial es todo o nada y las copias se restauran por bloques | Aceptado |
+| [0006](0006-cerrar-sesiones-al-momento.md) | Cambiar la contraseña o borrar la cuenta cierra las sesiones al momento | Aceptado |
 
 "Aceptado" significa que está en `main`. Las decisiones anteriores a estos ADR están resumidas en [ARCHITECTURE.md](../ARCHITECTURE.md#5-decisiones-y-compromisos).
 

@@ -81,6 +81,8 @@ Todas las rutas cuelgan de `/api`. Salvo las marcadas como públicas, requieren 
 | --- | --- |
 | `POST /auth/register`, `POST /auth/login` | Públicas. Devuelven `{accessToken, expiresIn, user}` y ponen la cookie de refresco. |
 | `POST /auth/refresh`, `POST /auth/logout` | Públicas, usan la cookie. Refresco con rotación. |
+| `PUT /auth/password` | Cambia la contraseña (`{currentPassword, newPassword}`), cierra las demás sesiones y devuelve una nueva, como `login`. |
+| `POST /auth/delete-account` | Borra la cuenta y todos sus datos (`{password}`). |
 | `GET /auth/me` | Usuario actual. |
 | `GET /catalog/exercises?lang=es` | Pública. Catálogo completo sin instrucciones. |
 | `GET /catalog/exercises/{id}?lang=es` | Pública. Ficha con pasos traducidos. |
@@ -97,7 +99,7 @@ Todas las rutas cuelgan de `/api`. Salvo las marcadas como públicas, requieren 
 | `DELETE /custom-exercises/{id}` | Además de borrar el ejercicio, lo quita de las rutinas y borra su nota. |
 | `GET /health` | Pública. Comprobación de vida. |
 
-Los errores siempre tienen la forma `{"error": "texto en español", "code": "CODIGO"}`. El código es estable (`USERNAME_TAKEN`, `BAD_CREDENTIALS`, `TOO_MANY_ATTEMPTS`, `SESSION_EXPIRED`, `VALIDATION`, `BAD_JSON`, `NOT_FOUND`, `DUPLICATE_ID`, `INTERNAL_ERROR`; los errores del protocolo usan su nombre HTTP, como `METHOD_NOT_ALLOWED`): el cliente lo traduce al idioma del usuario (`src/lib/errorMessages.js`) y nunca muestra el texto del servidor. El detalle de un fallo inesperado queda solo en el registro del servidor. Todo pasa por `ApiExceptionHandler`.
+Los errores siempre tienen la forma `{"error": "texto en español", "code": "CODIGO"}`. El código es estable (`USERNAME_TAKEN`, `BAD_CREDENTIALS`, `WRONG_PASSWORD`, `TOO_MANY_ATTEMPTS`, `SESSION_EXPIRED`, `VALIDATION`, `BAD_JSON`, `NOT_FOUND`, `DUPLICATE_ID`, `INTERNAL_ERROR`; los errores del protocolo usan su nombre HTTP, como `METHOD_NOT_ALLOWED`): el cliente lo traduce al idioma del usuario (`src/lib/errorMessages.js`) y nunca muestra el texto del servidor. El detalle de un fallo inesperado queda solo en el registro del servidor. Todo pasa por `ApiExceptionHandler`.
 
 En un `PATCH`, un campo con `null` vacía ese campo; un campo ausente no se toca, y si un campo tiene otro tipo no cambia ninguno. Todo lo que se guarda se valida, también al restaurar una copia. `POST /trainings/complete` se puede repetir sin miedo: si el entreno ya estaba, responde 409 `DUPLICATE_ID`.
 
@@ -114,7 +116,8 @@ En un `PATCH`, un campo con `null` vacía ese campo; un campo ausente no se toca
 2. Emite un JWT HS256 de 15 minutos con `sub = id de usuario`.
 3. Emite un token de refresco aleatorio de 256 bits, guarda solo su SHA-256 y lo envía en la cookie `mhg_refresh` (`HttpOnly`, `SameSite=Strict`, `Path=/api/auth`).
 4. El cliente guarda el JWT solo en memoria. Ante un 401 llama a `/auth/refresh`, que revoca el token usado y emite otro. Si llega un token ya revocado se revocan todas las sesiones del usuario (detección de reutilización). Para no provocarla ella misma, la app renueva la sesión en una sola pestaña a la vez, y solo la da por caducada si lo dice el servidor. Los tokens caducados se borran al emitir uno nuevo.
-5. Tras 5 fallos seguidos, el usuario queda bloqueado 15 minutos.
+5. Tras 5 fallos seguidos, el usuario queda bloqueado 15 minutos. También cuentan los de cambiar la contraseña o borrar la cuenta.
+6. Cada JWT lleva la versión de sesión de su cuenta (`sv`), y `SessionVersionValidator` la compara en cada petición. Cambiar la contraseña la sube y borrar la cuenta la elimina, así que los JWT anteriores dejan de valer al momento ([ADR-0006](adr/0006-cerrar-sesiones-al-momento.md)).
 
 La clave HMAC se genera la primera vez en `data/jwt-secret.key` con permisos `600`, o se toma de `MYHOMEGYM_JWT_SECRET`.
 

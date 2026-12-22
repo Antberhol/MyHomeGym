@@ -29,6 +29,12 @@ public class UserAccount {
     @Column(nullable = false)
     private Instant createdAt = Instant.now();
 
+    /**
+     * Sube cada vez que se cierran todas las sesiones. Cada JWT lleva la que había al emitirlo, y solo vale
+     * mientras coincidan (ADR-0006). Nulo en las cuentas creadas antes de existir este campo: cuenta como 0.
+     */
+    private Integer sessionVersion;
+
     public Long getId() {
         return id;
     }
@@ -59,5 +65,14 @@ public class UserAccount {
 
     public Instant getCreatedAt() {
         return createdAt;
+    }
+
+    public int getSessionVersion() {
+        return sessionVersion == null ? 0 : sessionVersion;
+    }
+
+    /** Invalida al momento todos los JWT emitidos hasta ahora. */
+    public void invalidateAccessTokens() {
+        sessionVersion = getSessionVersion() + 1;
     }
 }
