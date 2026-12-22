@@ -18,7 +18,6 @@
     "logout": "Cerrar sesión",
     "signedInAs": "Sesión iniciada como {{name}}",
     "accountMenu": "Menú de la cuenta",
-    "serverDown": "No se puede conectar con el servidor. Arranca el backend (cd backend && ./mvnw spring-boot:run) y vuelve a intentarlo.",
     "heroAlt": "Barra olímpica cargada con discos de colores"
   },
   "common": {
@@ -981,6 +980,7 @@
     "copied": "Copiado",
     "copyText": "Copiar texto",
     "copyCsv": "Copiar CSV",
+    "copyFailed": "No se ha podido copiar. Prueba con otro navegador.",
     "minutes_one": "{{count}} minuto",
     "minutes_other": "{{count}} minutos"
   },

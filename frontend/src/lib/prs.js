@@ -1,5 +1,6 @@
 import { calculateSetVolume } from '../utils/calculations'
 import { db } from './db'
+import { newId } from './id'
 
 /** Ejercicio con el que se guarda el récord de sesión (no pertenece a ningún ejercicio). */
 export const SESSION_RECORD_EXERCISE = 'GLOBAL'
@@ -111,14 +112,7 @@ export async function registerSessionRecords(performedSets, sessionVolume, fecha
   const [history, allSets] = await Promise.all([db.getAllPersonalRecords(), db.getAllPerformedExercises()])
   // La sesión ya está guardada: sus propias series no cuentan como "anteriores".
   const previousSets = allSets.filter((set) => set.entrenamientoId !== trainingId)
-  const records = computeSessionRecords(
-    performedSets,
-    history,
-    sessionVolume,
-    fechaIso,
-    () => crypto.randomUUID(),
-    previousSets,
-  )
+  const records = computeSessionRecords(performedSets, history, sessionVolume, fechaIso, newId, previousSets)
   await db.bulkAddPersonalRecords(records)
   return records.length
 }

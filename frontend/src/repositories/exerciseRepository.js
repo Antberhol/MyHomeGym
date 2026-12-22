@@ -1,4 +1,5 @@
 import { db } from '../lib/db'
+import { newId } from '../lib/id'
 
 // Antes las notas vivían solo en el navegador con esta clave. Se suben al servidor la primera vez.
 const LEGACY_NOTE_PREFIX = 'exercise_notes_'
@@ -26,7 +27,7 @@ async function migrateLegacyNotes() {
   const toUpload = legacy
     .filter((note) => note.texto?.trim() && !existing.has(note.ejercicioId))
     .map((note) => ({
-      id: crypto.randomUUID(),
+      id: newId(),
       ejercicioId: note.ejercicioId,
       texto: note.texto,
       updatedAt: now,
@@ -86,7 +87,7 @@ export const exerciseRepository = {
   async saveNote(exerciseId, texto) {
     const current = await db.getExerciseNote(exerciseId)
     await db.saveExerciseNote({
-      id: current?.id ?? crypto.randomUUID(),
+      id: current?.id ?? newId(),
       ejercicioId: exerciseId,
       texto,
       updatedAt: new Date().toISOString(),

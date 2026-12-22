@@ -18,7 +18,6 @@
     "logout": "Sign out",
     "signedInAs": "Signed in as {{name}}",
     "accountMenu": "Account menu",
-    "serverDown": "Cannot reach the server. Start the backend (cd backend && ./mvnw spring-boot:run) and try again.",
     "heroAlt": "Olympic barbell loaded with coloured plates"
   },
   "common": {
@@ -981,6 +980,7 @@
     "copied": "Copied",
     "copyText": "Copy text",
     "copyCsv": "Copy CSV",
+    "copyFailed": "Couldn't copy it. Try another browser.",
     "minutes_one": "{{count}} minute",
     "minutes_other": "{{count}} minutes"
   },

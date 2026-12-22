@@ -8,6 +8,7 @@ import { Card } from '../design-system/Card'
 import { Input } from '../design-system/Input'
 import { profileRepository } from '../../repositories/profileRepository'
 import { calculateImc, classifyImc } from '../../utils/calculations'
+import { newId } from '../../lib/id'
 
 const optionalNumber = z.preprocess(
   (val) => (val === '' || val === undefined || val === null ? undefined : Number(val)),
@@ -53,7 +54,7 @@ export function OnboardingWizard() {
 
   const onSubmit = form.handleSubmit(async (data) => {
     const now = new Date().toISOString()
-    const profileId = crypto.randomUUID()
+    const profileId = newId()
     const calculatedImc = calculateImc(data.pesoCorporal, data.altura)
 
     await profileRepository.upsertProfile({
@@ -70,7 +71,7 @@ export function OnboardingWizard() {
     })
 
     await profileRepository.createBodyMeasurement({
-      id: crypto.randomUUID(),
+      id: newId(),
       pesoCorporal: data.pesoCorporal,
       cintura: data.cintura,
       pecho: data.pecho,
