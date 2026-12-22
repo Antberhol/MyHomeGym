@@ -39,6 +39,12 @@ export const authService = {
     setAccessToken(data.accessToken)
   },
 
+  /** Cierra la sesión en los demás dispositivos. El servidor da un token nuevo para esta. */
+  async logoutOthers(password) {
+    const data = await apiRequest('/auth/logout-others', { method: 'POST', body: { password } })
+    setAccessToken(data.accessToken)
+  },
+
   /** Borra la cuenta y todos sus datos en el servidor. No se puede deshacer. */
   async deleteAccount(password) {
     await apiRequest('/auth/delete-account', { method: 'POST', body: { password } })

@@ -67,6 +67,7 @@ Every route hangs from `/api`. Unless marked public, they require `Authorization
 | `POST /auth/register`, `POST /auth/login` | Public. Return `{accessToken, expiresIn, user}` and set the refresh cookie. |
 | `POST /auth/refresh`, `POST /auth/logout` | Public, use the cookie. Refresh with rotation. |
 | `PUT /auth/password` | Changes the password (`{currentPassword, newPassword}`), closes the other sessions and returns a new one, like `login`. |
+| `POST /auth/logout-others` | Closes the other sessions (`{password}`) and returns a new one, like `login`. |
 | `POST /auth/delete-account` | Deletes the account and all its data (`{password}`). |
 | `GET /auth/me` | Current user. |
 | `GET /catalog/exercises?lang=es` | Public. Full catalog without instructions. |
@@ -103,8 +104,9 @@ The entity-relationship diagram (in Spanish) is in [DIAGRAMAS.md](../es/DIAGRAMA
 2. It issues a 15-minute HS256 JWT with `sub = user id`.
 3. It issues a random 256-bit refresh token, stores only its SHA-256 and sends it in the `mhg_refresh` cookie (`HttpOnly`, `SameSite=Strict`, `Path=/api/auth`).
 4. The client keeps the JWT only in memory. On a 401 it calls `/auth/refresh`, which revokes the used token and issues another. If an already revoked token arrives, all of the user's sessions are revoked (reuse detection). To avoid triggering it by itself, the app refreshes the session in one tab at a time, and only treats it as expired if the server says so. Expired tokens are deleted when a new one is issued.
-5. After 5 failures in a row, the user is locked for 15 minutes. Failures when changing the password or deleting the account count too.
-6. Each JWT carries its account's session version (`sv`), and `SessionVersionValidator` compares it on every request. Changing the password raises it and deleting the account removes it, so earlier JWTs stop working at once ([ADR-0006](adr/0006-closing-sessions-at-once.md)).
+5. After 5 failures in a row, the user is locked for 15 minutes. Failures when changing the password, closing the other sessions or deleting the account count too.
+6. Each JWT carries its account's session version (`sv`), and `SessionVersionValidator` compares it on every request. Changing the password or closing the other sessions raises it and deleting the account removes it, so earlier JWTs stop working at once ([ADR-0006](adr/0006-closing-sessions-at-once.md)).
+7. A forgotten password isn't reset through the API: `PasswordResetCommand` does it when the `.jar` is started with `--reset-password=username`, and finishes without serving the app ([ADR-0007](adr/0007-resetting-the-password.md)).
 
 The HMAC key is generated the first time in `data/jwt-secret.key` with `600` permissions, or taken from `MYHOMEGYM_JWT_SECRET`.
 

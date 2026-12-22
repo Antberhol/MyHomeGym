@@ -20,6 +20,8 @@
 | FR-1.09 | The user can delete a measurement. | Should |
 | FR-1.10 | The user can change their password from Settings. | Must |
 | FR-1.11 | The user can delete their account, with all their data, from Settings. | Must |
+| FR-1.12 | The user can sign out on their other devices from Settings, without changing the password. | Should |
+| FR-1.13 | Whoever has access to the server's computer can give a new password to an account that has forgotten its own. The login screen explains how. | Must |
 
 ## Business rules
 
@@ -39,9 +41,12 @@
 | RN-1.12 | Tabs of the same browser take turns to refresh the session, so none of them sends a token another one has already used. Only where the browser allows it: HTTPS or the computer itself ([ADR-0002](../adr/0002-session-refresh.md)). |
 | RN-1.13 | Expired refresh tokens are deleted when a session starts or is refreshed. Revoked ones are kept until they expire: RN-1.07 needs them. |
 | RN-1.14 | The initial wizard checks the data of each step before moving to the next one: name of at most 60 characters, weight from 1 to 500 kg, height from 80 to 250 cm, and circumferences from 1 to 500 cm or empty. |
-| RN-1.15 | Changing the password and deleting the account ask for the current password even if the session is open. Getting it wrong counts as a failed attempt (RN-1.03), doesn't close the session and changes nothing. |
+| RN-1.15 | Changing the password, closing the other sessions and deleting the account ask for the current password even if the session is open. Getting it wrong counts as a failed attempt (RN-1.03), doesn't close the session and changes nothing. |
 | RN-1.16 | The new password follows RN-1.02 and is typed twice. Changing it closes the account's other sessions at once, without waiting for their token to expire, and this device's session stays open ([ADR-0006](../adr/0006-closing-sessions-at-once.md)). |
 | RN-1.17 | Deleting the account removes the user, all their data and all their sessions, in a single transaction and with no way back, and also their workout in progress in this browser. The username becomes available. |
+| RN-1.18 | Closing the other sessions closes them at once, as in RN-1.16, and changes nothing else: neither the password nor this device's session. |
+| RN-1.19 | A forgotten password can only be reset with the server's `--reset-password=username` command, never over the network. It sets a random password of 16 letters and numbers, shows it only once and closes all of that account's sessions. It doesn't touch its data or the other accounts ([ADR-0007](../adr/0007-resetting-the-password.md)). |
+| RN-1.20 | That command changes nothing, says why and finishes with exit code 1 if the app is running, if there's no data in that folder (and it doesn't create an empty database) or if the account doesn't exist. In the last case it lists the existing ones. |
 
 ## Acceptance tests
 
@@ -148,3 +153,19 @@
 - **And** the other account's data doesn't change.
 - **And** anyone who registers later with that username starts from scratch.
 - *Automated:* `AccountManagementApiTest.deletingTheAccountRemovesEveryTraceAndNothingFromOthers` and `account.test.jsx › borra la cuenta…`. Also verified with two browsers (22/12/2026).
+
+### AC-1.17: Signing out on the other devices
+- **Given** a user logged in on their phone and their laptop.
+- **When** they press "Sign out on other devices" on the phone and type their password.
+- **Then** they stay logged in on the phone, and the laptop is out on its next request.
+- **And** their password is still the same.
+- **And** with a wrong password no session is closed.
+- *Automated:* `AccountManagementApiTest.signingOutTheOtherDevicesKeepsThisOneAndThePassword` and `signingOutTheOtherDevicesNeedsThePasswordAndASession`, and `account.test.jsx › cierra la sesión en los demás dispositivos…`. Also verified with two browsers (22/12/2026).
+
+### AC-1.18: Forgotten password
+- **Given** a user who has forgotten their password and has a session open on another device.
+- **When** someone stops the app and runs `java -jar myhomegym.jar --reset-password=username` in its folder.
+- **Then** the console shows a new password, with which they can log in and find all their data.
+- **And** the old password no longer works, the other device's session has been closed and the other accounts stay the same.
+- **And** with the app running, in another folder or with a name that doesn't exist, the command explains what's wrong and changes nothing.
+- *Automated:* `PasswordResetCommandTest` (3 cases) and `account.test.jsx › la pantalla de acceso explica qué hacer si se olvida la contraseña`. Also verified with the `.jar` and two browsers (22/12/2026).

@@ -14,10 +14,10 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.myhomegym.auth.AuthDtos.AccountDeletion;
 import com.myhomegym.auth.AuthDtos.AuthResponse;
 import com.myhomegym.auth.AuthDtos.LoginRequest;
 import com.myhomegym.auth.AuthDtos.PasswordChange;
+import com.myhomegym.auth.AuthDtos.PasswordConfirmation;
 import com.myhomegym.auth.AuthDtos.RegisterRequest;
 import com.myhomegym.auth.AuthDtos.UserDto;
 import com.myhomegym.common.CurrentUser;
@@ -73,9 +73,16 @@ public class AuthController {
         return withCookie(HttpStatus.OK, accountService.changePassword(CurrentUser.id(jwt), request));
     }
 
+    /** Cierra la sesión en los demás dispositivos y devuelve una nueva para este. */
+    @PostMapping("/logout-others")
+    public ResponseEntity<AuthResponse> logoutOthers(@Valid @RequestBody PasswordConfirmation request,
+            @AuthenticationPrincipal Jwt jwt) {
+        return withCookie(HttpStatus.OK, accountService.signOutOthers(CurrentUser.id(jwt), request.password()));
+    }
+
     /** Borra la cuenta y todos sus datos. Es un POST porque algunos proxies descartan el cuerpo de un DELETE. */
     @PostMapping("/delete-account")
-    public ResponseEntity<Void> deleteAccount(@Valid @RequestBody AccountDeletion request,
+    public ResponseEntity<Void> deleteAccount(@Valid @RequestBody PasswordConfirmation request,
             @AuthenticationPrincipal Jwt jwt) {
         accountService.deleteAccount(CurrentUser.id(jwt), request.password());
         return withoutCookie();

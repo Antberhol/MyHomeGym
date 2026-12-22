@@ -22,7 +22,7 @@ function fillPasswords(current, next, repeat = next) {
   type('Repite la contraseña nueva', repeat)
 }
 
-describe('cuenta (FR-1.10, FR-1.11)', () => {
+describe('cuenta (FR-1.10 a FR-1.13)', () => {
   let fetchMock
 
   beforeEach(() => {
@@ -69,6 +69,42 @@ describe('cuenta (FR-1.10, FR-1.11)', () => {
     fetchMock.mockResolvedValueOnce(json(200, []))
     await api.getFresh('/routines')
     expect(fetchMock.mock.calls[1][1].headers.Authorization).toBe('Bearer token-nuevo')
+  })
+
+  it('cierra la sesión en los demás dispositivos y sigue con el token nuevo', async () => {
+    fetchMock.mockResolvedValueOnce(json(200, { accessToken: 'token-nuevo', user: { id: 7 } }))
+    render(<AccountSection />)
+    click(/Cerrar sesión en los demás dispositivos/)
+    type('Tu contraseña', 'la-de-siempre')
+    click('Cerrar las demás sesiones')
+
+    expect(await screen.findByRole('status')).toHaveTextContent(
+      'Se ha cerrado la sesión en los demás dispositivos.',
+    )
+    const [url, options] = fetchMock.mock.calls[0]
+    expect([url, options.method]).toEqual(['/api/auth/logout-others', 'POST'])
+    expect(JSON.parse(options.body)).toEqual({ password: 'la-de-siempre' })
+    expect(useAuthStore.getState().user).not.toBeNull()
+
+    fetchMock.mockResolvedValueOnce(json(200, []))
+    await api.getFresh('/routines')
+    expect(fetchMock.mock.calls[1][1].headers.Authorization).toBe('Bearer token-nuevo')
+  })
+
+  it('la pantalla de acceso explica qué hacer si se olvida la contraseña', () => {
+    render(<LoginPage />)
+    expect(screen.queryByText(/--reset-password=/)).not.toBeInTheDocument()
+    click('¿Has olvidado la contraseña?')
+    expect(screen.getByRole('button', { name: '¿Has olvidado la contraseña?' })).toHaveAttribute(
+      'aria-expanded',
+      'true',
+    )
+    expect(screen.getByText(/--reset-password=/)).toBeInTheDocument()
+
+    // Al crear una cuenta no viene a cuento.
+    fireEvent.click(screen.getByRole('tab', { name: 'Crear cuenta' }))
+    expect(screen.queryByText(/--reset-password=/)).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: '¿Has olvidado la contraseña?' })).not.toBeInTheDocument()
   })
 
   it('con la contraseña actual mal, lo dice y no cierra la sesión', async () => {

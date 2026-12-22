@@ -109,6 +109,6 @@ flowchart LR
 | CU-20 | Borrar todos mis datos | Usuario | Elimina todos sus datos conservando la cuenta. | OBJ-07 | Must | Rara |
 | CU-21 | Configurar avisos e idioma | Usuario | Activa avisos, elige la hora del aviso de racha y cambia el idioma. | OBJ-03, OBJ-08 | Should | Ocasional |
 | CU-22 | Recibir el aviso de racha | Reloj del sistema | Avisa al usuario de que su racha está en peligro. | OBJ-05 | Could | Como mucho una vez al día |
-| CU-23 | Gestionar la cuenta | Usuario | Cambia su contraseña o borra la cuenta con todos sus datos. | OBJ-01, OBJ-07 | Must | Rara |
+| CU-23 | Gestionar la cuenta | Usuario | Cambia su contraseña, cierra la sesión en los demás dispositivos o borra la cuenta con todos sus datos. Si ha olvidado la contraseña, quien tiene el servidor le da otra. | OBJ-01, OBJ-07 | Must | Rara |
 
 Los casos de uso principales están detallados en [09-casos-de-uso-detallados.md](09-casos-de-uso-detallados.md). El resto son operaciones de alta, baja y modificación cuyo detalle está en sus requisitos funcionales y pruebas de aceptación.

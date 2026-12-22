@@ -18,7 +18,11 @@
     "logout": "Cerrar sesión",
     "signedInAs": "Sesión iniciada como {{name}}",
     "accountMenu": "Menú de la cuenta",
-    "heroAlt": "Barra olímpica cargada con discos de colores"
+    "heroAlt": "Barra olímpica cargada con discos de colores",
+    "forgotPassword": "¿Has olvidado la contraseña?",
+    "forgotPasswordHelp": "Se cambia en el ordenador donde está instalado MyHomeGym. Si no es el tuyo, pídeselo a quien lo tenga. Hay que parar la app y ejecutar esto en su carpeta:",
+    "forgotPasswordUser": "usuario",
+    "forgotPasswordAfter": "Pon el nombre real del fichero .jar y tu usuario. Te dará una contraseña nueva; tus datos no se tocan."
   },
   "common": {
     "menu": "Menú",
@@ -1198,13 +1202,18 @@
   },
   "account": {
     "changePassword": "Cambiar la contraseña",
-    "changePasswordInfo": "Se cerrará la sesión en los demás dispositivos. Guárdala bien: si la olvidas, no hay forma de recuperarla.",
+    "changePasswordInfo": "Se cerrará la sesión en los demás dispositivos.",
     "currentPassword": "Contraseña actual",
     "newPassword": "Contraseña nueva",
     "repeatPassword": "Repite la contraseña nueva",
     "passwordLength": "La contraseña debe tener entre 8 y 128 caracteres.",
     "passwordsDiffer": "Las dos contraseñas nuevas no coinciden.",
     "passwordChanged": "Contraseña cambiada. Se ha cerrado la sesión en los demás dispositivos.",
+    "logoutOthers": "Cerrar sesión en los demás dispositivos",
+    "logoutOthersHint": "Por si te la has dejado abierta en otro sitio.",
+    "logoutOthersInfo": "Tendrás que volver a entrar en ellos. En este dispositivo sigues dentro y tu contraseña no cambia.",
+    "logoutOthersConfirm": "Cerrar las demás sesiones",
+    "othersLoggedOut": "Se ha cerrado la sesión en los demás dispositivos.",
     "delete": "Borrar la cuenta",
     "deleteHint": "Borra tu usuario y todos tus datos. No se puede deshacer.",
     "deleteInfo": "Se borrarán tu usuario, tus rutinas, entrenos, mediciones, récords y notas. No se puede deshacer. Si quieres conservarlos, cierra esta ventana y descarga antes una copia completa.",

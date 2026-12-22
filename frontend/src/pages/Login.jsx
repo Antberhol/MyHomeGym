@@ -36,11 +36,13 @@ export function LoginPage() {
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
   const [displayName, setDisplayName] = useState('')
+  const [showHelp, setShowHelp] = useState(false)
 
   const isRegister = mode === 'register'
 
   const switchMode = (next) => {
     setMode(next)
+    setShowHelp(false)
     clearAuthError()
   }
 
@@ -150,6 +152,27 @@ export function LoginPage() {
                 : t('auth.submitLogin')}
           </button>
         </form>
+
+        {!isRegister && (
+          <button
+            type="button"
+            aria-expanded={showHelp}
+            onClick={() => setShowHelp((shown) => !shown)}
+            className="mt-4 self-center py-2 text-[15px] font-semibold text-gym-text-dim underline underline-offset-4"
+          >
+            {t('auth.forgotPassword')}
+          </button>
+        )}
+        {showHelp && (
+          <div className="mt-2 space-y-3 rounded-xl bg-gym-card-2 px-4 py-3 text-[15px] text-gym-text-base">
+            <p>{t('auth.forgotPasswordHelp')}</p>
+            <code className="block break-words rounded-lg bg-gym-black px-3 py-2 text-sm text-gym-text-bright">
+              java -jar myhomegym.jar{' '}
+              <span className="whitespace-nowrap">--reset-password={t('auth.forgotPasswordUser')}</span>
+            </code>
+            <p>{t('auth.forgotPasswordAfter')}</p>
+          </div>
+        )}
       </div>
     </div>
   )

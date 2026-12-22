@@ -25,7 +25,8 @@ public final class AuthDtos {
             @NotBlank @Size(min = 8, max = 128) String newPassword) {
     }
 
-    public record AccountDeletion(@NotBlank @Size(max = 128) String password) {
+    /** Para lo que pide la contraseña aunque la sesión esté abierta (RN-1.15). */
+    public record PasswordConfirmation(@NotBlank @Size(max = 128) String password) {
     }
 
     public record UserDto(Long id, String username, String displayName) {
