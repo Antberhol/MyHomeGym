@@ -2,7 +2,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useForm, useWatch } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
-import { z } from 'zod'
+import { z } from '../lib/zod'
 
 import { finishWorkout } from '../lib/finishWorkout'
 import { newId } from '../lib/id'
@@ -111,6 +111,7 @@ export function useActiveWorkoutController() {
   })
 
   const { clearSession } = usePersistedWorkoutSession({
+    isActive: view === 'active',
     selectedRoutineId,
     setData: table.setData,
     sessionSeconds,

@@ -11,14 +11,17 @@ import { useAuthStore } from '../../src/stores/auth-store'
 
 const signIn = (id) => useAuthStore.setState({ user: { id, username: `u${id}` } })
 const train = (selectedRoutineId) =>
-  renderHook(() =>
-    usePersistedWorkoutSession({
-      selectedRoutineId,
-      setData: {},
-      sessionSeconds: 5,
-      activeExerciseIndex: 0,
-      freeExercisesDraft: [],
-    }),
+  renderHook(
+    ({ isActive }) =>
+      usePersistedWorkoutSession({
+        isActive,
+        selectedRoutineId,
+        setData: {},
+        sessionSeconds: 5,
+        activeExerciseIndex: 0,
+        freeExercisesDraft: [],
+      }),
+    { initialProps: { isActive: true } },
   )
 
 describe('entreno en curso de cada cuenta (RN-3.13)', () => {
@@ -56,5 +59,13 @@ describe('entreno en curso de cada cuenta (RN-3.13)', () => {
       `${WORKOUT_SESSION_STORAGE_KEY}.1`,
       `${WORKOUT_SESSION_STORAGE_KEY}.2`,
     ])
+  })
+
+  it('al terminar se borra, aunque la rutina siga elegida: recargar en el resumen no lo resucita (RN-3.08)', () => {
+    signIn(1)
+    const { rerender } = train('rutina-de-ana')
+    expect(getPersistedWorkoutSession()).not.toBeNull()
+    rerender({ isActive: false })
+    expect(getPersistedWorkoutSession()).toBeNull()
   })
 })

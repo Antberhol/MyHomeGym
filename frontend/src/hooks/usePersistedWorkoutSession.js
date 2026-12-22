@@ -66,7 +66,9 @@ export function listWorkoutSessionKeys() {
   )
 }
 
+/** Guarda el entreno a cada cambio mientras está en marcha (`isActive`) y lo borra cuando deja de estarlo (RN-3.08). */
 export function usePersistedWorkoutSession({
+  isActive,
   selectedRoutineId,
   setData,
   sessionSeconds,
@@ -88,13 +90,14 @@ export function usePersistedWorkoutSession({
       trainingId,
     }
 
-    if (!hasSessionInProgress(session)) {
+    if (!isActive || !hasSessionInProgress(session)) {
       clearPersistedWorkoutSession()
       return
     }
 
     window.localStorage.setItem(storageKey(userId), JSON.stringify(session))
   }, [
+    isActive,
     activeExerciseIndex,
     freeExercisesDraft,
     selectedRoutineId,
