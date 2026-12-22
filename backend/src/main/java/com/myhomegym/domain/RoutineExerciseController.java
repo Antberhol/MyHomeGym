@@ -16,6 +16,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.myhomegym.common.CurrentUser;
 import com.myhomegym.common.OwnedCrudController;
 
+import jakarta.validation.Valid;
 import jakarta.validation.Validator;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -35,7 +36,8 @@ public class RoutineExerciseController extends OwnedCrudController<RoutineExerci
     @PostMapping("/reorder")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     @Transactional
-    public void reorder(@RequestBody List<OrderItem> items, @AuthenticationPrincipal Jwt jwt) {
+    public void reorder(@Valid @RequestBody List<@NotNull @Valid OrderItem> items,
+            @AuthenticationPrincipal Jwt jwt) {
         Long ownerId = CurrentUser.id(jwt);
         for (OrderItem item : items) {
             RoutineExercise entity = findOwned(item.id(), ownerId);

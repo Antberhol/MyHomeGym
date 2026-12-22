@@ -35,7 +35,8 @@ public class TrainingController extends OwnedCrudController<Training> {
         this.sets = sets;
     }
 
-    public record CompletedTraining(@NotNull @Valid Training training, @NotNull List<@Valid PerformedSet> sets) {
+    public record CompletedTraining(@NotNull @Valid Training training,
+            @NotNull List<@NotNull @Valid PerformedSet> sets) {
     }
 
     /** Guarda un entrenamiento terminado y todas sus series en una sola transacción. */

@@ -34,6 +34,7 @@ public class PersonalRecord extends OwnedEntity {
     @Column(length = 300)
     private String detalle;
 
+    @Size(max = 40)
     private String updatedAt;
 
     public String getEjercicioId() {

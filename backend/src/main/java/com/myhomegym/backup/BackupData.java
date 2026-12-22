@@ -14,20 +14,22 @@ import com.myhomegym.domain.RoutineExercise;
 import com.myhomegym.domain.RoutineFolder;
 import com.myhomegym.domain.Training;
 
+import jakarta.validation.constraints.NotNull;
+
 /**
  * Copia de seguridad completa de un usuario. Los nombres de campo coinciden con el formato
  * de exportación JSON que ya usaba la app, para que los ficheros antiguos se puedan importar.
  */
 public record BackupData(
-        List<Profile> userProfile,
-        List<CustomExercise> ejerciciosCatalogo,
-        List<Routine> rutinas,
-        List<RoutineFolder> rutinaCarpetas,
-        List<RoutineExercise> rutinaEjercicios,
-        List<Training> entrenamientosRegistrados,
-        List<PerformedSet> ejerciciosRealizados,
-        List<BodyMeasurement> medidasCorporalesHistorico,
-        List<PersonalRecord> prs,
-        List<NotificationSettings> notificationSettings,
-        List<ExerciseNote> notasEjercicios) {
+        List<@NotNull Profile> userProfile,
+        List<@NotNull CustomExercise> ejerciciosCatalogo,
+        List<@NotNull Routine> rutinas,
+        List<@NotNull RoutineFolder> rutinaCarpetas,
+        List<@NotNull RoutineExercise> rutinaEjercicios,
+        List<@NotNull Training> entrenamientosRegistrados,
+        List<@NotNull PerformedSet> ejerciciosRealizados,
+        List<@NotNull BodyMeasurement> medidasCorporalesHistorico,
+        List<@NotNull PersonalRecord> prs,
+        List<@NotNull NotificationSettings> notificationSettings,
+        List<@NotNull ExerciseNote> notasEjercicios) {
 }

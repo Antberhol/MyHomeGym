@@ -13,6 +13,8 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.myhomegym.common.CurrentUser;
 
+import jakarta.validation.Valid;
+
 @RestController
 @RequestMapping("/api/data")
 public class BackupController {
@@ -30,13 +32,13 @@ public class BackupController {
 
     @PostMapping("/import")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void importAll(@RequestBody BackupData data, @AuthenticationPrincipal Jwt jwt) {
+    public void importAll(@Valid @RequestBody BackupData data, @AuthenticationPrincipal Jwt jwt) {
         service.replaceAll(CurrentUser.id(jwt), data);
     }
 
     /** Añade lo que falta de una copia sin borrar nada. Devuelve cuántos registros ha añadido y saltado. */
     @PostMapping("/merge")
-    public BackupService.MergeResult merge(@RequestBody BackupData data, @AuthenticationPrincipal Jwt jwt) {
+    public BackupService.MergeResult merge(@Valid @RequestBody BackupData data, @AuthenticationPrincipal Jwt jwt) {
         return service.merge(CurrentUser.id(jwt), data);
     }
 

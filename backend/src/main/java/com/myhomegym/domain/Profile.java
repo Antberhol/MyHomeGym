@@ -34,8 +34,10 @@ public class Profile extends OwnedEntity {
 
     private Double imc;
 
+    @Size(max = 40)
     private String createdAt;
 
+    @Size(max = 40)
     private String updatedAt;
 
     public String getNombre() {

@@ -45,6 +45,7 @@ public class PerformedSet extends OwnedEntity {
     @Size(max = 40)
     private String fecha;
 
+    @Size(max = 40)
     private String updatedAt;
 
     public String getEntrenamientoId() {

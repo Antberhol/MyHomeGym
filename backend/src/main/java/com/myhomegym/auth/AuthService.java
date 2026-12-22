@@ -146,6 +146,7 @@ public class AuthService {
 
         byte[] raw = new byte[32];
         RANDOM.nextBytes(raw);
+        refreshTokens.deleteExpired(now);
         String refreshToken = Base64.getUrlEncoder().withoutPadding().encodeToString(raw);
         refreshTokens.save(new RefreshToken(user.getId(), sha256(refreshToken), now.plus(refreshTtl())));
 

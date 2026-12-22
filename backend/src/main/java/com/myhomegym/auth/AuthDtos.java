@@ -17,7 +17,8 @@ public final class AuthDtos {
             @Size(max = 80) String displayName) {
     }
 
-    public record LoginRequest(@NotBlank String username, @NotBlank String password) {
+    public record LoginRequest(@NotBlank @Size(max = 40) String username,
+            @NotBlank @Size(max = 128) String password) {
     }
 
     public record UserDto(Long id, String username, String displayName) {
