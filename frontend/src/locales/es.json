@@ -296,7 +296,13 @@
     "estimatedImcTitle": "Tu IMC estimado",
     "back": "Atrás",
     "next": "Siguiente",
-    "start": "Empezar"
+    "start": "Empezar",
+    "errors": {
+      "name": "Escribe un nombre de 60 letras como mucho.",
+      "weight": "Escribe un peso entre 1 y 500 kg.",
+      "height": "Escribe la altura en centímetros, entre 80 y 250 cm (por ejemplo, 175).",
+      "perimeter": "Escribe una medida entre 1 y 500 cm, o déjala vacía."
+    }
   },
   "imcStatus": {
     "underweight": "Bajo peso",

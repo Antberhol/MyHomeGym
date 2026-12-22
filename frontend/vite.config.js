@@ -58,10 +58,13 @@ export default defineConfig({
           {
             urlPattern: ({ request, url }) =>
               request.destination === 'image' && !url.pathname.startsWith('/api/'),
-            handler: 'NetworkFirst',
+            // Las fotos del catálogo no cambian: la guardada sale al momento, sin esperar a la red.
+            handler: 'CacheFirst',
             options: {
               cacheName: `images-${pwaCacheVersion}`,
-              networkTimeoutSeconds: 8,
+              // 0: fotos de otro dominio, cuya respuesta el navegador no deja leer.
+              cacheableResponse: { statuses: [0, 200] },
+              expiration: { maxEntries: 300, maxAgeSeconds: 180 * 24 * 60 * 60, purgeOnQuotaError: true },
             },
           },
         ],
