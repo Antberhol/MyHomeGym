@@ -52,8 +52,6 @@ export function LoginPage() {
     }
   }
 
-  const errorText = authError?.startsWith('No se puede conectar') ? t('auth.serverDown') : authError
-
   return (
     <div className="min-h-[100dvh] bg-gym-bg-dark text-gym-text-base">
       <div className="mx-auto flex min-h-[100dvh] w-full max-w-md flex-col px-5 pb-10 pt-12">
@@ -121,12 +119,12 @@ export function LoginPage() {
             onChange={(event) => setPassword(event.target.value)}
           />
 
-          {errorText && (
+          {authError && (
             <p
               role="alert"
               className="rounded-xl border border-gym-danger/40 bg-gym-danger/10 px-4 py-3 text-sm text-gym-text-bright"
             >
-              {errorText}
+              {authError}
             </p>
           )}
 

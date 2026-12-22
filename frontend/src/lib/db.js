@@ -152,6 +152,7 @@ export const db = {
 
   // Entrenamientos
   getAllTrainings: () => trainings.list(),
+  getTrainingById: (id) => trainings.get(id),
   async getTrainingsSince(sinceIso) {
     return (await trainings.list()).filter(byFecha(sinceIso))
   },

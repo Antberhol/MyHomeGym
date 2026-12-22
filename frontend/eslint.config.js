@@ -17,8 +17,20 @@ export default defineConfig([
     },
     rules: {
       // `motion` e iconos en mayúscula se usan como componentes JSX (<motion.div>, <Icon />).
-      'no-unused-vars': ['error', { varsIgnorePattern: '^([A-Z_]|motion$)', argsIgnorePattern: '^(_|[A-Z])' }],
+      'no-unused-vars': [
+        'error',
+        { varsIgnorePattern: '^([A-Z_]|motion$)', argsIgnorePattern: '^(_|[A-Z])' },
+      ],
+      // No existe al entrar por HTTP desde otro dispositivo de la red: se usa newId() (ADR-0001).
+      'no-restricted-properties': [
+        'error',
+        { object: 'crypto', property: 'randomUUID', message: 'Usa newId() de src/lib/id.js.' },
+      ],
     },
+  },
+  {
+    files: ['src/lib/id.js', 'tests/**/*.{js,jsx}'],
+    rules: { 'no-restricted-properties': 'off' },
   },
   {
     files: ['scripts/**/*.js', '*.config.js'],
