@@ -2,8 +2,8 @@
 
 | | |
 | --- | --- |
-| **Versión** | 2.6 |
-| **Fecha** | 22 de diciembre de 2026 |
+| **Versión** | 2.7 |
+| **Fecha** | 23 de diciembre de 2026 |
 | **Autor** | Antonio M. Bernaza Holgado |
 | **Estado** | Aprobada para la versión 1.0.0-beta.1, con los cambios aún sin publicar de la siguiente. Incluye la evolución prevista a Android (propuesta). |
 | **Métodos** | ISO/IEC/IEEE 29148, plantillas de Durán y Bernárdez (Universidad de Sevilla), ISO/IEC 25010, criterios de ajuste de Volere |
@@ -21,9 +21,9 @@ Qué debe hacer MyHomeGym, con qué reglas y con qué calidad, y cómo se compru
 | 1 | [Cuenta, sesión y perfil](requisitos/01-cuenta-y-perfil.md) | 13 FR, 20 RN, 18 AC |
 | 2 | [Rutinas](requisitos/02-rutinas.md) | 11 FR, 10 RN, 9 AC |
 | 3 | [Entrenamiento](requisitos/03-entrenamiento.md) | 19 FR, 14 RN, 15 AC |
-| 4 | [Inicio, progreso, récords y mapa muscular](requisitos/04-progreso.md) | 14 FR, 16 RN, 10 AC |
+| 4 | [Inicio, progreso, récords y mapa muscular](requisitos/04-progreso.md) | 14 FR, 17 RN, 10 AC |
 | 5 | [Catálogo de ejercicios](requisitos/05-catalogo.md) | 9 FR, 13 RN, 9 AC |
-| 6 | [Datos, configuración, avisos e idioma](requisitos/06-datos-y-configuracion.md) | 11 FR, 15 RN, 13 AC |
+| 6 | [Datos, configuración, avisos e idioma](requisitos/06-datos-y-configuracion.md) | 12 FR, 20 RN, 15 AC |
 | 7 | [Requisitos no funcionales](requisitos/07-no-funcionales.md) | 49 RNF en 7 categorías de ISO/IEC 25010, cada uno con criterio medible |
 | 11 | [Restricciones, supuestos, evolución y riesgos](requisitos/11-restricciones-y-supuestos.md) | 13 restricciones, 6 supuestos, dependencias, fuera de alcance, 5 requisitos de evolución, 18 mejoras resueltas, 5 riesgos |
 | 12 | [Glosario](requisitos/12-glosario.md) | 29 términos del dominio y técnicos |
@@ -39,12 +39,12 @@ Qué debe hacer MyHomeGym, con qué reglas y con qué calidad, y cómo se compru
 | Actores (ACT) | 6 |
 | Casos de uso (CU) | 23, de ellos 7 detallados |
 | Requisitos de información (RI) | 14 |
-| Requisitos funcionales (FR) | 77 |
-| Reglas de negocio (RN) | 88, de ellas **77 con test automático** |
-| Pruebas de aceptación (AC) | 74, de ellas **57 automatizadas o verificadas en navegador** |
+| Requisitos funcionales (FR) | 78 |
+| Reglas de negocio (RN) | 94, de ellas **83 con test automático** |
+| Pruebas de aceptación (AC) | 76, de ellas **59 automatizadas o verificadas en navegador** |
 | Requisitos no funcionales (RNF) | 49 |
 | Restricciones / supuestos / evolución | 13 / 6 / 5 |
-| Tests automáticos | 160 del frontend y 64 del backend |
+| Tests automáticos | 221 del frontend y 68 del backend |
 
 ## Cómo se relaciona todo
 
@@ -87,6 +87,7 @@ Cada objetivo se realiza con casos de uso; cada caso de uso, con requisitos func
 
 | Versión | Fecha | Cambio |
 | --- | --- | --- |
+| 2.7 | 2026-12-23 | El usuario puede importar su historial de Hevy o de Strong (FR-6.12, RN-6.16 a RN-6.20, AC-6.14, AC-6.15, ADR-0008). Las fechas de otros años llevan el año (RN-4.17). |
 | 2.6 | 2026-12-22 | El usuario puede cerrar la sesión en los demás dispositivos (FR-1.12, RN-1.18, AC-1.17), y una contraseña olvidada se restablece desde el ordenador del servidor (FR-1.13, RN-1.19, RN-1.20, AC-1.18, ADR-0007). |
 | 2.5 | 2026-12-22 | El usuario puede cambiar su contraseña y borrar su cuenta (FR-1.10, FR-1.11, RN-1.15 a RN-1.17, AC-1.14 a AC-1.16, CU-23). Las demás sesiones se cierran al momento (ADR-0006). |
 | 2.4 | 2026-12-22 | Revisión de fiabilidad y seguridad. La app funciona entera por HTTP desde el móvil (RNF-7.07). Sesión estable con varias pestañas y cortes de red (RN-1.11 a RN-1.13), asistente que comprueba cada paso (RN-1.14), entreno en curso por cuenta y guardado sin duplicados (RN-3.13, RN-3.14), cambios parciales atómicos (RN-6.15). Nuevos RNF-1.10, RNF-3.09, RNF-5.06 y RNF-5.07, 8 pruebas de aceptación y MEJ-10 a MEJ-18. Las decisiones quedan en 5 ADR. |

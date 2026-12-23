@@ -42,6 +42,13 @@ public class BackupController {
         return service.merge(CurrentUser.id(jwt), data);
     }
 
+    /** Guarda los entrenos de otra app, con sus récords, en una sola transacción. */
+    @PostMapping("/import-workouts")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void importWorkouts(@Valid @RequestBody WorkoutImport data, @AuthenticationPrincipal Jwt jwt) {
+        service.importWorkouts(CurrentUser.id(jwt), data);
+    }
+
     @DeleteMapping
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void clear(@AuthenticationPrincipal Jwt jwt) {

@@ -1,9 +1,10 @@
-import { Bell, Download, FileText, Upload } from 'lucide-react'
-import { useRef, useState } from 'react'
+import { Bell, Download, FileText, History, Upload } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { AccountSection } from '../components/account/AccountSection'
 import { Button, Chips, ListGroup, PageHeader, Section } from '../components/design-system'
 import { ActionRow } from '../components/settings/ActionRow'
+import { ImportWorkoutsSheet } from '../components/settings/ImportWorkoutsSheet'
 import { useLanguage } from '../context/useLanguage'
 import {
   exportAllDataJson,
@@ -12,6 +13,7 @@ import {
   importAllDataJson,
   importTrainingsCsv,
 } from '../lib/export'
+import { prepareImport } from '../lib/import/importWorkouts'
 import { useLiveQuery } from '../lib/liveQuery'
 import { requestNotificationPermission, sendLocalNotification } from '../lib/notifications'
 import { DEFAULT_NOTIFICATION_SETTINGS, settingsRepository } from '../repositories/settingsRepository'
@@ -43,9 +45,18 @@ export function ConfiguracionPage() {
   const [status, setStatus] = useState('')
   const jsonInput = useRef(null)
   const csvInput = useRef(null)
+  const otherAppInput = useRef(null)
+  const statusRef = useRef(null)
+  const [importPlan, setImportPlan] = useState(null)
   const notifications = draft ?? stored ?? DEFAULT_NOTIFICATION_SETTINGS
 
+  // El aviso sale arriba y los botones están más abajo: sin esto, en el móvil no se ve.
+  useEffect(() => {
+    if (status) statusRef.current?.scrollIntoView?.({ block: 'center' })
+  }, [status])
+
   const run = async (action, success) => {
+    setStatus('')
     try {
       const result = await action()
       setStatus(typeof success === 'function' ? success(result) : success)
@@ -74,7 +85,11 @@ export function ConfiguracionPage() {
       />
 
       {status && (
-        <p role="status" className="rounded-xl bg-gym-card-2 px-4 py-3 text-[15px] text-gym-text-bright">
+        <p
+          ref={statusRef}
+          role="status"
+          className="rounded-xl bg-gym-card-2 px-4 py-3 text-[15px] text-gym-text-bright"
+        >
           {status}
         </p>
       )}
@@ -175,6 +190,12 @@ export function ConfiguracionPage() {
             onClick={() => csvInput.current?.click()}
           />
           <ActionRow
+            icon={History}
+            label={t('importWorkouts.open')}
+            hint={t('importWorkouts.openHint')}
+            onClick={() => otherAppInput.current?.click()}
+          />
+          <ActionRow
             icon={FileText}
             label={t('settingsPage.exportPdf')}
             hint={t('settingsPage.exportPdfHint')}
@@ -197,7 +218,27 @@ export function ConfiguracionPage() {
           className="hidden"
           onChange={onFile(importTrainingsCsv, (n) => t('settingsPage.importedCsv', { count: n }))}
         />
+        <input
+          ref={otherAppInput}
+          type="file"
+          accept=".csv,text/csv"
+          className="hidden"
+          onChange={onFile(async (file) => setImportPlan(await prepareImport(file, user.id)), '')}
+        />
       </Section>
+
+      {importPlan && (
+        <ImportWorkoutsSheet
+          plan={importPlan}
+          onClose={() => setImportPlan(null)}
+          onDone={({ workouts, records }) => {
+            setImportPlan(null)
+            setStatus(
+              `${t('importWorkouts.done', { count: workouts })} ${t('importWorkouts.doneRecords', { count: records })}`,
+            )
+          }}
+        />
+      )}
 
       <AccountSection />
     </div>

@@ -108,6 +108,9 @@ export function SessionSheet({ session, routineName, nameById, onClose }) {
         {formatLongDate(training.fecha, i18n.language)},{' '}
         {t('session.minutes', { count: training.duracionMinutos })}
       </p>
+      {training.notas && (
+        <p className="mb-4 whitespace-pre-line text-[15px] text-gym-text-dim">{training.notas}</p>
+      )}
       {copyFailed && (
         <p role="alert" className="mb-4 text-[15px] text-gym-danger">
           {t('session.copyFailed')}

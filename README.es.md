@@ -18,6 +18,7 @@ Aplicación de software libre (GPL-3.0) para registrar entrenamientos de fuerza 
 - Catálogo de 876 ejercicios de [free-exercise-db](https://github.com/yuhonas/free-exercise-db) con nombres traducidos a mano y fotos de cada ejercicio.
 - Récords personales, 1RM estimado, volumen semanal, medidas corporales y mapa muscular.
 - Cuentas de usuario con JWT. Copia de seguridad en JSON, entrenos en CSV y resumen en PDF.
+- Importa tu historial de Hevy o Strong.
 - En español e inglés. Instalable como app (PWA). Sin telemetría: solo se conecta fuera para las fotos del catálogo y para traducir sus instrucciones (desactivable). Detalles en [SECURITY.es.md](SECURITY.es.md).
 
 ## Versión actual

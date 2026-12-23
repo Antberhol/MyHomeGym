@@ -1,5 +1,6 @@
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
+import { formatLongDate } from '../../utils/format'
 import { calculatePlateDistribution } from '../../utils/plateCalculator'
 import { LoadedBarbell } from './LoadedBarbell'
 
@@ -55,13 +56,7 @@ export function LastSessionHero({ performedSets, exercises }) {
               {best.name} · {t('dashboard.hero.reps', { count: best.repeticionesRealizadas })}
             </p>
           </div>
-          <p className="text-sm text-gym-text-muted">
-            {new Date(best.fecha).toLocaleDateString(i18n.language, {
-              weekday: 'long',
-              day: 'numeric',
-              month: 'long',
-            })}
-          </p>
+          <p className="text-sm text-gym-text-muted">{formatLongDate(best.fecha, i18n.language)}</p>
           <p className="w-full text-xs text-gym-text-muted">{platesText}</p>
         </div>
       ) : (

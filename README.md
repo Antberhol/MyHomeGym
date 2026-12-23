@@ -18,6 +18,7 @@ A free, open-source (GPL-3.0) app to log strength workouts in your home gym. It 
 - A catalog of 876 exercises from [free-exercise-db](https://github.com/yuhonas/free-exercise-db), with photos of every exercise.
 - Personal records, estimated 1RM, weekly volume, body measurements and a muscle map.
 - User accounts with JWT. JSON backup, CSV export of workouts and a PDF summary.
+- Import your history from Hevy or Strong.
 - Spanish and English interface. Installable as an app (PWA). No telemetry: the only outgoing connections are the catalog photos and the translation of exercise instructions (can be turned off). Details in [SECURITY.md](SECURITY.md).
 
 ## Current version
