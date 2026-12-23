@@ -10,7 +10,7 @@ export function daysAgo(iso, now = new Date()) {
   return Math.round((startOfDay(now) - startOfDay(new Date(iso))) / DAY_MS)
 }
 
-/** "Hoy", "Ayer", "Hace 3 días" o "12 nov". */
+/** "Hoy", "Ayer", "Hace 3 días", "12 nov" o "12 nov 2024". */
 export function formatRelativeDay(iso, t, lang) {
   const diff = daysAgo(iso)
   if (diff <= 0) return t('format.today')
@@ -19,12 +19,29 @@ export function formatRelativeDay(iso, t, lang) {
   return formatShortDate(iso, lang)
 }
 
+/** El año solo si no es el actual: con entrenos importados, "28 mar" puede ser de hace tres años. */
+function yearIfNeeded(date) {
+  return date.getFullYear() === new Date().getFullYear() ? undefined : 'numeric'
+}
+
 export function formatShortDate(iso, lang) {
-  return new Date(iso).toLocaleDateString(lang, { day: 'numeric', month: 'short' })
+  const date = new Date(iso)
+  return date.toLocaleDateString(lang, { day: 'numeric', month: 'short', year: yearIfNeeded(date) })
 }
 
 export function formatLongDate(iso, lang) {
-  return new Date(iso).toLocaleDateString(lang, { weekday: 'long', day: 'numeric', month: 'long' })
+  const date = new Date(iso)
+  return date.toLocaleDateString(lang, {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+    year: yearIfNeeded(date),
+  })
+}
+
+/** "28 dic", para el eje de las últimas semanas: ahí el año no aporta nada y no cabe. */
+export function formatWeekStart(iso, lang) {
+  return new Date(iso).toLocaleDateString(lang, { day: 'numeric', month: 'short' })
 }
 
 export function formatNumber(value, lang, maxDecimals = 1) {

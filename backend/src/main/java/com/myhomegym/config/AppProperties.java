@@ -1,5 +1,6 @@
 package com.myhomegym.config;
 
+import java.nio.file.Path;
 import java.util.List;
 
 import org.springframework.boot.context.properties.ConfigurationProperties;
@@ -10,11 +11,21 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 @ConfigurationProperties(prefix = "app")
 public record AppProperties(
         String dataDir,
+        Backup backup,
         Jwt jwt,
         Cookies cookies,
         Cors cors,
         Translation translation,
         Catalog catalog) {
+
+    /**
+     * Copias automáticas de la base de datos.
+     *
+     * @param dir   carpeta donde se guardan
+     * @param keep  cuántas se conservan; 0 las desactiva
+     */
+    public record Backup(Path dir, int keep) {
+    }
 
     public record Jwt(String secret, long accessTtlMinutes, long refreshTtlDays, String issuer) {
     }

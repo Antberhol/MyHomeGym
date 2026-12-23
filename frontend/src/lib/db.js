@@ -220,6 +220,10 @@ export const db = {
   replaceAllData: (payload) => api.post('/data/import', payload),
   /** Añade a la cuenta lo que falta de una copia. Devuelve {imported, skipped}. */
   mergeBackup: (data) => api.post('/data/merge', data),
+  /** Copias automáticas del servidor: {enabled, last, failed}. */
+  getAutoBackup: () => api.get('/data/auto-backup'),
+  /** Añade entrenos de otra app, con sus ejercicios nuevos y los récords que cambian (RN-6.20). */
+  importWorkouts: (data) => api.post('/data/import-workouts', data),
   async exportAllData() {
     const data = await api.getFresh('/data/export')
     return {

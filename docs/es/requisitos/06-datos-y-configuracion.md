@@ -17,6 +17,9 @@
 | FR-6.09 | El usuario puede pedir permiso de avisos al navegador y enviar un aviso de prueba. | Should |
 | FR-6.10 | La app está en español y en inglés; el usuario cambia de idioma en Configuración. | Must |
 | FR-6.11 | La app se puede instalar como aplicación (PWA) y avisa cuando hay una versión nueva. | Should |
+| FR-6.12 | El usuario puede importar sus entrenos de Hevy o de Strong, con el CSV que exportan esas apps. | Should |
+| FR-6.13 | El servidor hace solo una copia de toda la base de datos cada día que está encendido. | Must |
+| FR-6.14 | Quien tiene acceso al ordenador del servidor puede volver a una de esas copias. | Must |
 
 ## Reglas de negocio
 
@@ -37,6 +40,16 @@
 | RN-6.13 | El idioma del documento (`<html lang>`) sigue al idioma elegido en la app. |
 | RN-6.14 | "Borrar caché y recargar", en la pantalla de error, borra lo guardado en el navegador salvo el idioma y el entreno en curso, que se conserva si se puede leer. Si hay un entreno en curso, la pantalla lo dice y ofrece descartarlo aparte, por si el error viene de él. |
 | RN-6.15 | Un cambio parcial se aplica entero o no se aplica. Un campo de otro tipo, un elemento vacío en una lista o un texto que no cabe se rechazan con `BAD_JSON` o `VALIDATION`, y no cambia nada. |
+| RN-6.16 | **Importar de otra app.** El formato se reconoce por la cabecera: el de Hevy, y los de Strong separados por comas o por punto y coma. De cada fila se leen fecha, duración, nombre y notas del entreno, ejercicio, kilos, repeticiones, RPE y tipo de serie. Las horas son locales, como en la otra app. El nombre y las notas del entreno se guardan en sus notas. |
+| RN-6.17 | Los pesos en libras se pasan a kilos con dos decimales. Si el fichero no dice la unidad, como el clásico de Strong, hay que elegirla antes de importar. En un ejercicio asistido ("Assisted") el peso es la ayuda de la máquina y se guarda como 0. Las series sin repeticiones (cardio o por tiempo) no se importan, y la vista previa dice cuántas son. |
+| RN-6.18 | Si el fichero no es de Hevy ni de Strong, o tiene una fila con una fecha, un peso o unas repeticiones que no se entienden, no se importa nada y se dice en qué fila está el problema. |
+| RN-6.19 | Cada ejercicio se relaciona con uno propio del mismo nombre o con el del catálogo que tenga las mismas palabras o esté en una lista de equivalencias revisada a mano. **Nunca por parecido.** Si no hay ninguno, se propone crearlo con un grupo muscular. El usuario ve la relación completa y puede cambiarla antes de guardar ([ADR-0008](../adr/0008-importar-de-otras-apps.md)). |
+| RN-6.20 | Los entrenos, los ejercicios nuevos y los récords se guardan en una única transacción. Los récords se recalculan desde el entreno importado más antiguo, como en RN-4.15. Un entreno ya importado no se repite aunque se vuelva a importar el fichero. |
+| RN-6.21 | **Copias automáticas.** Al minuto de arrancar, y después cada hora, el servidor hace la copia de hoy si falta. Se guardan en `backups/`, dentro de la carpeta de datos, o donde diga `MYHOMEGYM_BACKUP_DIR`. Se conservan las 7 últimas (`APP_BACKUP_KEEP`; 0 las desactiva), y no se toca ningún otro fichero de esa carpeta. |
+| RN-6.22 | Una copia contiene los datos de un mismo instante, aunque alguien esté guardando mientras se hace. Si la base de datos está dañada, la copia falla y no sustituye a ninguna. Las antiguas solo se borran cuando la nueva está completa. |
+| RN-6.23 | Configuración enseña de qué día es la última copia automática y avisa si el último intento ha fallado. |
+| RN-6.24 | Una copia automática se restaura con la orden `--restore-backup=2026-12-23` del servidor, nunca por la red, también con la base de datos dañada o perdida. Sustituye los datos de **todas** las cuentas. Lo que había no se borra: se aparta en la carpeta de datos. Se cierran todas las sesiones, para que no vuelva a abrirse una que se cerró después de la copia ([ADR-0009](../adr/0009-copias-automaticas.md)). |
+| RN-6.25 | Si la app está en marcha, no hay copias, ese día no tiene o la copia no se puede leer, la orden explica qué pasa, enseña las que hay, termina con el código de salida 1 y no cambia nada. |
 
 ## Pruebas de aceptación
 
@@ -125,3 +138,34 @@
 - **Entonces** se rechaza con el código `BAD_JSON` y la serie sigue en 50 kg.
 - **Y** un fallo inesperado del servidor responde `INTERNAL_ERROR`, sin contar nada de lo que ha pasado por dentro.
 - *Automatizado:* `ErrorHandlingApiTest` (11 casos).
+
+### AC-6.14: Importar de Hevy o Strong
+- **Dado** un usuario con años de entrenos en Hevy o en Strong y el CSV que exporta esa app.
+- **Cuando** lo elige en "Importar de Hevy o Strong".
+- **Entonces** ve cuántos entrenos nuevos hay, de qué fechas, qué no se va a importar y a qué ejercicio corresponde cada nombre, y todavía no se ha guardado nada.
+- **Y** puede cambiar un ejercicio por otro, crearlo como nuevo o elegir su grupo muscular.
+- **Y** al confirmar, los entrenos aparecen en Inicio y en Progreso con sus récords en la fecha en que los consiguió.
+- **Y** si importa otra vez el mismo fichero, la app le dice que ya estaba todo importado.
+- *Automatizado:* `workout-csv.test.js`, `match-exercises.test.js`, `import-workouts.test.js`, `import-sheet.test.jsx` y `WorkoutImportApiTest.savesWorkoutsExercisesAndRecordsTogether`. Verificado además con prueba de navegador, con un fichero inventado de 318 entrenos (23/12/2026).
+
+### AC-6.15: Un fichero que no se puede importar
+- **Cuando** el usuario elige un CSV de otra cosa, o uno de Hevy con una fecha estropeada en la fila 40.
+- **Entonces** ve que el fichero no es de esas apps, o que no se entiende la fila 40, y sus datos no cambian.
+- **Y** si el servidor rechaza cualquier dato, no se guarda ninguno, y los récords anteriores siguen igual.
+- *Automatizado:* `workout-csv.test.js` (bloque "ficheros que no se pueden importar"), `import-sheet.test.jsx › un fichero que no vale da un mensaje en el idioma de la app` y `WorkoutImportApiTest` (3 casos).
+
+### AC-6.16: Copia automática
+- **Dado** un servidor recién instalado.
+- **Cuando** pasa un minuto encendido.
+- **Entonces** hay una copia de hoy en `data/backups/`, y Configuración dice "Copia automática: Hoy".
+- **Y** ese día no se hace ninguna más, y al octavo día se borra la primera.
+- **Y** si no se puede hacer, la app sigue funcionando y Configuración avisa de que ha fallado.
+- *Automatizado:* `AutoBackupTest`, `DatabaseBackupsTest` y `auto-backup.test.jsx`. Verificado además con el `.jar` y un navegador (23/12/2026).
+
+### AC-6.17: Volver a una copia automática
+- **Dado** un usuario que ha borrado todos sus datos sin querer, o un fichero de base de datos estropeado con el que la app no arranca.
+- **Cuando** alguien para la app y ejecuta `java -jar myhomegym.jar --restore-backup=2026-12-23` en su carpeta.
+- **Entonces** al arrancar otra vez están todos los datos de ese día, y hay que volver a iniciar sesión.
+- **Y** los datos que había antes de restaurar siguen en la carpeta de datos, en un fichero aparte.
+- **Y** con la app en marcha, un día sin copia o una copia estropeada, la orden lo explica y no cambia nada.
+- *Automatizado:* `RestoreBackupCommandTest` (3 casos). Verificado además con el `.jar`, un navegador y 318 entrenos, borrando los datos y destrozando el fichero (23/12/2026).

@@ -13,9 +13,14 @@ Todos los cambios relevantes de MyHomeGym. El formato sigue [Keep a Changelog](h
 - Restaurar una copia grande tarda segundos: 10.500 registros pasan de 23 a 1,7 s (RNF-5.06).
 - Las fotos del catálogo ya vistas salen al momento, sin esperar a la red, y Configuración pesa 9 KB en vez de 429: el generador de PDF se descarga al usarlo.
 - Los diálogos se pueden usar solo con el teclado (RNF-3.09).
+- Las fechas de otros años llevan el año (RN-4.17).
+- Corregir una sesión recalcula los récords mucho más deprisa con un historial largo: 1.000 entrenos pasan de 5,9 a 0,2 s.
 - Spring Boot 3.5.16.
 
 ### Añadido
+- **Copia automática diaria** de la base de datos, con las 7 últimas a mano y una orden para volver a una de ellas, `--restore-backup=2026-12-23`. Funciona también con la base de datos dañada (FR-6.13, FR-6.14).
+- **Importar tu historial de Hevy o Strong**, en Configuración, con vista previa y los récords en su fecha (FR-6.12).
+- La ficha de una sesión enseña las notas del entreno.
 - **Cambiar la contraseña**, en Configuración. Cierra al momento la sesión en los demás dispositivos (FR-1.10).
 - **Recuperar una contraseña olvidada** desde el ordenador del servidor, con `--reset-password=usuario`. La pantalla de acceso explica cómo (FR-1.13).
 - **Cerrar sesión en los demás dispositivos**, en Configuración, sin cambiar la contraseña (FR-1.12).

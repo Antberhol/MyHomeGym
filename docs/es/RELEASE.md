@@ -17,7 +17,7 @@ Mientras la app esté en beta, cada versión nueva es `1.0.0-beta.2`, `1.0.0-bet
 **Criterios para salir de la beta:**
 
 - Al menos dos o tres semanas de uso real (tuyo y de alguien más) sin perder datos.
-- Restaurar una copia de seguridad de la beta anterior funciona sin errores.
+- Restaurar una copia de seguridad de la beta anterior funciona sin errores, tanto la JSON como la automática (`--restore-backup`).
 - Ninguna issue abierta con la etiqueta `bug` que afecte a guardar entrenos o a los datos.
 
 ## Antes de la primera release (una sola vez)

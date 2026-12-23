@@ -1,22 +1,21 @@
 package com.myhomegym.auth;
 
+import static com.myhomegym.common.ConsoleCommand.text;
+
 import java.nio.file.Path;
 import java.sql.DriverManager;
 import java.sql.SQLException;
-import java.util.Arrays;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
-import java.util.stream.Stream;
 
-import org.springframework.boot.Banner;
-import org.springframework.boot.SpringApplication;
 import org.springframework.context.ConfigurableApplicationContext;
 import org.springframework.core.env.ConfigurableEnvironment;
 import org.springframework.core.env.MapPropertySource;
 
 import com.myhomegym.MyHomeGymApplication;
+import com.myhomegym.common.ConsoleCommand;
+import com.myhomegym.common.ConsoleCommand.Refusal;
 
 /**
  * {@code java -jar myhomegym.jar --reset-password=usuario}: da una contraseña nueva a quien ha olvidado la suya
@@ -26,39 +25,22 @@ import com.myhomegym.MyHomeGymApplication;
 public final class PasswordResetCommand {
 
     private static final String OPTION = "--reset-password";
-    // Códigos de error de H2: fichero abierto por otro proceso, y base de datos que no existe.
-    private static final int DATABASE_IN_USE = 90020;
-    private static final int DATABASE_NOT_FOUND = 90146;
-
-    /** Un motivo para no seguir, ya escrito para quien lo va a leer. */
-    private static final class Refusal extends RuntimeException {
-        Refusal(String message) {
-            super(message);
-        }
-    }
 
     private PasswordResetCommand() {
     }
 
     public static boolean isIn(String[] args) {
-        return Arrays.stream(args).anyMatch(arg -> arg.equals(OPTION) || arg.startsWith(OPTION + "="));
+        return ConsoleCommand.isIn(args, OPTION);
     }
 
     /** Devuelve el código de salida: 0 si ha cambiado la contraseña, 1 si no ha cambiado nada. */
     public static int run(String[] args) {
-        SpringApplication app = new SpringApplication(MyHomeGymApplication.class);
-        app.setBannerMode(Banner.Mode.OFF);
-        app.addInitializers(context -> prepare(context.getEnvironment()));
-        // Sin registros: lo único que se lee en la consola es el resultado o el motivo del fallo.
-        String[] quiet = Stream.concat(Arrays.stream(args), Stream.of("--logging.level.root=OFF")).toArray(String[]::new);
-        try (ConfigurableApplicationContext context = app.run(quiet)) {
-            System.out.println(reset(context.getBean(AccountService.class), usernameIn(args)));
-            return 0;
-        } catch (RuntimeException failure) {
-            System.err.println(failure instanceof Refusal ? failure.getMessage()
-                    : text("No se ha podido cambiar la contraseña: ", "The password couldn't be changed: ") + failure);
-            return 1;
-        }
+        return ConsoleCommand.run(MyHomeGymApplication.class, args, (app, quiet) -> {
+            app.addInitializers(context -> prepare(context.getEnvironment()));
+            try (ConfigurableApplicationContext context = app.run(quiet)) {
+                return reset(context.getBean(AccountService.class), ConsoleCommand.valueOf(args, OPTION));
+            }
+        });
     }
 
     private static String reset(AccountService accounts, String username) {
@@ -97,28 +79,17 @@ public final class PasswordResetCommand {
             DriverManager.getConnection(url + ";IFEXISTS=TRUE", environment.getProperty("spring.datasource.username"),
                     environment.getProperty("spring.datasource.password")).close();
         } catch (SQLException e) {
-            throw new Refusal(switch (e.getErrorCode()) {
-                case DATABASE_IN_USE -> text(
-                        "MyHomeGym está en marcha. Párala antes de cambiar la contraseña y vuelve a intentarlo.",
-                        "MyHomeGym is running. Stop it before resetting the password and try again.");
-                case DATABASE_NOT_FOUND -> text(
+            throw switch (e.getErrorCode()) {
+                case ConsoleCommand.DATABASE_IN_USE -> ConsoleCommand.appIsRunning();
+                case ConsoleCommand.DATABASE_NOT_FOUND -> new Refusal(text(
                         "No hay datos de MyHomeGym en %s. Ejecuta la orden desde la carpeta en la que arrancas la app.",
                         "There's no MyHomeGym data in %s. Run this from the folder where you start the app.")
-                        .formatted(Path.of(environment.getRequiredProperty("app.data-dir")).toAbsolutePath().normalize());
-                default -> text("No se puede abrir la base de datos: ", "The database can't be opened: ") + e.getMessage();
-            });
+                        .formatted(Path.of(environment.getRequiredProperty("app.data-dir")).toAbsolutePath().normalize()));
+                default -> new Refusal(
+                        text("No se puede abrir la base de datos: ", "The database can't be opened: ") + e.getMessage());
+            };
         }
         environment.getPropertySources().addFirst(new MapPropertySource("resetPassword",
                 Map.of("server.port", -1, "server.address", "127.0.0.1")));
-    }
-
-    private static String usernameIn(String[] args) {
-        return Arrays.stream(args).filter(arg -> arg.startsWith(OPTION + "="))
-                .map(arg -> arg.substring(OPTION.length() + 1).trim()).findFirst().orElse("");
-    }
-
-    /** La consola no sabe qué idioma se ha elegido en la app: se usa el del sistema. */
-    private static String text(String spanish, String english) {
-        return Locale.getDefault().getLanguage().equals("es") ? spanish : english;
     }
 }

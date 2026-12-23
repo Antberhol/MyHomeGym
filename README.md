@@ -17,7 +17,8 @@ A free, open-source (GPL-3.0) app to log strength workouts in your home gym. It 
 - Routines, folders and templates (Full Body, Push Pull Legs, Upper Lower, 5×5).
 - A catalog of 876 exercises from [free-exercise-db](https://github.com/yuhonas/free-exercise-db), with photos of every exercise.
 - Personal records, estimated 1RM, weekly volume, body measurements and a muscle map.
-- User accounts with JWT. JSON backup, CSV export of workouts and a PDF summary.
+- User accounts with JWT. Automatic daily backup, JSON backup, CSV export of workouts and a PDF summary.
+- Import your history from Hevy or Strong.
 - Spanish and English interface. Installable as an app (PWA). No telemetry: the only outgoing connections are the catalog photos and the translation of exercise instructions (can be turned off). Details in [SECURITY.md](SECURITY.md).
 
 ## Current version
@@ -79,6 +80,8 @@ Everything is set in `backend/src/main/resources/application.yml` or with enviro
 | Variable | Default | What it does |
 | --- | --- | --- |
 | `MYHOMEGYM_DATA_DIR` | `./data` | Folder for the H2 database and the JWT key |
+| `MYHOMEGYM_BACKUP_DIR` | `backups` inside the data folder | Folder for the automatic backups. On another disk it also protects you if this one breaks |
+| `APP_BACKUP_KEEP` | `7` | How many automatic backups are kept, one per day. `0` turns them off |
 | `MYHOMEGYM_JWT_SECRET` | empty | Base64 HMAC key (32 bytes or more). If empty, one is generated at startup and saved in the data folder |
 | `APP_TRANSLATION_PROVIDER` | `mymemory` | `mymemory`, `libretranslate` or `none` |
 | `APP_TRANSLATION_EMAIL` | empty | Contact email for MyMemory: raises its free daily quota |

@@ -3,22 +3,18 @@ package com.myhomegym.auth;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import java.io.IOException;
-import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.ArrayList;
 import java.util.List;
-import java.util.concurrent.TimeUnit;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
-import org.springframework.boot.SpringApplication;
 import org.springframework.context.ConfigurableApplicationContext;
 
-import com.myhomegym.MyHomeGymApplication;
+import com.myhomegym.ServerCommand;
+import com.myhomegym.ServerCommand.Result;
 import com.myhomegym.auth.AuthDtos.LoginRequest;
 import com.myhomegym.auth.AuthDtos.RegisterRequest;
 import com.myhomegym.common.ApiException;
@@ -34,9 +30,6 @@ class PasswordResetCommandTest {
 
     @TempDir
     Path dataDir;
-
-    private record Result(int exitCode, String output) {
-    }
 
     @Test
     void givesANewPasswordAndClosesEverySessionWithoutTouchingOtherAccounts() throws Exception {
@@ -92,7 +85,7 @@ class PasswordResetCommandTest {
     @Test
     void inAFolderWithoutDataItSaysSoAndCreatesNothing() throws Exception {
         Path empty = dataDir.resolve("otra-carpeta");
-        Result result = run("--reset-password=ana", "--app.data-dir=" + empty);
+        Result result = ServerCommand.run(empty, "--reset-password=ana");
 
         assertThat(result.exitCode()).isEqualTo(1);
         assertThat(result.output()).contains(empty.toString()).doesNotContain("Exception");
@@ -100,30 +93,10 @@ class PasswordResetCommandTest {
     }
 
     private ConfigurableApplicationContext startServer() {
-        return SpringApplication.run(MyHomeGymApplication.class, "--server.port=0", "--app.data-dir=" + dataDir,
-                "--app.translation.provider=none");
+        return ServerCommand.startServer(dataDir);
     }
 
-    /** Arranca la app en otro proceso, con el español como idioma del sistema, y espera a que termine. */
-    private Result run(String... args) throws IOException, InterruptedException {
-        List<String> command = new ArrayList<>(List.of(
-                Path.of(System.getProperty("java.home"), "bin", "java").toString(),
-                "-Duser.language=es", "-Dstdout.encoding=UTF-8", "-Dstderr.encoding=UTF-8",
-                "-cp", System.getProperty("java.class.path"), MyHomeGymApplication.class.getName()));
-        command.addAll(List.of(args));
-        if (command.stream().noneMatch(arg -> arg.startsWith("--app.data-dir"))) {
-            command.add("--app.data-dir=" + dataDir);
-        }
-        Path output = Files.createTempFile("reset-password", ".txt");
-        try {
-            Process process = new ProcessBuilder(command).redirectErrorStream(true).redirectOutput(output.toFile()).start();
-            if (!process.waitFor(60, TimeUnit.SECONDS)) {
-                process.destroyForcibly().waitFor();
-                throw new AssertionError("La orden no ha terminado:\n" + Files.readString(output));
-            }
-            return new Result(process.exitValue(), Files.readString(output, StandardCharsets.UTF_8));
-        } finally {
-            Files.delete(output);
-        }
+    private Result run(String option) throws Exception {
+        return ServerCommand.run(dataDir, option);
     }
 }

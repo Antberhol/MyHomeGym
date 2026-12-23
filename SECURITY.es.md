@@ -25,5 +25,7 @@ No abras una issue pública con los detalles. Usa **Security → Report a vulner
 - Por defecto sirve HTTP en el puerto 8080, pensado para tu equipo o tu red de casa. HTTP no va cifrado: quien esté en la misma red podría ver lo que envías, también la contraseña, así que no uses la app así en una wifi pública. Para exponerla a internet, ponla detrás de HTTPS (un proxy inverso) y arranca con `APP_COOKIES_SECURE=true`.
 - Si crees que alguien conoce tu contraseña, cámbiala en Configuración: las demás sesiones se cierran al momento.
 - Quien puede usar el ordenador del servidor puede leer la base de datos y cambiar la contraseña de cualquier cuenta (`--reset-password`). Protege ese ordenador con su propia contraseña. Por la red no se puede hacer.
-- Haz copias de seguridad de la carpeta `data/` o exporta la copia en JSON desde la app. No compartas `jwt-secret.key`.
+- El servidor guarda una copia al día en `data/backups/`, con los datos de todas las cuentas y los hash de sus contraseñas. Cuídala igual que `data/`, sobre todo si la llevas a otro disco o a la nube. Una cuenta borrada sigue en las copias hasta que se renuevan; para que no quede nada, borra también esos ficheros.
+- Restaura solo copias tuyas (`--restore-backup`). Son instrucciones para la base de datos: una manipulada podría ejecutar lo que quisiera en tu ordenador.
+- No compartas la carpeta `data/`, y menos `jwt-secret.key`.
 - El `.jar` de cada release lo construye GitHub Actions a partir de la etiqueta publicada; comprueba la descarga con su fichero `.sha256`.

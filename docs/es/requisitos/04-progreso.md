@@ -41,6 +41,7 @@
 | RN-4.14 | Volúmenes de 10.000 kg o más se muestran en toneladas. |
 | RN-4.15 | **Corregir una sesión pasada recalcula los récords** de esa sesión y de todas las posteriores, en orden, como si cada una se acabase de guardar con las series ya corregidas (RN-4.05 a RN-4.09). Los récords de sesiones anteriores no cambian, y los de sesiones que ya no existen se conservan y cuentan como marca a batir. Las series, el volumen y los récords se guardan en una sola transacción: o se guarda todo o no cambia nada. |
 | RN-4.16 | El mapa muscular da el mismo resultado con la app en español y en inglés: los músculos del catálogo se reconocen en los dos idiomas. |
+| RN-4.17 | Una fecha que no es de este año se muestra con su año. En el gráfico de las últimas semanas no hace falta. |
 
 ## Pruebas de aceptación
 

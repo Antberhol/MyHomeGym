@@ -17,7 +17,8 @@ Aplicación de software libre (GPL-3.0) para registrar entrenamientos de fuerza 
 - Rutinas, carpetas y plantillas (Full Body, Push Pull Legs, Upper Lower, 5×5).
 - Catálogo de 876 ejercicios de [free-exercise-db](https://github.com/yuhonas/free-exercise-db) con nombres traducidos a mano y fotos de cada ejercicio.
 - Récords personales, 1RM estimado, volumen semanal, medidas corporales y mapa muscular.
-- Cuentas de usuario con JWT. Copia de seguridad en JSON, entrenos en CSV y resumen en PDF.
+- Cuentas de usuario con JWT. Copia automática diaria, copia de seguridad en JSON, entrenos en CSV y resumen en PDF.
+- Importa tu historial de Hevy o Strong.
 - En español e inglés. Instalable como app (PWA). Sin telemetría: solo se conecta fuera para las fotos del catálogo y para traducir sus instrucciones (desactivable). Detalles en [SECURITY.es.md](SECURITY.es.md).
 
 ## Versión actual
@@ -65,6 +66,8 @@ Todo se configura en `backend/src/main/resources/application.yml` o con variable
 | Variable | Valor por defecto | Para qué |
 | --- | --- | --- |
 | `MYHOMEGYM_DATA_DIR` | `./data` | Carpeta de la base de datos H2 y de la clave JWT |
+| `MYHOMEGYM_BACKUP_DIR` | `backups` dentro de la carpeta de datos | Carpeta de las copias automáticas. En otro disco protege también de que se rompa este |
+| `APP_BACKUP_KEEP` | `7` | Cuántas copias automáticas se conservan, una por día. `0` las desactiva |
 | `MYHOMEGYM_JWT_SECRET` | vacío | Clave HMAC en Base64 (32 bytes o más). Si está vacía se genera una al arrancar y se guarda en la carpeta de datos |
 | `APP_TRANSLATION_PROVIDER` | `mymemory` | `mymemory`, `libretranslate` o `none` |
 | `APP_TRANSLATION_EMAIL` | vacío | Correo de contacto para MyMemory: amplía su cuota diaria gratuita |

@@ -10,9 +10,18 @@ import { ExerciseThumbnail } from './ExerciseThumbnail'
 
 /**
  * Buscador de ejercicios en una hoja: texto + grupo muscular, lista virtual con fotos.
- * Modo simple (`onPick`): un toque añade y cierra. Modo múltiple (`onConfirm`): marca varios.
+ * Modo simple (`onPick`): un toque añade y cierra; `footer` queda fijo abajo. Modo múltiple (`onConfirm`): marca varios.
  */
-export function ExercisePicker({ isOpen, onClose, exercises, onPick, onConfirm, selectedIds = [], title }) {
+export function ExercisePicker({
+  isOpen,
+  onClose,
+  exercises,
+  onPick,
+  onConfirm,
+  selectedIds = [],
+  title,
+  footer = null,
+}) {
   const { t } = useTranslation()
   const multiple = Boolean(onConfirm)
   const [search, setSearch] = useState('')
@@ -44,7 +53,9 @@ export function ExercisePicker({ isOpen, onClose, exercises, onPick, onConfirm, 
           <Button fullWidth size="lg" disabled={picked.length === 0} onClick={() => onConfirm(picked)}>
             {t('exercisePicker.addCount', { count: picked.length })}
           </Button>
-        ) : null
+        ) : (
+          footer
+        )
       }
     >
       <div className="space-y-3">
