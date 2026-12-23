@@ -105,7 +105,7 @@ flowchart LR
 | CU-16 | Gestionar ejercicios propios | Usuario | Crea, edita y borra ejercicios que no están en el catálogo. | OBJ-06 | Must | Ocasional |
 | CU-17 | Gestionar la nota de un ejercicio | Usuario | Escribe y guarda una nota personal por ejercicio. | OBJ-06 | Could | Ocasional |
 | CU-18 | Exportar los datos | Usuario | Descarga una copia JSON, los entrenos en CSV o un resumen en PDF. | OBJ-07 | Must | Mensual |
-| CU-19 | Restaurar una copia o importar entrenos | Usuario | Añade a su cuenta los datos de una copia JSON o de un CSV. | OBJ-07 | Must | Rara |
+| CU-19 | Restaurar una copia o importar entrenos | Usuario | Añade a su cuenta los datos de una copia JSON, de un CSV o de su historial en Hevy o Strong. | OBJ-07 | Must | Rara |
 | CU-20 | Borrar todos mis datos | Usuario | Elimina todos sus datos conservando la cuenta. | OBJ-07 | Must | Rara |
 | CU-21 | Configurar avisos e idioma | Usuario | Activa avisos, elige la hora del aviso de racha y cambia el idioma. | OBJ-03, OBJ-08 | Should | Ocasional |
 | CU-22 | Recibir el aviso de racha | Reloj del sistema | Avisa al usuario de que su racha está en peligro. | OBJ-05 | Could | Como mucho una vez al día |

@@ -5,10 +5,13 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Set;
 import java.util.function.Consumer;
+import java.util.stream.Collectors;
 
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.myhomegym.common.ApiException;
 import com.myhomegym.common.OwnedEntity;
 import com.myhomegym.common.OwnedRepository;
 import com.myhomegym.domain.BodyMeasurementRepository;
@@ -113,6 +116,28 @@ public class BackupService {
             profiles.flush();
         }
         return addMissing(ownerId, data);
+    }
+
+    /**
+     * Añade entrenos de otra app y cambia los récords afectados. Al revés que en una copia, un id que ya existe
+     * no se salta: significa que la importación se ha enviado dos veces, y seguir repetiría los récords (RN-6.20).
+     */
+    @Transactional
+    public void importWorkouts(Long ownerId, WorkoutImport data) {
+        Set<String> trainingIds = data.trainings().stream().map(OwnedEntity::getId).collect(Collectors.toSet());
+        if (!data.sets().stream().allMatch(set -> trainingIds.contains(set.getEntrenamientoId()))) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "VALIDATION", "Hay series que no son de estos entrenos");
+        }
+        Set<String> stale = Set.copyOf(data.records().remove());
+        records.deleteAll(records.findAllByOwnerId(ownerId).stream().filter(r -> stale.contains(r.getId())).toList());
+        records.flush();
+
+        data.exercises().forEach(exercise -> exercise.setEsPersonalizado(true));
+        MergeResult result = addMissing(ownerId, new BackupData(null, data.exercises(), null, null, null,
+                data.trainings(), data.sets(), null, data.records().add(), null, null));
+        if (result.skipped() > 0) {
+            throw new ApiException(HttpStatus.CONFLICT, "DUPLICATE_ID", "Estos entrenos ya se han importado");
+        }
     }
 
     private MergeResult addMissing(Long ownerId, BackupData data) {

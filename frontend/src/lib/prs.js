@@ -118,6 +118,14 @@ export async function registerSessionRecords(performedSets, sessionVolume, fecha
 }
 
 const timeOf = (fecha) => Date.parse(fecha) || 0
+
+/** Guarda en `groups` (grupo → clave → elemento) el elemento con el valor más alto en `field`. */
+function keepBest(groups, group, key, item, field) {
+  if (!groups.has(group)) groups.set(group, new Map())
+  const best = groups.get(group)
+  if (!best.has(key) || item[field] > best.get(key)[field]) best.set(key, item)
+}
+
 const recordKey = (pr) => [pr.ejercicioId, pr.tipo, pr.valor, pr.fecha, pr.detalle ?? ''].join('|')
 
 /**
@@ -134,30 +142,49 @@ export function recomputeRecordsFrom(fromTrainingId, { trainings, sets, records 
   const ordered = trainings.slice().sort((a, b) => timeOf(a.fecha) - timeOf(b.fecha))
   const affected = ordered.filter((training) => timeOf(training.fecha) >= timeOf(from.fecha))
   const affectedDates = new Set(affected.map((training) => training.fecha))
-  const dateOfTraining = new Map(trainings.map((training) => [training.id, training.fecha]))
+  const setsOf = groupBy(sets, (set) => set.entrenamientoId)
 
   const stale = records.filter((pr) => affectedDates.has(pr.fecha))
-  const kept = records.filter((pr) => !affectedDates.has(pr.fecha))
+  const kept = records
+    .filter((pr) => !affectedDates.has(pr.fecha))
+    .sort((a, b) => timeOf(a.fecha) - timeOf(b.fecha))
   const produced = []
+
+  // Las marcas a batir, por ejercicio. Basta la mejor de cada tipo y peso: así no se repasa el historial
+  // entero en cada sesión, que con años de entrenos importados tardaba segundos.
+  const bestRecords = new Map()
+  const bestSets = new Map()
+  const addRecord = (pr) =>
+    keepBest(bestRecords, pr.ejercicioId, pr.tipo === 'reps_mismo_peso' ? pr.detalle : pr.tipo, pr, 'valor')
+  let nextRecord = 0
+  let nextTraining = 0
 
   for (const training of affected) {
     const when = timeOf(training.fecha)
-    const history = [...kept.filter((pr) => timeOf(pr.fecha) < when), ...produced]
-    const sessionSets = sets.filter((set) => set.entrenamientoId === training.id)
-    const previousSets = sets.filter((set) => {
-      const date = dateOfTraining.get(set.entrenamientoId)
-      return date !== undefined && timeOf(date) < when
-    })
-    produced.push(
-      ...computeSessionRecords(
-        sessionSets,
-        history,
-        Number(training.volumenTotal ?? 0),
-        training.fecha,
-        newId,
-        previousSets,
-      ),
+    for (; nextRecord < kept.length && timeOf(kept[nextRecord].fecha) < when; nextRecord += 1) {
+      addRecord(kept[nextRecord])
+    }
+    for (; timeOf(ordered[nextTraining].fecha) < when; nextTraining += 1) {
+      for (const set of setsOf.get(ordered[nextTraining].id) ?? []) {
+        if (set.type !== 'warmup') {
+          keepBest(bestSets, set.ejercicioId, set.pesoUtilizado, set, 'repeticionesRealizadas')
+        }
+      }
+    }
+
+    const sessionSets = setsOf.get(training.id) ?? []
+    const exerciseIds = [...new Set(sessionSets.map((set) => set.ejercicioId))]
+    const bestOfExercises = (groups, ids) => ids.flatMap((id) => [...(groups.get(id)?.values() ?? [])])
+    const sessionRecords = computeSessionRecords(
+      sessionSets,
+      bestOfExercises(bestRecords, [...exerciseIds, SESSION_RECORD_EXERCISE]),
+      Number(training.volumenTotal ?? 0),
+      training.fecha,
+      newId,
+      bestOfExercises(bestSets, exerciseIds),
     )
+    sessionRecords.forEach(addRecord)
+    produced.push(...sessionRecords)
   }
 
   // Si el resultado es el mismo, no se toca nada (evita borrar y crear récords iguales).

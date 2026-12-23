@@ -30,7 +30,7 @@ export function trainingsToCsv(trainings) {
  * Lee un CSV completo en filas de campos. Entiende comillas dobladas ("") y campos entre comillas
  * con comas o saltos de línea dentro (por ejemplo, notas de varias líneas).
  */
-export function parseCsv(text) {
+export function parseCsv(text, delimiter = ',') {
   const rows = []
   let row = []
   let field = ''
@@ -55,7 +55,7 @@ export function parseCsv(text) {
       } else if (char === '"') insideQuotes = false
       else field += char
     } else if (char === '"') insideQuotes = true
-    else if (char === ',') endField()
+    else if (char === delimiter) endField()
     else if (char === '\n') endRow()
     else if (char !== '\r') field += char
   }

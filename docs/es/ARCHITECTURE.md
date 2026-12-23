@@ -95,6 +95,7 @@ Todas las rutas cuelgan de `/api`. Salvo las marcadas como públicas, requieren 
 | `GET /data/export` | Copia completa de los datos del usuario. |
 | `POST /data/merge` | Añade lo que falta de una copia sin borrar nada, en una transacción. Devuelve `{imported, skipped}`. Es lo que usa la app al restaurar. |
 | `POST /data/import` | Sustituye todos los datos por los de la copia. |
+| `POST /data/import-workouts` | Guarda los entrenos de otra app (`{exercises, trainings, sets, records: {remove, add}}`) en una transacción. Si alguno ya estaba, responde 409 `DUPLICATE_ID` y no cambia nada. |
 | `DELETE /data` | Borra todos los datos del usuario (no la cuenta). |
 | `DELETE /routine-folders/{id}` | Además de borrar la carpeta, deja sus rutinas sin carpeta. |
 | `DELETE /custom-exercises/{id}` | Además de borrar el ejercicio, lo quita de las rutinas y borra su nota. |
@@ -147,6 +148,7 @@ Si el traductor falla, se devuelve el original y no se guarda nada, de modo que 
 - `src/lib/liveQuery.js`: consulta reactiva. Vuelve a consultar al montar, al cambiar dependencias y tras cualquier escritura.
 - `src/utils/` y `src/lib/prs.js`: las reglas de negocio como funciones puras, sin React, con sus tests: volumen y 1RM (`calculations`), doble progresión y series (`workoutRules`), reloj del entreno (`workoutClock`), rachas y aviso de racha (`streaks`), mapa muscular (`muscleMap`), discos (`plateCalculator`) y récords (`prs`).
 - `src/lib/backup/`: copia JSON, CSV y PDF, cada formato en su fichero.
+- `src/lib/import/`: entrenos de Hevy y Strong. Leer el CSV, relacionar los ejercicios y preparar lo que se guarda, cada cosa en su fichero ([ADR-0008](adr/0008-importar-de-otras-apps.md)).
 - `src/hooks/usePersistedWorkoutSession.js`: el entreno en curso, guardado en el navegador con una clave por cuenta.
 - `src/components/ui/ErrorToast.jsx`: aviso general cuando una escritura falla y la pantalla no lo gestiona.
 - Capas: pantallas → hooks → repositorios → `db.js` → `api.js`. La UI no llama a `fetch` directamente.

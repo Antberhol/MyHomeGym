@@ -56,7 +56,7 @@ La primera vez que entras, la app te pide en tres pasos nombre (opcional), peso 
 1. **Hoy toca:** si tienes una rutina activa programada para hoy, la propone con un botón para empezarla. Si ya has entrenado hoy, lo dice y te ofrece otra sesión. Si no hay rutina para hoy, ofrece un entreno libre.
 2. **Tu mejor serie de la última sesión:** una barra cargada con los discos reales de esa serie (por lado), con el peso, el ejercicio y las repeticiones.
 3. **Últimos 7 días:** entrenos, volumen, series, tiempo y racha.
-4. **Últimas sesiones:** al tocar una se abre su ficha, donde puedes corregir pesos y repeticiones, o copiarla como texto (para WhatsApp) o en CSV. Al guardar una corrección se recalculan el volumen de la sesión y los récords de esa sesión y de las siguientes: si un día apuntaste 100 kg por error, ese récord desaparece y el de la sesión siguiente vuelve a contar. Se guarda todo junto o nada.
+4. **Últimas sesiones:** al tocar una se abre su ficha, donde puedes corregir pesos y repeticiones, o copiarla como texto (para WhatsApp) o en CSV. También enseña las notas del entreno. Al guardar una corrección se recalculan el volumen de la sesión y los récords de esa sesión y de las siguientes: si un día apuntaste 100 kg por error, ese récord desaparece y el de la sesión siguiente vuelve a contar. Se guarda todo junto o nada.
 5. **Tus récords:** los últimos récords, agrupados por ejercicio.
 
 **Racha:** días seguidos con al menos un entreno, contando desde hoy o desde ayer (si hoy aún no has entrenado, la racha sigue viva). También se calcula la racha en semanas (semanas de lunes a domingo).
@@ -152,6 +152,7 @@ Nombre, peso, altura e IMC. **Mediciones** con fecha: peso y, opcionalmente, cin
   - *Copia completa en JSON* (perfil, ejercicios propios, rutinas, carpetas, entrenos, series, mediciones, récords y notas de ejercicio).
   - *Restaurar una copia:* añade lo que falte sin borrar lo que ya tienes; el perfil se sustituye por el de la copia. Se hace de una vez en el servidor: si la copia trae algún dato no válido, no se añade nada. Al acabar dice cuántos registros ha añadido y cuántos ya tenías.
   - *Entrenos en CSV* (exportar e importar) para Excel o Google Sheets, con los acentos correctos y las notas de varias líneas.
+  - *Importar de Hevy o Strong:* trae tu historial de esas apps. En Hevy, el fichero sale de *Profile > Settings > Export & Import Data*; en Strong, de *Settings > Export Strong Data*. Antes de guardar nada ves cuántos entrenos hay y a qué ejercicio corresponde cada nombre, y puedes cambiarlo. Los que no están en el catálogo se crean como ejercicios tuyos. Los récords se calculan en la fecha en que los conseguiste, y volver a importar el fichero no repite nada. No se importan el cardio ni las series por tiempo. MyHomeGym no tiene relación con ninguna de las dos apps.
   - *Resumen en PDF* para imprimir, en el idioma de la app.
 - **Cuenta:** cambiar la contraseña, cerrar sesión (aquí o en los demás dispositivos), *Borrar todos mis datos* (con confirmación; borra todo excepto la cuenta) y *Borrar la cuenta* (con tu contraseña; no deja nada).
 

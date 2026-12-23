@@ -80,6 +80,7 @@ Every route hangs from `/api`. Unless marked public, they require `Authorization
 | `GET /data/export` | Full copy of the user's data. |
 | `POST /data/merge` | Adds what's missing from a backup without deleting anything, in one transaction. Returns `{imported, skipped}`. It's what the app uses to restore. |
 | `POST /data/import` | Replaces all data with the backup's. |
+| `POST /data/import-workouts` | Saves workouts from another app (`{exercises, trainings, sets, records: {remove, add}}`) in one transaction. If any was already there, it answers 409 `DUPLICATE_ID` and changes nothing. |
 | `DELETE /data` | Deletes all of the user's data (not the account). |
 | `DELETE /routine-folders/{id}` | Besides deleting the folder, leaves its routines without a folder. |
 | `DELETE /custom-exercises/{id}` | Besides deleting the exercise, removes it from routines and deletes its note. |
@@ -134,6 +135,7 @@ If the translator fails, the original is returned and nothing is stored, so it's
 - `src/lib/liveQuery.js`: reactive query. Re-queries on mount, when dependencies change and after any write.
 - `src/utils/` and `src/lib/prs.js`: the business rules as pure functions, without React, with their tests: volume and 1RM (`calculations`), double progression and sets (`workoutRules`), workout clock (`workoutClock`), streaks and streak reminder (`streaks`), muscle map (`muscleMap`), plates (`plateCalculator`) and records (`prs`).
 - `src/lib/backup/`: JSON backup, CSV and PDF, each format in its own file.
+- `src/lib/import/`: workouts from Hevy and Strong. Reading the CSV, matching the exercises and preparing what gets saved, each in its own file ([ADR-0008](adr/0008-importing-from-other-apps.md)).
 - `src/hooks/usePersistedWorkoutSession.js`: the workout in progress, saved in the browser with one key per account.
 - `src/components/ui/ErrorToast.jsx`: general notice when a write fails and the screen doesn't handle it.
 - Layers: screens → hooks → repositories → `db.js` → `api.js`. The UI never calls `fetch` directly.

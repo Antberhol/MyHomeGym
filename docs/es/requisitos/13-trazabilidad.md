@@ -56,7 +56,7 @@ Todos los objetivos están cubiertos por al menos un caso de uso. OBJ-08 (móvil
 | CU-16 | FR-5.08 |
 | CU-17 | FR-5.09 |
 | CU-18 | FR-6.01, FR-6.02, FR-6.04, FR-6.05 |
-| CU-19 | FR-6.03, FR-6.04 |
+| CU-19 | FR-6.03, FR-6.04, FR-6.12 |
 | CU-20 | FR-6.06 |
 | CU-21 | FR-6.07, FR-6.08, FR-6.09, FR-6.10 |
 | CU-22 | FR-6.07 |
@@ -105,6 +105,10 @@ Requisitos funcionales sin caso de uso: FR-6.11. FR-6.11 (instalar como PWA) se 
 | `PasswordResetCommandTest` (3 casos) | AC-1.18, RN-1.19, RN-1.20 |
 | `ErrorHandlingApiTest` (11 casos) | AC-6.13, RN-6.11, RN-6.15, RNF-1.08, RNF-2.01 |
 | `BackupMergeTest` (3 casos) | RN-6.03, RNF-5.06 |
+| `WorkoutImportApiTest.savesWorkoutsExercisesAndRecordsTogether` | AC-6.14, RN-6.20 |
+| `WorkoutImportApiTest.anythingInvalidChangesNothing` | AC-6.15, RN-6.18, RN-6.20, RNF-1.08, RNF-2.01 |
+| `WorkoutImportApiTest.theSameImportTwiceIsRejectedInsteadOfDuplicatingRecords` | AC-6.15, RN-6.20, RNF-2.03 |
+| `WorkoutImportApiTest.neverTouchesAnotherUsersData` | AC-6.15, RN-1.08, RNF-1.05 |
 | `HttpDeliveryTest` (4 casos) | RNF-1.10, RNF-5.07 |
 | `api.test.js` (8 casos) | AC-1.3, AC-1.4, AC-6.8, AC-6.9, RN-6.11, RNF-1.03, RNF-3.08, RNF-5.05 |
 | `prs.test.js` (9 casos) | AC-4.2, AC-4.8, RN-4.05, RN-4.06, RN-4.07, RN-4.08, RN-4.09 |
@@ -126,6 +130,11 @@ Requisitos funcionales sin caso de uso: FR-6.11. FR-6.11 (instalar como PWA) se 
 | `finish-workout.test.js` (2 casos) | AC-3.14, RN-3.14, RN-4.15, RNF-2.03 |
 | `onboarding-and-dialogs.test.jsx` (5 casos) | AC-1.10, RN-1.14, RNF-3.09 |
 | `account.test.jsx` (7 casos) | AC-1.14, AC-1.15, AC-1.16, AC-1.17, AC-1.18, RN-1.15, RN-1.16, RN-1.17, RN-1.18 |
+| `workout-csv.test.js` (18 casos) | AC-6.14, AC-6.15, RN-6.16, RN-6.17, RN-6.18 |
+| `match-exercises.test.js` (25 casos) | AC-6.14, RN-6.19 |
+| `import-workouts.test.js` (8 casos) | AC-6.14, RN-4.15, RN-6.17, RN-6.20 |
+| `import-sheet.test.jsx` (7 casos) | AC-6.14, AC-6.15, RN-6.17, RN-6.18, RN-6.19 |
+| `dates.test.js` (3 casos) | RN-4.17 |
 | `npm run check:i18n` | AC-6.7, RN-6.09, RNF-6.05 |
 
 ## 13.4 Cobertura de las reglas de negocio
@@ -192,6 +201,7 @@ Requisitos funcionales sin caso de uso: FR-6.11. FR-6.11 (instalar como PWA) se 
 | RN-4.14 | Automatizada (ui-rules.test.js) |
 | RN-4.15 | Automatizada (TrainingCorrectionApiTest, session-correction.test.js) |
 | RN-4.16 | Automatizada (body-figure.test.js) |
+| RN-4.17 | Automatizada (dates.test.js) |
 | RN-5.01 | Automatizada (CatalogFilesTest) |
 | RN-5.02 | Automatizada (CatalogFilesTest) |
 | RN-5.03 | Automatizada (CatalogAndTranslationTest, CatalogFilesTest) |
@@ -220,8 +230,13 @@ Requisitos funcionales sin caso de uso: FR-6.11. FR-6.11 (instalar como PWA) se 
 | RN-6.13 | Manual (ver la prueba de aceptación del módulo) |
 | RN-6.14 | Automatizada (browser-cache.test.js, workout-session-storage.test.js) |
 | RN-6.15 | Automatizada (ErrorHandlingApiTest) |
+| RN-6.16 | Automatizada (workout-csv.test.js) |
+| RN-6.17 | Automatizada (workout-csv.test.js, import-workouts.test.js, import-sheet.test.jsx) |
+| RN-6.18 | Automatizada (workout-csv.test.js, import-sheet.test.jsx, WorkoutImportApiTest) |
+| RN-6.19 | Automatizada (match-exercises.test.js, import-sheet.test.jsx) |
+| RN-6.20 | Automatizada (import-workouts.test.js, WorkoutImportApiTest) |
 
-**77 de 88 reglas** tienen al menos un test automático. Las 11 restantes se comprueban con pruebas de aceptación manuales.
+**83 de 94 reglas** tienen al menos un test automático. Las 11 restantes se comprueban con pruebas de aceptación manuales.
 
 ## 13.5 Cobertura de las pruebas de aceptación
 
@@ -301,5 +316,7 @@ Requisitos funcionales sin caso de uso: FR-6.11. FR-6.11 (instalar como PWA) se 
 | AC-6.11 | Prueba de navegador (17/11/2026) |
 | AC-6.12 | Automatizada |
 | AC-6.13 | Automatizada |
+| AC-6.14 | Automatizada |
+| AC-6.15 | Automatizada |
 
-**57 de 74 pruebas** están automatizadas o verificadas con una prueba de navegador.
+**59 de 76 pruebas** están automatizadas o verificadas con una prueba de navegador.

@@ -1,7 +1,7 @@
 import { BarChart3 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
-import { formatShortDate, formatVolume } from '../../utils/format'
+import { formatVolume, formatWeekStart } from '../../utils/format'
 import { BodyMap } from '../body/BodyMap'
 import { EmptyState, Section, Stat, StatGrid } from '../design-system'
 import { WeeklyVolumeChart } from '../stats/WeeklyVolumeChart'
@@ -57,7 +57,7 @@ export function SummaryTab({ data }) {
       <Section title={t('progressPage.weeklyVolume')} description={t('progressPage.weeklyVolumeHint')}>
         <WeeklyVolumeChart
           data={weeks.map((week) => ({
-            label: week.isCurrent ? t('progressPage.now') : formatShortDate(week.start.toISOString(), lang),
+            label: week.isCurrent ? t('progressPage.now') : formatWeekStart(week.start.toISOString(), lang),
             volume: Math.round(week.volume),
             isCurrent: week.isCurrent,
           }))}

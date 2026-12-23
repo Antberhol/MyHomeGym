@@ -56,7 +56,7 @@ The first time you sign in, the app asks in three steps for your name (optional)
 1. **Today:** if you have an active routine scheduled for today, it suggests it with a button to start it. If you've already trained today, it says so and offers another session. If there's no routine for today, it offers a free workout.
 2. **Your best set from the last session:** a barbell loaded with the real plates of that set (per side), with the weight, the exercise and the reps.
 3. **Last 7 days:** workouts, volume, sets, time and streak.
-4. **Recent sessions:** tap one to open it. You can correct weights and reps, or copy it as text (for WhatsApp) or as CSV. When you save a correction, the session volume and the records of that session and the following ones are recalculated: if you once logged 100 kg by mistake, that record disappears and the next session's record counts again. Everything is saved together, or nothing is.
+4. **Recent sessions:** tap one to open it. You can correct weights and reps, or copy it as text (for WhatsApp) or as CSV. It also shows the workout's notes. When you save a correction, the session volume and the records of that session and the following ones are recalculated: if you once logged 100 kg by mistake, that record disappears and the next session's record counts again. Everything is saved together, or nothing is.
 5. **Your records:** your latest records, grouped by exercise.
 
 **Streak:** consecutive days with at least one workout, counting from today or from yesterday (if you haven't trained yet today, the streak is still alive). There is also a streak in weeks (Monday to Sunday).
@@ -152,6 +152,7 @@ Name, weight, height and BMI. Dated **measurements**: weight and, optionally, wa
   - *Full JSON backup* (profile, your own exercises, routines, folders, workouts, sets, measurements, records and exercise notes).
   - *Restore a backup:* adds what's missing without deleting what you already have; the profile is replaced by the one in the backup. It's done in one go on the server: if the backup has any invalid record, nothing is added. When it finishes it says how many records it added and how many you already had.
   - *Workouts as CSV* (export and import) for Excel or Google Sheets, with correct accents and multi-line notes.
+  - *Import from Hevy or Strong:* brings your history from those apps. In Hevy the file comes from *Profile > Settings > Export & Import Data*; in Strong, from *Settings > Export Strong Data*. Before anything is saved you see how many workouts there are and which exercise each name goes to, and you can change it. The ones that aren't in the catalog are created as your own exercises. Records are worked out on the date you set them, and importing the file again repeats nothing. Cardio and timed sets aren't imported. MyHomeGym isn't related to either app.
   - *PDF summary* to print, in the app's language.
 - **Account:** change your password, sign out (here or on your other devices), *Delete all my data* (with confirmation; deletes everything except the account) and *Delete account* (with your password; leaves nothing).
 
