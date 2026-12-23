@@ -1216,7 +1216,7 @@
     "othersLoggedOut": "Se ha cerrado la sesión en los demás dispositivos.",
     "delete": "Borrar la cuenta",
     "deleteHint": "Borra tu usuario y todos tus datos. No se puede deshacer.",
-    "deleteInfo": "Se borrarán tu usuario, tus rutinas, entrenos, mediciones, récords y notas. No se puede deshacer. Si quieres conservarlos, cierra esta ventana y descarga antes una copia completa.",
+    "deleteInfo": "Se borrarán tu usuario, tus rutinas, entrenos, mediciones, récords y notas. No se puede deshacer. Si quieres conservarlos, cierra esta ventana y descarga antes una copia completa. Las copias automáticas del servidor los conservan hasta que se renuevan.",
     "yourPassword": "Tu contraseña",
     "deleteConfirm": "Borrar mi cuenta para siempre",
     "deleted": "Tu cuenta y todos tus datos se han borrado."
@@ -1329,5 +1329,13 @@
     "done_other": "{{count}} entrenos importados.",
     "doneRecords_one": "{{count}} récord detectado.",
     "doneRecords_other": "{{count}} récords detectados."
+  },
+  "autoBackup": {
+    "title": "Copia automática",
+    "hint": "El servidor guarda una al día de todas las cuentas.",
+    "soon": "El servidor hará la primera en unos minutos.",
+    "off": "Están desactivadas en el servidor.",
+    "failed": "La última ha fallado. Mira la consola del servidor.",
+    "none": "Ninguna"
   }
 }

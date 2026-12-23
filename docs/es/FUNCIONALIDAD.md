@@ -149,12 +149,13 @@ Nombre, peso, altura e IMC. **Mediciones** con fecha: peso y, opcionalmente, cin
   - *Fin del descanso.*
   - *Enviar prueba.*
 - **Tus datos:**
+  - *Copia automática:* el servidor guarda una al día de todas las cuentas y conserva las 7 últimas. Aquí ves de qué día es la última y si ha fallado. Para volver a una, mira [Volver a una copia automática](#volver-a-una-copia-automática).
   - *Copia completa en JSON* (perfil, ejercicios propios, rutinas, carpetas, entrenos, series, mediciones, récords y notas de ejercicio).
   - *Restaurar una copia:* añade lo que falte sin borrar lo que ya tienes; el perfil se sustituye por el de la copia. Se hace de una vez en el servidor: si la copia trae algún dato no válido, no se añade nada. Al acabar dice cuántos registros ha añadido y cuántos ya tenías.
   - *Entrenos en CSV* (exportar e importar) para Excel o Google Sheets, con los acentos correctos y las notas de varias líneas.
   - *Importar de Hevy o Strong:* trae tu historial de esas apps. En Hevy, el fichero sale de *Profile > Settings > Export & Import Data*; en Strong, de *Settings > Export Strong Data*. Antes de guardar nada ves cuántos entrenos hay y a qué ejercicio corresponde cada nombre, y puedes cambiarlo. Los que no están en el catálogo se crean como ejercicios tuyos. Los récords se calculan en la fecha en que los conseguiste, y volver a importar el fichero no repite nada. No se importan el cardio ni las series por tiempo. MyHomeGym no tiene relación con ninguna de las dos apps.
   - *Resumen en PDF* para imprimir, en el idioma de la app.
-- **Cuenta:** cambiar la contraseña, cerrar sesión (aquí o en los demás dispositivos), *Borrar todos mis datos* (con confirmación; borra todo excepto la cuenta) y *Borrar la cuenta* (con tu contraseña; no deja nada).
+- **Cuenta:** cambiar la contraseña, cerrar sesión (aquí o en los demás dispositivos), *Borrar todos mis datos* (con confirmación; borra todo excepto la cuenta) y *Borrar la cuenta* (con tu contraseña). Las copias automáticas del servidor conservan lo borrado hasta que se renuevan.
 
 ## Cuando algo falla
 
@@ -162,6 +163,24 @@ Nombre, peso, altura e IMC. **Mediciones** con fecha: peso y, opcionalmente, cin
 - Si un cambio no se puede guardar, aparece un aviso arriba durante unos segundos. Ningún fallo de guardado pasa en silencio.
 - Si falla al terminar un entreno, el entreno sigue abierto para volver a intentarlo.
 - Si una pantalla da un error inesperado, se muestra un aviso con dos opciones: reintentar, o borrar la caché y recargar. Borrar la caché conserva el idioma y el entreno en curso; si tienes uno a medias, la pantalla lo dice y te deja descartarlo aparte, por si el error viene de él.
+
+## Volver a una copia automática
+
+Sirve si alguien ha borrado datos sin querer o si la base de datos se ha estropeado y la app no arranca. Para la app y ejecuta esto en la carpeta desde la que la arrancas, con el nombre de tu `.jar` y el día de la copia:
+
+```bash
+java -jar myhomegym-1.0.0-beta.1.jar --restore-backup=2026-12-23
+```
+
+- Si dejas solo `--restore-backup`, te dice qué copias hay.
+- **Cambia los datos de todas las cuentas** por los de ese día. Lo que había no se pierde: queda en la carpeta `data/`, en un fichero que empieza por `myhomegym-before-restore`. Cuando compruebes que todo está bien, puedes borrarlo.
+- Hay que volver a iniciar sesión en todos los dispositivos.
+
+Las copias están en `data/backups/`, en el mismo disco que los datos. **Para que te salven si se rompe el disco**, guárdalas en otro, o en una carpeta que se sincronice con la nube, con la variable `MYHOMEGYM_BACKUP_DIR`. En Windows, por ejemplo:
+
+```powershell
+$env:MYHOMEGYM_BACKUP_DIR="D:\copias-gym"; java -jar myhomegym-1.0.0-beta.1.jar
+```
 
 ## Instalación como app
 

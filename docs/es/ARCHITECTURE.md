@@ -67,11 +67,11 @@ En producción local el backend sirve también el frontend compilado (`npm run b
 | --- | --- |
 | `config` | Seguridad (cadena de filtros, CORS), claves JWT, propiedades `app.*`, reenvío de rutas de la SPA. |
 | `auth` | Registro, login, refresco y cierre de sesión; cuentas y tokens de refresco; límite de intentos fallidos. |
-| `common` | `OwnedEntity` y `OwnedCrudController`: el CRUD genérico por usuario que reutilizan todos los recursos. `ApiException` y `ApiExceptionHandler`: errores con código estable. |
+| `common` | `OwnedEntity` y `OwnedCrudController`: el CRUD genérico por usuario que reutilizan todos los recursos. `ApiException` y `ApiExceptionHandler`: errores con código estable. `ConsoleCommand`: lo común de las órdenes que se escriben al arrancar el `.jar`. |
 | `domain` | Entidades del dominio y sus controladores (perfil, rutinas, entrenamientos, series, medidas, récords...). |
 | `catalog` | Carga del catálogo y adaptación al modelo de la app, en el idioma pedido. |
 | `translation` | Traducción automática con proveedores intercambiables y caché en base de datos. `SpanishRegister` pasa a "tú" las traducciones al español. |
-| `backup` | Exportar, fusionar, sustituir y borrar todos los datos de un usuario. |
+| `backup` | Exportar, fusionar, sustituir y borrar todos los datos de un usuario. Copias automáticas de la base de datos entera y la orden para volver a una ([ADR-0009](adr/0009-copias-automaticas.md)). |
 
 ### API REST
 
@@ -96,6 +96,7 @@ Todas las rutas cuelgan de `/api`. Salvo las marcadas como públicas, requieren 
 | `POST /data/merge` | Añade lo que falta de una copia sin borrar nada, en una transacción. Devuelve `{imported, skipped}`. Es lo que usa la app al restaurar. |
 | `POST /data/import` | Sustituye todos los datos por los de la copia. |
 | `POST /data/import-workouts` | Guarda los entrenos de otra app (`{exercises, trainings, sets, records: {remove, add}}`) en una transacción. Si alguno ya estaba, responde 409 `DUPLICATE_ID` y no cambia nada. |
+| `GET /data/auto-backup` | Cómo van las copias automáticas: `{enabled, last, failed}`. |
 | `DELETE /data` | Borra todos los datos del usuario (no la cuenta). |
 | `DELETE /routine-folders/{id}` | Además de borrar la carpeta, deja sus rutinas sin carpeta. |
 | `DELETE /custom-exercises/{id}` | Además de borrar el ejercicio, lo quita de las rutinas y borra su nota. |

@@ -25,5 +25,7 @@ Please don't open a public issue with the details. Use **Security → Report a v
 - By default it serves plain HTTP on port 8080, meant for your computer or your home network. HTTP isn't encrypted: anyone on the same network could see what you send, including your password, so don't use the app like this on public Wi-Fi. To expose it to the internet, put it behind HTTPS (a reverse proxy) and start it with `APP_COOKIES_SECURE=true`.
 - If you think someone knows your password, change it in Settings: your other sessions are closed at once.
 - Anyone who can use the server's computer can read the database and reset any account's password (`--reset-password`). Protect that computer with its own password. It can't be done over the network.
-- Back up the `data/` folder, or export the JSON backup from the app. Don't share `jwt-secret.key`.
+- The server saves a daily backup in `data/backups/`, with every account's data and password hashes. Look after it like `data/`, especially if you take it to another disk or the cloud. A deleted account stays in the backups until newer ones replace them; to leave nothing, delete those files too.
+- Only restore your own backups (`--restore-backup`). They're instructions for the database: a tampered one could run anything on your computer.
+- Don't share the `data/` folder, least of all `jwt-secret.key`.
 - The `.jar` of each release is built by GitHub Actions from the published tag; verify the download with its `.sha256` file.

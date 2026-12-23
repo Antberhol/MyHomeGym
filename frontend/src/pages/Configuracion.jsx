@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { AccountSection } from '../components/account/AccountSection'
 import { Button, Chips, ListGroup, PageHeader, Section } from '../components/design-system'
 import { ActionRow } from '../components/settings/ActionRow'
+import { AutoBackupRow } from '../components/settings/AutoBackupRow'
 import { ImportWorkoutsSheet } from '../components/settings/ImportWorkoutsSheet'
 import { useLanguage } from '../context/useLanguage'
 import {
@@ -166,6 +167,7 @@ export function ConfiguracionPage() {
 
       <Section title={t('settingsPage.data')} description={t('settingsPage.dataHint')}>
         <ListGroup>
+          <AutoBackupRow />
           <ActionRow
             icon={Download}
             label={t('settingsPage.exportJson')}

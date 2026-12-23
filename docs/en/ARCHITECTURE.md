@@ -52,11 +52,11 @@ Many identifiers in the code are in Spanish, for example the `Training` entity w
 | --- | --- |
 | `config` | Security (filter chain, CORS), JWT keys, `app.*` properties, forwarding of SPA routes. |
 | `auth` | Sign-up, sign-in, refresh and sign-out; accounts and refresh tokens; failed-attempt limit. |
-| `common` | `OwnedEntity` and `OwnedCrudController`: the generic per-user CRUD reused by every resource. `ApiException` and `ApiExceptionHandler`: errors with a stable code. |
+| `common` | `OwnedEntity` and `OwnedCrudController`: the generic per-user CRUD reused by every resource. `ApiException` and `ApiExceptionHandler`: errors with a stable code. `ConsoleCommand`: what the commands typed when starting the `.jar` have in common. |
 | `domain` | Domain entities and their controllers (profile, routines, workouts, sets, measurements, records...). |
 | `catalog` | Loads the catalog and adapts it to the app's model, in the requested language. |
 | `translation` | Machine translation with swappable providers and a database cache. `SpanishRegister` makes Spanish translations address the user as "tú". |
-| `backup` | Export, merge, replace and delete all of a user's data. |
+| `backup` | Export, merge, replace and delete all of a user's data. Automatic backups of the whole database and the command to go back to one ([ADR-0009](adr/0009-automatic-backups.md)). |
 
 ### REST API
 
@@ -81,6 +81,7 @@ Every route hangs from `/api`. Unless marked public, they require `Authorization
 | `POST /data/merge` | Adds what's missing from a backup without deleting anything, in one transaction. Returns `{imported, skipped}`. It's what the app uses to restore. |
 | `POST /data/import` | Replaces all data with the backup's. |
 | `POST /data/import-workouts` | Saves workouts from another app (`{exercises, trainings, sets, records: {remove, add}}`) in one transaction. If any was already there, it answers 409 `DUPLICATE_ID` and changes nothing. |
+| `GET /data/auto-backup` | How the automatic backups are going: `{enabled, last, failed}`. |
 | `DELETE /data` | Deletes all of the user's data (not the account). |
 | `DELETE /routine-folders/{id}` | Besides deleting the folder, leaves its routines without a folder. |
 | `DELETE /custom-exercises/{id}` | Besides deleting the exercise, removes it from routines and deletes its note. |

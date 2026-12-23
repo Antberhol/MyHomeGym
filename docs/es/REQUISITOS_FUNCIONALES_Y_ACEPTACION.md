@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| **Versión** | 2.7 |
+| **Versión** | 2.8 |
 | **Fecha** | 23 de diciembre de 2026 |
 | **Autor** | Antonio M. Bernaza Holgado |
 | **Estado** | Aprobada para la versión 1.0.0-beta.1, con los cambios aún sin publicar de la siguiente. Incluye la evolución prevista a Android (propuesta). |
@@ -23,7 +23,7 @@ Qué debe hacer MyHomeGym, con qué reglas y con qué calidad, y cómo se compru
 | 3 | [Entrenamiento](requisitos/03-entrenamiento.md) | 19 FR, 14 RN, 15 AC |
 | 4 | [Inicio, progreso, récords y mapa muscular](requisitos/04-progreso.md) | 14 FR, 17 RN, 10 AC |
 | 5 | [Catálogo de ejercicios](requisitos/05-catalogo.md) | 9 FR, 13 RN, 9 AC |
-| 6 | [Datos, configuración, avisos e idioma](requisitos/06-datos-y-configuracion.md) | 12 FR, 20 RN, 15 AC |
+| 6 | [Datos, configuración, avisos e idioma](requisitos/06-datos-y-configuracion.md) | 14 FR, 25 RN, 17 AC |
 | 7 | [Requisitos no funcionales](requisitos/07-no-funcionales.md) | 49 RNF en 7 categorías de ISO/IEC 25010, cada uno con criterio medible |
 | 11 | [Restricciones, supuestos, evolución y riesgos](requisitos/11-restricciones-y-supuestos.md) | 13 restricciones, 6 supuestos, dependencias, fuera de alcance, 5 requisitos de evolución, 18 mejoras resueltas, 5 riesgos |
 | 12 | [Glosario](requisitos/12-glosario.md) | 29 términos del dominio y técnicos |
@@ -39,12 +39,12 @@ Qué debe hacer MyHomeGym, con qué reglas y con qué calidad, y cómo se compru
 | Actores (ACT) | 6 |
 | Casos de uso (CU) | 23, de ellos 7 detallados |
 | Requisitos de información (RI) | 14 |
-| Requisitos funcionales (FR) | 78 |
-| Reglas de negocio (RN) | 94, de ellas **83 con test automático** |
-| Pruebas de aceptación (AC) | 76, de ellas **59 automatizadas o verificadas en navegador** |
+| Requisitos funcionales (FR) | 80 |
+| Reglas de negocio (RN) | 99, de ellas **88 con test automático** |
+| Pruebas de aceptación (AC) | 78, de ellas **61 automatizadas o verificadas en navegador** |
 | Requisitos no funcionales (RNF) | 49 |
 | Restricciones / supuestos / evolución | 13 / 6 / 5 |
-| Tests automáticos | 221 del frontend y 68 del backend |
+| Tests automáticos | 226 del frontend y 78 del backend |
 
 ## Cómo se relaciona todo
 
@@ -87,6 +87,7 @@ Cada objetivo se realiza con casos de uso; cada caso de uso, con requisitos func
 
 | Versión | Fecha | Cambio |
 | --- | --- | --- |
+| 2.8 | 2026-12-23 | El servidor hace una copia automática al día y se puede volver a ella con una orden (FR-6.13, FR-6.14, RN-6.21 a RN-6.25, AC-6.16, AC-6.17, ADR-0009). |
 | 2.7 | 2026-12-23 | El usuario puede importar su historial de Hevy o de Strong (FR-6.12, RN-6.16 a RN-6.20, AC-6.14, AC-6.15, ADR-0008). Las fechas de otros años llevan el año (RN-4.17). |
 | 2.6 | 2026-12-22 | El usuario puede cerrar la sesión en los demás dispositivos (FR-1.12, RN-1.18, AC-1.17), y una contraseña olvidada se restablece desde el ordenador del servidor (FR-1.13, RN-1.19, RN-1.20, AC-1.18, ADR-0007). |
 | 2.5 | 2026-12-22 | El usuario puede cambiar su contraseña y borrar su cuenta (FR-1.10, FR-1.11, RN-1.15 a RN-1.17, AC-1.14 a AC-1.16, CU-23). Las demás sesiones se cierran al momento (ADR-0006). |

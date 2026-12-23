@@ -149,12 +149,13 @@ Name, weight, height and BMI. Dated **measurements**: weight and, optionally, wa
   - *Rest finished.*
   - *Send a test.*
 - **Your data:**
+  - *Automatic backup:* the server saves one a day with every account and keeps the last 7. Here you see which day the last one is from and whether it failed. To go back to one, see [Going back to an automatic backup](#going-back-to-an-automatic-backup).
   - *Full JSON backup* (profile, your own exercises, routines, folders, workouts, sets, measurements, records and exercise notes).
   - *Restore a backup:* adds what's missing without deleting what you already have; the profile is replaced by the one in the backup. It's done in one go on the server: if the backup has any invalid record, nothing is added. When it finishes it says how many records it added and how many you already had.
   - *Workouts as CSV* (export and import) for Excel or Google Sheets, with correct accents and multi-line notes.
   - *Import from Hevy or Strong:* brings your history from those apps. In Hevy the file comes from *Profile > Settings > Export & Import Data*; in Strong, from *Settings > Export Strong Data*. Before anything is saved you see how many workouts there are and which exercise each name goes to, and you can change it. The ones that aren't in the catalog are created as your own exercises. Records are worked out on the date you set them, and importing the file again repeats nothing. Cardio and timed sets aren't imported. MyHomeGym isn't related to either app.
   - *PDF summary* to print, in the app's language.
-- **Account:** change your password, sign out (here or on your other devices), *Delete all my data* (with confirmation; deletes everything except the account) and *Delete account* (with your password; leaves nothing).
+- **Account:** change your password, sign out (here or on your other devices), *Delete all my data* (with confirmation; deletes everything except the account) and *Delete account* (with your password). The server's automatic backups keep what you deleted until newer ones replace them.
 
 ## When something goes wrong
 
@@ -162,6 +163,24 @@ Name, weight, height and BMI. Dated **measurements**: weight and, optionally, wa
 - If a change can't be saved, a notice appears at the top for a few seconds. No failed save goes unnoticed.
 - If finishing a workout fails, the workout stays open so you can try again.
 - If a screen hits an unexpected error, you get two options: try again, or clear the cache and reload. Clearing the cache keeps the language and the workout in progress; if you have one half done, the screen says so and lets you discard it separately, in case the error comes from it.
+
+## Going back to an automatic backup
+
+For when someone has deleted data by mistake, or the database is damaged and the app won't start. Stop the app and run this in the folder you start it from, with the name of your `.jar` and the backup's day:
+
+```bash
+java -jar myhomegym-1.0.0-beta.1.jar --restore-backup=2026-12-23
+```
+
+- With just `--restore-backup`, it tells you which backups there are.
+- **It replaces every account's data** with that day's. What was there isn't lost: it stays in the `data/` folder, in a file that starts with `myhomegym-before-restore`. Once you've checked that everything is fine, you can delete it.
+- Everyone has to sign in again on every device.
+
+Backups are in `data/backups/`, on the same disk as the data. **For them to help if the disk breaks**, keep them on another one, or in a folder that syncs with the cloud, with the `MYHOMEGYM_BACKUP_DIR` variable. On Windows, for example:
+
+```powershell
+$env:MYHOMEGYM_BACKUP_DIR="D:\gym-backups"; java -jar myhomegym-1.0.0-beta.1.jar
+```
 
 ## Installing it as an app
 

@@ -92,7 +92,7 @@ Con EVO-02 dejan de aplicar en Android: RI-01, FR-1.01 a FR-1.04, FR-1.10 a FR-1
 
 | Id | Riesgo | Probabilidad | Impacto | Mitigación |
 | --- | --- | --- | --- | --- |
-| RSG-01 | Pérdida de datos por fallo del disco del servidor | Media | Alto | Copia JSON periódica (FR-6.02); la carpeta de datos es un único directorio fácil de copiar. |
+| RSG-01 | Pérdida de datos por fallo del disco del servidor | Media | Alto | Copia automática diaria (FR-6.13), que se puede guardar en otro disco o en una carpeta sincronizada con `MYHOMEGYM_BACKUP_DIR`. Copia JSON a mano (FR-6.02). |
 | RSG-02 | El servicio de traducción gratuito desaparece o limita las peticiones | Media | Bajo | Caché permanente (RN-5.05) y modo sin traducción. |
 | RSG-03 | Cambian las reglas de Google Play o de Android | Alta | Medio | Revisar cada año los requisitos de [ANDROID.md](../ANDROID.md). |
 | RSG-04 | El mantenedor deja de tener tiempo | Media | Medio | Tests, CI, esta ERS y `AGENTS.md` reducen el coste de retomar el proyecto. |

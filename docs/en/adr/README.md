@@ -14,6 +14,7 @@ Each file explains one important decision: what the problem was, which options w
 | [0006](0006-closing-sessions-at-once.md) | Changing the password or deleting the account closes sessions at once | Accepted |
 | [0007](0007-resetting-the-password.md) | A forgotten password is reset from the server's computer | Accepted |
 | [0008](0008-importing-from-other-apps.md) | When importing from another app, exercises are matched by equality, never by similarity | Accepted |
+| [0009](0009-automatic-backups.md) | One automatic backup a day, as SQL and not of the file, restored from the server | Accepted |
 
 "Accepted" means it's in `main`. Decisions made before these ADRs are summarized in [ARCHITECTURE.md](../ARCHITECTURE.md#5-decisions-and-trade-offs).
 

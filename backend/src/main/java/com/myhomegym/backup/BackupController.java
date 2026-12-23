@@ -20,9 +20,11 @@ import jakarta.validation.Valid;
 public class BackupController {
 
     private final BackupService service;
+    private final AutoBackup autoBackup;
 
-    public BackupController(BackupService service) {
+    public BackupController(BackupService service, AutoBackup autoBackup) {
         this.service = service;
+        this.autoBackup = autoBackup;
     }
 
     @GetMapping("/export")
@@ -47,6 +49,12 @@ public class BackupController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void importWorkouts(@Valid @RequestBody WorkoutImport data, @AuthenticationPrincipal Jwt jwt) {
         service.importWorkouts(CurrentUser.id(jwt), data);
+    }
+
+    /** Cómo van las copias automáticas del servidor. */
+    @GetMapping("/auto-backup")
+    public AutoBackup.Status autoBackup() {
+        return autoBackup.status();
     }
 
     @DeleteMapping

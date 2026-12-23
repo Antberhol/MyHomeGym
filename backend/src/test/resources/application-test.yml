@@ -7,5 +7,7 @@ spring:
 
 app:
   data-dir: target/test-data
+  backup:
+    keep: 0
   translation:
     provider: none

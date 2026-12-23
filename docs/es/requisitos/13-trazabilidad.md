@@ -56,13 +56,13 @@ Todos los objetivos están cubiertos por al menos un caso de uso. OBJ-08 (móvil
 | CU-16 | FR-5.08 |
 | CU-17 | FR-5.09 |
 | CU-18 | FR-6.01, FR-6.02, FR-6.04, FR-6.05 |
-| CU-19 | FR-6.03, FR-6.04, FR-6.12 |
+| CU-19 | FR-6.03, FR-6.04, FR-6.12, FR-6.14 |
 | CU-20 | FR-6.06 |
 | CU-21 | FR-6.07, FR-6.08, FR-6.09, FR-6.10 |
 | CU-22 | FR-6.07 |
 | CU-23 | FR-1.10, FR-1.11, FR-1.12, FR-1.13 |
 
-Requisitos funcionales sin caso de uso: FR-6.11. FR-6.11 (instalar como PWA) se trata como requisito de plataforma y se verifica con RNF-7.03.
+Requisitos funcionales sin caso de uso: FR-6.11 y FR-6.13. FR-6.13 (copia automática) lo hace el servidor sin que nadie lo pida. FR-6.11 (instalar como PWA) se trata como requisito de plataforma y se verifica con RNF-7.03.
 
 ## 13.3 Tests automáticos × requisitos
 
@@ -109,6 +109,9 @@ Requisitos funcionales sin caso de uso: FR-6.11. FR-6.11 (instalar como PWA) se 
 | `WorkoutImportApiTest.anythingInvalidChangesNothing` | AC-6.15, RN-6.18, RN-6.20, RNF-1.08, RNF-2.01 |
 | `WorkoutImportApiTest.theSameImportTwiceIsRejectedInsteadOfDuplicatingRecords` | AC-6.15, RN-6.20, RNF-2.03 |
 | `WorkoutImportApiTest.neverTouchesAnotherUsersData` | AC-6.15, RN-1.08, RNF-1.05 |
+| `DatabaseBackupsTest` (4 casos) | AC-6.16, RN-6.21, RN-6.22, RNF-2.01 |
+| `AutoBackupTest` (3 casos) | AC-6.16, RN-6.21, RN-6.23, RNF-1.04 |
+| `RestoreBackupCommandTest` (3 casos) | AC-6.17, RN-6.24, RN-6.25 |
 | `HttpDeliveryTest` (4 casos) | RNF-1.10, RNF-5.07 |
 | `api.test.js` (8 casos) | AC-1.3, AC-1.4, AC-6.8, AC-6.9, RN-6.11, RNF-1.03, RNF-3.08, RNF-5.05 |
 | `prs.test.js` (9 casos) | AC-4.2, AC-4.8, RN-4.05, RN-4.06, RN-4.07, RN-4.08, RN-4.09 |
@@ -135,6 +138,7 @@ Requisitos funcionales sin caso de uso: FR-6.11. FR-6.11 (instalar como PWA) se 
 | `import-workouts.test.js` (8 casos) | AC-6.14, RN-4.15, RN-6.17, RN-6.20 |
 | `import-sheet.test.jsx` (7 casos) | AC-6.14, AC-6.15, RN-6.17, RN-6.18, RN-6.19 |
 | `dates.test.js` (3 casos) | RN-4.17 |
+| `auto-backup.test.jsx` (5 casos) | AC-6.16, RN-6.23 |
 | `npm run check:i18n` | AC-6.7, RN-6.09, RNF-6.05 |
 
 ## 13.4 Cobertura de las reglas de negocio
@@ -235,8 +239,13 @@ Requisitos funcionales sin caso de uso: FR-6.11. FR-6.11 (instalar como PWA) se 
 | RN-6.18 | Automatizada (workout-csv.test.js, import-sheet.test.jsx, WorkoutImportApiTest) |
 | RN-6.19 | Automatizada (match-exercises.test.js, import-sheet.test.jsx) |
 | RN-6.20 | Automatizada (import-workouts.test.js, WorkoutImportApiTest) |
+| RN-6.21 | Automatizada (AutoBackupTest, DatabaseBackupsTest) |
+| RN-6.22 | Automatizada (DatabaseBackupsTest) |
+| RN-6.23 | Automatizada (AutoBackupTest, auto-backup.test.jsx) |
+| RN-6.24 | Automatizada (RestoreBackupCommandTest) |
+| RN-6.25 | Automatizada (RestoreBackupCommandTest) |
 
-**83 de 94 reglas** tienen al menos un test automático. Las 11 restantes se comprueban con pruebas de aceptación manuales.
+**88 de 99 reglas** tienen al menos un test automático. Las 11 restantes se comprueban con pruebas de aceptación manuales.
 
 ## 13.5 Cobertura de las pruebas de aceptación
 
@@ -318,5 +327,7 @@ Requisitos funcionales sin caso de uso: FR-6.11. FR-6.11 (instalar como PWA) se 
 | AC-6.13 | Automatizada |
 | AC-6.14 | Automatizada |
 | AC-6.15 | Automatizada |
+| AC-6.16 | Automatizada |
+| AC-6.17 | Automatizada |
 
-**59 de 76 pruebas** están automatizadas o verificadas con una prueba de navegador.
+**61 de 78 pruebas** están automatizadas o verificadas con una prueba de navegador.

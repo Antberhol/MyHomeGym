@@ -18,6 +18,7 @@ Todos los cambios relevantes de MyHomeGym. El formato sigue [Keep a Changelog](h
 - Spring Boot 3.5.16.
 
 ### Añadido
+- **Copia automática diaria** de la base de datos, con las 7 últimas a mano y una orden para volver a una de ellas, `--restore-backup=2026-12-23`. Funciona también con la base de datos dañada (FR-6.13, FR-6.14).
 - **Importar tu historial de Hevy o Strong**, en Configuración, con vista previa y los récords en su fecha (FR-6.12).
 - La ficha de una sesión enseña las notas del entreno.
 - **Cambiar la contraseña**, en Configuración. Cierra al momento la sesión en los demás dispositivos (FR-1.10).

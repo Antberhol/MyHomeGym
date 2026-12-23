@@ -33,6 +33,12 @@ spring:
 app:
   # Carpeta donde se guardan la base de datos y la clave JWT. No se sube al repositorio.
   data-dir: ${MYHOMEGYM_DATA_DIR:./data}
+  backup:
+    # Una copia al día de toda la base de datos. En otro disco, o en una carpeta que se sincronice con la
+    # nube, protege también de que se rompa este.
+    dir: ${MYHOMEGYM_BACKUP_DIR:${app.data-dir}/backups}
+    # Cuántas se conservan. 0 las desactiva.
+    keep: 7
   jwt:
     # Vacío: se genera una clave aleatoria en data-dir/jwt-secret.key la primera vez.
     secret: ${MYHOMEGYM_JWT_SECRET:}
