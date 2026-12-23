@@ -36,6 +36,7 @@ Todos los cambios relevantes de MyHomeGym. El formato sigue [Keep a Changelog](h
 - Un fallo inesperado del servidor ya no incluye detalles internos en la respuesta (RN-6.11).
 - Los tokens de sesión caducados se borran (RN-1.13).
 - Actualizados parse5, terser y minimatch, con avisos de seguridad en `npm audit`.
+- `es-toolkit` 1.54.0, que usan los gráficos por dentro: corrige un aviso de seguridad (GHSA-mc5p-3gj7-h877). La app no usaba la función afectada.
 
 ### Corregido
 
