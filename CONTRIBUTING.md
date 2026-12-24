@@ -37,6 +37,7 @@ CI runs exactly the same checks, and nothing red gets merged.
 ## Improving translations
 
 - **Exercise names (Spanish)**: find the exercise `id` in `backend/src/main/resources/catalog/exercises/` (one file per primary muscle, one exercise per line) and change its `nameEs`. It's the easiest and most useful contribution. A test checks that each exercise stays on a single line and in its muscle's file.
+- **Reps or time**: in that same line, `"timed": true` makes the exercise be measured in time. A test pins how many there are: if you change it, update the number.
 - **Muscles, equipment and levels**: `backend/src/main/java/com/myhomegym/catalog/CatalogVocabulary.java`.
 - **Interface texts**: `frontend/src/locales/*.json`.
 

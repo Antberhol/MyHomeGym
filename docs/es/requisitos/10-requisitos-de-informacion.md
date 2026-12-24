@@ -48,8 +48,8 @@ Notación: **obligatorio** = el servidor rechaza el registro si falta; ≥ 0 = c
 
 | Atributo | Valor |
 | --- | --- |
-| Objetivos / requisitos | OBJ-02 / FR-2.04 a FR-2.07, RN-2.01, RN-2.05, RN-2.07 |
-| Datos | Rutina (obligatoria); ejercicio (obligatorio: id del catálogo o de un ejercicio propio); orden; series (de 1 a 20; el formulario permite 1 a 12); repeticiones objetivo (*máx. 40*: número o rango); descanso en segundos (de 0 a 3.600; el formulario ofrece 60, 90, 120, 150, 180 y 240); peso sugerido, RPE y notas (opcionales). |
+| Objetivos / requisitos | OBJ-02 / FR-2.04 a FR-2.07, FR-2.12, RN-2.01, RN-2.05, RN-2.07 |
+| Datos | Rutina (obligatoria); ejercicio (obligatorio: id del catálogo o de un ejercicio propio); orden; series (de 1 a 20; el formulario permite 1 a 12); repeticiones objetivo (*máx. 40*: número o rango) o, si va por tiempo, segundos objetivo (de 1 a 86.400); descanso en segundos (de 0 a 3.600; el formulario ofrece 60, 90, 120, 150, 180 y 240); peso sugerido, RPE y notas (opcionales). |
 | Vida | Se borra con su rutina. |
 
 ## RI-06 Entrenamiento
@@ -66,7 +66,7 @@ Notación: **obligatorio** = el servidor rechaza el registro si falta; ≥ 0 = c
 | Atributo | Valor |
 | --- | --- |
 | Objetivos / requisitos | OBJ-03, OBJ-04 / FR-3.03 a FR-3.06, RN-3.01 a RN-3.07 |
-| Datos | Entrenamiento (obligatorio); ejercicio (obligatorio); número de serie; repeticiones (≥ 0; solo se guardan si son > 0); peso en kg (≥ 0: 0 = peso corporal); RPE (opcional: de 1 a 10; la app ofrece de 6 a 10 en pasos de 0,5); tipo (solo `normal`, `warmup`, `dropset` o `failure`); fecha. |
+| Datos | Entrenamiento (obligatorio); ejercicio (obligatorio); número de serie; repeticiones (≥ 0; solo se guardan si son > 0) o, si va por tiempo, segundos (de 0 a 86.400; solo se guardan si son > 0); peso en kg (≥ 0: 0 = peso corporal); RPE (opcional: de 1 a 10; la app ofrece de 6 a 10 en pasos de 0,5); tipo (solo `normal`, `warmup`, `dropset` o `failure`); fecha. |
 | Vida | Se borra con su entrenamiento. |
 | Ocurrencias | Previsto: unas 20 por entreno, unas 6.000 al año por usuario. |
 
@@ -75,7 +75,7 @@ Notación: **obligatorio** = el servidor rechaza el registro si falta; ≥ 0 = c
 | Atributo | Valor |
 | --- | --- |
 | Objetivos / requisitos | OBJ-04 / FR-4.05, RN-4.05 a RN-4.09 |
-| Datos | Ejercicio (obligatorio; `GLOBAL` para el récord de sesión); tipo (obligatorio, solo uno de: `peso_maximo`, `reps_mismo_peso`, `volumen_serie`, `volumen_total`); valor (obligatorio); fecha (obligatoria); detalle (*máx. 300*): la serie que lo consiguió, o el peso en los récords de repeticiones (`a 60kg`); vacío en el récord de sesión. |
+| Datos | Ejercicio (obligatorio; `GLOBAL` para el récord de sesión); tipo (obligatorio, solo uno de: `peso_maximo`, `reps_mismo_peso`, `tiempo_mismo_peso`, `volumen_serie`, `volumen_total`); valor (obligatorio); fecha (obligatoria); detalle (*máx. 300*): la serie que lo consiguió, o el peso en los récords de repeticiones y de tiempo (`a 60kg`); vacío en el récord de sesión. |
 | Vida | Indefinida. Se conserva aunque se borre el entreno que lo originó. Se recalcula si se corrige su sesión o una anterior (RN-4.15). |
 
 ## RI-09 Ejercicio del catálogo
@@ -101,7 +101,7 @@ Notación: **obligatorio** = el servidor rechaza el registro si falta; ≥ 0 = c
 | Atributo | Valor |
 | --- | --- |
 | Objetivos / requisitos | OBJ-06 / FR-5.08 |
-| Datos | Nombre (obligatorio, *máx. 160*); grupo muscular principal (obligatorio, *máx. 40*); grupos secundarios; tipo; nivel; material (*máx. 80*); URL de imagen (*máx. 1.000*); instrucciones (*máx. 4.000*, un paso por línea). |
+| Datos | Nombre (obligatorio, *máx. 160*); grupo muscular principal (obligatorio, *máx. 40*); grupos secundarios; tipo; si se mide por tiempo; nivel; material (*máx. 80*); URL de imagen (*máx. 1.000*); instrucciones (*máx. 4.000*, un paso por línea). |
 | Vida | Hasta que el usuario lo borre. Al borrarlo se quita de las rutinas y se borra su nota (RN-5.12); las series ya registradas con él se conservan. |
 
 ## RI-12 Nota de ejercicio
@@ -125,7 +125,7 @@ Notación: **obligatorio** = el servidor rechaza el registro si falta; ≥ 0 = c
 | Atributo | Valor |
 | --- | --- |
 | Objetivos / requisitos | OBJ-03 / FR-3.16, RN-3.08 |
-| Datos | Rutina elegida; valores de cada serie (kilos, repeticiones, RPE, tipo, hecha); borrador del entreno libre; segundos del cronómetro; ejercicio activo. |
+| Datos | Rutina elegida; valores de cada serie (kilos, repeticiones, tiempo, RPE, tipo, hecha); borrador del entreno libre; segundos del cronómetro; ejercicio activo; serie por tiempo en marcha y su hora de inicio. |
 | Dónde | En el navegador (`localStorage`), **no en el servidor**. |
 | Vida | Desde que se empieza un entreno hasta que se termina o se descarta. Sobrevive a "Borrar caché y recargar" (RN-6.14). |
 

@@ -13,8 +13,9 @@
 | FR-5.05 | La ficha alterna las dos fotos como animación; si una imagen no carga, muestra un icono neutro. | Should |
 | FR-5.06 | La ficha muestra el historial del usuario con ese ejercicio: peso máximo, 1RM, sesiones recientes, gráfica y récords. | Should |
 | FR-5.07 | Las instrucciones se traducen automáticamente al español la primera vez que se piden. | Should |
-| FR-5.08 | El usuario puede crear, editar y borrar ejercicios propios con nombre, grupo muscular, material e instrucciones. | Must |
+| FR-5.08 | El usuario puede crear, editar y borrar ejercicios propios con nombre, grupo muscular, medida (repeticiones o tiempo), material e instrucciones. | Must |
 | FR-5.09 | El usuario puede guardar una nota personal por ejercicio, que se conserva en cualquier dispositivo y en la copia de seguridad. | Could |
+| FR-5.10 | Cada ejercicio, del catálogo o propio, se mide en repeticiones o por tiempo. | Must |
 
 ## Reglas de negocio
 
@@ -33,6 +34,7 @@
 | RN-5.11 | Las notas que versiones antiguas guardaban solo en el navegador se suben al servidor la primera vez y se borran del navegador. Nunca sustituyen a una nota que ya esté en el servidor. |
 | RN-5.12 | Borrar un ejercicio propio lo quita de las rutinas que lo usaban y borra su nota, en la misma transacción. Las series ya registradas con él se conservan como historial. |
 | RN-5.13 | Las instrucciones traducidas al español tratan siempre de tú, como el resto de la app: los imperativos de usted más frecuentes ("mantenga", "colóquese", "bájela"), "usted" y "su"/"sus" delante de una parte del cuerpo se pasan a tú. Las palabras que también son sustantivos ("agarre", "ajuste") no se tocan. Se aplica también a las traducciones ya guardadas en caché. |
+| RN-5.14 | Se miden por tiempo 122 ejercicios del catálogo, revisados uno a uno y marcados con `"timed": true` en su fichero: el cardio, los estiramientos que se mantienen, las planchas, los isométricos y los paseos con peso. Los estiramientos dinámicos (círculos, balanceos) se cuentan en repeticiones. La clasificación de la fuente no basta: "static" incluye ejercicios que se cuentan. |
 
 ## Pruebas de aceptación
 
@@ -89,3 +91,8 @@
 - **Entonces** lee "Coloca los pies… Mantén tu espalda recta y colócate debajo de la barra".
 - **Y** "Usa un agarre prono" se queda igual.
 - *Automatizado:* `SpanishRegisterTest.mixedInstructionsEndUpInTu`, `SpanishRegisterTest.leavesNounsAndTextAlreadyInTuUntouched` y `SpanishRegisterTest.appliesOnlyToSpanishAndToCachedTranslationsToo`.
+
+### AC-5.10: Ejercicios por tiempo
+- **Entonces** la plancha, correr en cinta o el paseo del granjero se miden por tiempo; la sentadilla, los círculos de tobillo o el Superman, en repeticiones.
+- **Y** al crear "Sentadilla en pared" se puede elegir que se mida por tiempo.
+- *Automatizado:* `CatalogAndTranslationTest.holdsStretchesAndCardioAreMeasuredByTime` y `timed-workout.test.jsx › un ejercicio propio se puede medir por tiempo`.

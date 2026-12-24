@@ -2,10 +2,47 @@ import { Dumbbell } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { formatNumber, formatShortDate } from '../../utils/format'
+import { formatSeconds } from '../../utils/timedSets'
 import { EmptyState, Select, Stat, StatGrid } from '../design-system'
 import { TrendChart } from './TrendChart'
 
-/** Fuerza: 1RM estimado de un ejercicio a lo largo del tiempo. */
+/** Tres cifras y la curva de `field`: el 1RM estimado o, en los ejercicios por tiempo, la serie más larga. */
+function StrengthCurve({ series, field, bestLabel, format, unit, hint, lastSet }) {
+  const { t, i18n } = useTranslation()
+  const values = series.map((point) => point[field])
+  const gain = values.at(-1) - values[0]
+
+  return (
+    <>
+      <StatGrid columns={3}>
+        <Stat label={bestLabel} value={format(Math.max(...values))} unit={unit} />
+        <Stat label={t('progressPage.lastSet')} {...lastSet} />
+        <Stat
+          label={t('progressPage.change')}
+          value={`${gain >= 0 ? '+' : '-'}${format(Math.abs(gain))}`}
+          unit={unit}
+        />
+      </StatGrid>
+
+      {series.length > 1 ? (
+        <TrendChart
+          data={series.map((point) => ({
+            label: formatShortDate(point.date, i18n.language),
+            [field]: Math.round(point[field]),
+          }))}
+          dataKey={field}
+          unit={unit ?? ''}
+          format={format}
+        />
+      ) : (
+        <p className="text-gym-text-muted">{t('progressPage.oneSession')}</p>
+      )}
+      <p className="text-sm text-gym-text-muted">{hint}</p>
+    </>
+  )
+}
+
+/** Fuerza: el 1RM estimado de un ejercicio, o su mejor tiempo, a lo largo de los meses. */
 export function StrengthTab({ data }) {
   const { t, i18n } = useTranslation()
   const lang = i18n.language
@@ -23,11 +60,9 @@ export function StrengthTab({ data }) {
     )
   }
 
-  const series = data.oneRmSeriesFor(exerciseId)
-  const best = series.reduce((acc, point) => (point.oneRm > acc.oneRm ? point : acc), series[0])
-  const first = series[0]
+  const { timed, series } = data.strengthSeriesFor(exerciseId)
   const last = series.at(-1)
-  const gain = last && first ? last.oneRm - first.oneRm : 0
+  const weight = formatNumber(last.weight, lang)
 
   return (
     <div className="space-y-6">
@@ -43,33 +78,29 @@ export function StrengthTab({ data }) {
         ))}
       </Select>
 
-      <StatGrid columns={3}>
-        <Stat label={t('progressPage.best1rm')} value={formatNumber(best.oneRm, lang, 0)} unit="kg" />
-        <Stat
-          label={t('progressPage.lastSet')}
-          value={formatNumber(last.weight, lang)}
-          unit={`× ${last.reps}`}
-        />
-        <Stat
-          label={t('progressPage.change')}
-          value={`${gain >= 0 ? '+' : ''}${formatNumber(gain, lang, 0)}`}
-          unit="kg"
-        />
-      </StatGrid>
-
-      {series.length > 1 ? (
-        <TrendChart
-          data={series.map((point) => ({
-            label: formatShortDate(point.date, lang),
-            oneRm: Math.round(point.oneRm),
-          }))}
-          dataKey="oneRm"
-          unit="kg"
+      {timed ? (
+        <StrengthCurve
+          series={series}
+          field="seconds"
+          bestLabel={t('progressPage.bestTime')}
+          format={formatSeconds}
+          lastSet={{
+            value: formatSeconds(last.seconds),
+            unit: last.weight > 0 ? t('progressPage.timeAt', { weight }) : undefined,
+          }}
+          hint={t('progressPage.timeHint')}
         />
       ) : (
-        <p className="text-gym-text-muted">{t('progressPage.oneSession')}</p>
+        <StrengthCurve
+          series={series}
+          field="oneRm"
+          bestLabel={t('progressPage.best1rm')}
+          format={(value) => formatNumber(value, lang, 0)}
+          unit="kg"
+          lastSet={{ value: weight, unit: `× ${last.reps}` }}
+          hint={t('progressPage.oneRmHint')}
+        />
       )}
-      <p className="text-sm text-gym-text-muted">{t('progressPage.oneRmHint')}</p>
     </div>
   )
 }

@@ -54,7 +54,7 @@ Many identifiers in the code are in Spanish, for example the `Training` entity w
 | `auth` | Sign-up, sign-in, refresh and sign-out; accounts and refresh tokens; failed-attempt limit. |
 | `common` | `OwnedEntity` and `OwnedCrudController`: the generic per-user CRUD reused by every resource. `ApiException` and `ApiExceptionHandler`: errors with a stable code. `ConsoleCommand`: what the commands typed when starting the `.jar` have in common. |
 | `domain` | Domain entities and their controllers (profile, routines, workouts, sets, measurements, records...). |
-| `catalog` | Loads the catalog and adapts it to the app's model, in the requested language. |
+| `catalog` | Loads the catalog and adapts it to the app's model, in the requested language, and which exercises are timed ([ADR-0010](adr/0010-timed-sets.md)). |
 | `translation` | Machine translation with swappable providers and a database cache. `SpanishRegister` makes Spanish translations address the user as "tú". |
 | `backup` | Export, merge, replace and delete all of a user's data. Automatic backups of the whole database and the command to go back to one ([ADR-0009](adr/0009-automatic-backups.md)). |
 
@@ -74,7 +74,7 @@ Every route hangs from `/api`. Unless marked public, they require `Authorization
 | `GET /catalog/exercises/{id}?lang=es` | Public. Exercise detail with translated steps. |
 | `GET/PUT/PATCH/DELETE /{resource}/{id}`, `GET /{resource}`, `POST /{resource}/bulk`, `DELETE /{resource}` | Per-user CRUD for `profiles`, `custom-exercises`, `routines`, `routine-folders`, `routine-exercises`, `trainings`, `performed-sets`, `body-measurements`, `personal-records`, `exercise-notes`. |
 | `POST /trainings/complete` | A workout and its sets in one transaction. |
-| `POST /trainings/{id}/correction` | Corrects a past session: weight and reps of its sets, its volume and the affected records (`{remove, add}`, computed by the client), in one transaction. |
+| `POST /trainings/{id}/correction` | Corrects a past session: weight, reps and times of its sets, its volume and the affected records (`{remove, add}`, computed by the client), in one transaction. |
 | `POST /routine-exercises/reorder` | Atomic reordering. |
 | `GET/PUT /settings/notifications` | Reminder settings. |
 | `GET /data/export` | Full copy of the user's data. |
@@ -134,7 +134,7 @@ If the translator fails, the original is returned and nothing is stored, so it's
 - `src/lib/db.js`: data facade over the API. It's the only piece to replace to store the data on the phone (see the Android plan, in Spanish: [ANDROID.md](../es/ANDROID.md)). In a partial update, it turns empty fields into `null` so the server clears them.
 - `src/lib/id.js` and `src/lib/copyText.js`: create ids and copy to the clipboard over HTTP too, where the browser doesn't offer `crypto.randomUUID` or `navigator.clipboard`. ESLint prevents using the first one directly.
 - `src/lib/liveQuery.js`: reactive query. Re-queries on mount, when dependencies change and after any write.
-- `src/utils/` and `src/lib/prs.js`: the business rules as pure functions, without React, with their tests: volume and 1RM (`calculations`), double progression and sets (`workoutRules`), workout clock (`workoutClock`), streaks and streak reminder (`streaks`), muscle map (`muscleMap`), plates (`plateCalculator`) and records (`prs`).
+- `src/utils/` and `src/lib/prs.js`: the business rules as pure functions, without React, with their tests: volume and 1RM (`calculations`), double progression and sets (`workoutRules`), timed sets (`timedSets`), routine targets (`routineTargets`), workout clock (`workoutClock`), streaks and streak reminder (`streaks`), muscle map (`muscleMap`), plates (`plateCalculator`) and records (`prs`).
 - `src/lib/backup/`: JSON backup, CSV and PDF, each format in its own file.
 - `src/lib/import/`: workouts from Hevy and Strong. Reading the CSV, matching the exercises and preparing what gets saved, each in its own file ([ADR-0008](adr/0008-importing-from-other-apps.md)).
 - `src/hooks/usePersistedWorkoutSession.js`: the workout in progress, saved in the browser with one key per account.

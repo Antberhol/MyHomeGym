@@ -21,5 +21,6 @@ public record SourceExercise(
         List<String> secondaryMuscles,
         List<String> instructions,
         String category,
+        Boolean timed,
         List<String> images) {
 }

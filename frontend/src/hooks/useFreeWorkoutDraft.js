@@ -16,17 +16,18 @@ export function useFreeWorkoutDraft({ initialDraft = [], latestSessions }) {
   const updateDraft = (draftId, change) =>
     setDrafts((current) => current.map((item) => (item.id === draftId ? change(item) : item)))
 
-  /** Añade un ejercicio con las series de la última vez ya escritas, o con `seriesCount` vacías. */
-  const addExercise = (id = exerciseId) => {
+  /** Añade un ejercicio con las series de la última vez ya escritas, o con `count` vacías. */
+  const addExercise = (id = exerciseId, count = seriesCount) => {
     if (!id) return
     const previous = latestSessions[id]?.sets ?? []
     const sets = previous.length
       ? previous.map((set) => ({
           reps: set.repeticionesRealizadas,
           peso: set.pesoUtilizado,
+          segundos: set.duracionSegundos,
           type: set.type ?? 'normal',
         }))
-      : Array.from({ length: Math.max(1, seriesCount) }, () => ({ ...EMPTY_SET }))
+      : Array.from({ length: Math.max(1, count) }, () => ({ ...EMPTY_SET }))
     setDrafts((current) => [...current, { id: newId(), ejercicioId: id, sets }])
     setExerciseId('')
   }

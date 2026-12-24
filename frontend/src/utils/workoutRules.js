@@ -109,12 +109,19 @@ export function prefillSets(routineExercises, latestSessions) {
       prefilled[`${routineExercise.id}-${serie}`] = {
         reps: previous?.repeticionesRealizadas ?? 0,
         peso: previous?.pesoUtilizado ?? 0,
+        segundos: previous?.duracionSegundos,
         rpe: previous?.rpe,
         type: previous?.type ?? 'normal',
       }
     }
   }
   return prefilled
+}
+
+/** Una serie de la última vez, con los campos de la tabla. Sin serie, null. */
+export function previousValues(set) {
+  if (!set) return null
+  return { peso: set.pesoUtilizado, reps: set.repeticionesRealizadas, segundos: set.duracionSegundos }
 }
 
 /** Valor de una serie: lo escrito hoy, o lo precargado, o vacío. */
@@ -128,6 +135,7 @@ export function updateRoutineSet(current, prefilled, field, value) {
   return {
     reps: field === 'reps' && typeof value === 'number' ? value : (base.reps ?? 0),
     peso: field === 'peso' && typeof value === 'number' ? value : (base.peso ?? 0),
+    segundos: field === 'segundos' && typeof value === 'number' ? value : base.segundos,
     rpe: field === 'rpe' ? (typeof value === 'number' && value > 0 ? value : undefined) : base.rpe,
     type:
       field === 'type' && typeof value === 'string' ? value : currentSetType(current?.type, prefilled?.type),
@@ -148,20 +156,32 @@ export function applyProgression(setData, prefilled, routineExercise) {
 }
 
 /**
- * Series que se guardan al terminar. Solo cuentan las que tienen repeticiones (> 0) y peso no negativo.
+ * Series que se guardan al terminar. Solo cuentan las que tienen repeticiones (> 0) y peso no negativo; en
+ * los ejercicios por tiempo (`isTimed`), las que tienen segundos (RN-3.15).
  * Con rutina se usan sus series; sin rutina, el borrador del entreno libre.
  */
-export function buildPerformedSets({ routineExercises, readRoutineSet, freeDrafts, trainingId, now, newId }) {
+export function buildPerformedSets({
+  routineExercises,
+  readRoutineSet,
+  freeDrafts,
+  isTimed = () => false,
+  trainingId,
+  now,
+  newId,
+}) {
   const toPerformed = (ejercicioId, serieNumero, set) => {
-    const reps = Number(set?.reps ?? 0)
+    const timed = isTimed(ejercicioId)
+    const reps = timed ? 0 : Number(set?.reps ?? 0)
+    const segundos = timed ? Number(set?.segundos ?? 0) : 0
     const peso = Number(set?.peso ?? 0)
-    if (!ejercicioId || reps <= 0 || peso < 0) return null
+    if (!ejercicioId || reps + segundos <= 0 || peso < 0) return null
     return {
       id: newId(),
       entrenamientoId: trainingId,
       ejercicioId,
       serieNumero,
       repeticionesRealizadas: reps,
+      ...(timed && { duracionSegundos: segundos }),
       pesoUtilizado: peso,
       rpe: set?.rpe > 0 ? set.rpe : undefined,
       type: set?.type ?? 'normal',
@@ -191,17 +211,19 @@ export function sessionVolume(performedSets) {
   return workVolume(performedSets)
 }
 
-/** Volumen y número de series por ejercicio, de más a menos volumen. */
+/** Volumen, tiempo de trabajo y número de series por ejercicio, de más a menos volumen. */
 export function summarizeByExercise(performedSets, nameOf) {
   const stats = {}
   for (const set of performedSets) {
-    const current = (stats[set.ejercicioId] ??= { volume: 0, sets: 0 })
+    const current = (stats[set.ejercicioId] ??= { volume: 0, seconds: 0, sets: 0 })
     current.sets += 1
-    if (isWorkSet(set)) current.volume += calculateSetVolume(set.pesoUtilizado, set.repeticionesRealizadas)
+    if (!isWorkSet(set)) continue
+    current.volume += calculateSetVolume(set.pesoUtilizado, set.repeticionesRealizadas)
+    current.seconds += set.duracionSegundos ?? 0
   }
   return Object.entries(stats)
-    .map(([exerciseId, { volume, sets }]) => ({ exerciseId, name: nameOf(exerciseId), volume, sets }))
-    .sort((a, b) => b.volume - a.volume)
+    .map(([exerciseId, totals]) => ({ exerciseId, name: nameOf(exerciseId), ...totals }))
+    .sort((a, b) => b.volume - a.volume || b.seconds - a.seconds)
 }
 
 /** Grupo muscular simplificado para la imagen de compartir. */

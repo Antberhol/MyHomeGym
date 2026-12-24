@@ -1,21 +1,45 @@
 import { calculateSetVolume } from '../utils/calculations'
 import { db } from './db'
+import { formatNumber } from '../utils/format'
+import { formatSeconds, isTimedSet } from '../utils/timedSets'
 import { newId } from './id'
 
 /** Ejercicio con el que se guarda el récord de sesión (no pertenece a ningún ejercicio). */
 export const SESSION_RECORD_EXERCISE = 'GLOBAL'
 
+/** Récords que se comparan solo entre series con los mismos kilos, y el campo que se mira. */
+const SAME_WEIGHT = [
+  { tipo: 'reps_mismo_peso', field: 'repeticionesRealizadas' },
+  { tipo: 'tiempo_mismo_peso', field: 'duracionSegundos' },
+]
+const isSameWeight = (tipo) => SAME_WEIGHT.some((item) => item.tipo === tipo)
+
+/** Clave de la marca que bate un récord: por peso en los de repeticiones y tiempo; por tipo en el resto. */
+export const recordSlot = (pr) => (isSameWeight(pr.tipo) ? `${pr.tipo}|${pr.detalle}` : pr.tipo)
+
 function setDetail(set) {
-  const base = `${set.pesoUtilizado}kg x ${set.repeticionesRealizadas} reps`
+  const amount = isTimedSet(set) ? `${set.duracionSegundos} s` : `${set.repeticionesRealizadas} reps`
+  const base = `${set.pesoUtilizado}kg x ${amount}`
   return typeof set.rpe === 'number' && set.rpe > 0 ? `${base} @ RPE ${set.rpe}` : base
 }
 
-/** Clave que identifica el peso de un récord de repeticiones. Es un dato, no un texto para el usuario. */
+/** Clave que identifica el peso de un récord de repeticiones o de tiempo. Es un dato, no un texto para el usuario. */
 const sameWeightKey = (peso) => `a ${peso}kg`
 
-/** Peso (kg) al que se refiere un récord de repeticiones, leído de su clave. */
-export function weightOfRepsRecord(pr) {
+/** Peso (kg) al que se refiere un récord de repeticiones o de tiempo, leído de su clave. */
+export function weightOfRecord(pr) {
   return Number(String(pr.detalle ?? '').replace(/[^\d.]/g, ''))
+}
+
+/** La marca de un récord lista para enseñar: {value, unit}. */
+export function recordAmount(pr, t, lang) {
+  if (!isSameWeight(pr.tipo)) {
+    return { value: formatNumber(pr.valor, lang, pr.tipo === 'peso_maximo' ? 1 : 0), unit: 'kg' }
+  }
+  const peso = weightOfRecord(pr)
+  const weight = formatNumber(peso, lang)
+  if (pr.tipo === 'reps_mismo_peso') return { value: pr.valor, unit: t('progressPage.repsAt', { weight }) }
+  return { value: formatSeconds(pr.valor), unit: peso > 0 ? t('progressPage.timeAt', { weight }) : '' }
 }
 
 /** Agrupa una lista en un Map según una clave (como Map.groupBy, que aún no está en todos los navegadores). */
@@ -44,7 +68,7 @@ function bestOf(history, exerciseId, tipo, detalle) {
  * Récords que bate una sesión (RN-4.05 a RN-4.09). Función pura: compara las series de trabajo con
  * el historial de récords y devuelve los nuevos, **como mucho uno por ejercicio y tipo** (el mejor
  * de la sesión). Así una serie ascendente (60, 62,5 y 65 kg) cuenta como un récord, no como tres.
- * En los récords de repeticiones, uno por cada peso que ya se había usado antes (`previousSets`
+ * En los récords de repeticiones y de tiempo, uno por cada peso que ya se había usado antes (`previousSets`
  * son las series de sesiones anteriores).
  */
 export function computeSessionRecords(
@@ -83,20 +107,17 @@ export function computeSessionRecords(
     }
 
     for (const [peso, atWeight] of groupBy(sets, (set) => set.pesoUtilizado)) {
-      const reps = Math.max(...atWeight.map((set) => set.repeticionesRealizadas))
       const key = sameWeightKey(peso)
-      // La marca anterior con ese peso: el récord ya registrado o la mejor serie de trabajo anterior.
-      const previous = Math.max(
-        bestOf(history, exerciseId, 'reps_mismo_peso', key),
-        ...previousSets
-          .filter(
-            (set) => set.ejercicioId === exerciseId && set.pesoUtilizado === peso && set.type !== 'warmup',
-          )
-          .map((set) => set.repeticionesRealizadas),
+      const previousAtWeight = previousSets.filter(
+        (set) => set.ejercicioId === exerciseId && set.pesoUtilizado === peso && set.type !== 'warmup',
       )
-      // La primera vez que se usa un peso no hay nada que batir: no cuenta como récord (RN-4.06).
-      if (previous > 0 && reps > previous) {
-        records.push(record(exerciseId, 'reps_mismo_peso', reps, key))
+      for (const { tipo, field } of SAME_WEIGHT) {
+        const amountOf = (set) => set[field] ?? 0
+        const amount = Math.max(...atWeight.map(amountOf))
+        // La marca anterior con ese peso: el récord ya registrado o la mejor serie de trabajo anterior.
+        const previous = Math.max(bestOf(history, exerciseId, tipo, key), ...previousAtWeight.map(amountOf))
+        // La primera vez que se usa un peso no hay nada que batir: no cuenta como récord (RN-4.06, RN-4.18).
+        if (previous > 0 && amount > previous) records.push(record(exerciseId, tipo, amount, key))
       }
     }
   }
@@ -154,8 +175,7 @@ export function recomputeRecordsFrom(fromTrainingId, { trainings, sets, records 
   // entero en cada sesión, que con años de entrenos importados tardaba segundos.
   const bestRecords = new Map()
   const bestSets = new Map()
-  const addRecord = (pr) =>
-    keepBest(bestRecords, pr.ejercicioId, pr.tipo === 'reps_mismo_peso' ? pr.detalle : pr.tipo, pr, 'valor')
+  const addRecord = (pr) => keepBest(bestRecords, pr.ejercicioId, recordSlot(pr), pr, 'valor')
   let nextRecord = 0
   let nextTraining = 0
 
@@ -166,8 +186,9 @@ export function recomputeRecordsFrom(fromTrainingId, { trainings, sets, records 
     }
     for (; timeOf(ordered[nextTraining].fecha) < when; nextTraining += 1) {
       for (const set of setsOf.get(ordered[nextTraining].id) ?? []) {
-        if (set.type !== 'warmup') {
-          keepBest(bestSets, set.ejercicioId, set.pesoUtilizado, set, 'repeticionesRealizadas')
+        if (set.type === 'warmup') continue
+        for (const { tipo, field } of SAME_WEIGHT) {
+          if (set[field] > 0) keepBest(bestSets, set.ejercicioId, `${tipo}|${set.pesoUtilizado}`, set, field)
         }
       }
     }

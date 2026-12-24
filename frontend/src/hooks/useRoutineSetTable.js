@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { isTimed } from '../utils/timedSets'
 import {
   applyProgression,
   prefillSets,
@@ -28,9 +29,11 @@ export function useRoutineSetTable({
   )
 
   const activeExerciseId = activeRoutineExercise?.ejercicioId
-  const suggested = activeRoutineExercise
-    ? suggestedWeight(activeRoutineExercise.repeticiones, latestSessions[activeExerciseId])
-    : null
+  // La doble progresión va por repeticiones: en los ejercicios por tiempo no hay nada que sugerir (RN-3.15).
+  const suggested =
+    activeRoutineExercise && !isTimed(activeRoutineExercise.ejercicio)
+      ? suggestedWeight(activeRoutineExercise.repeticiones, latestSessions[activeExerciseId])
+      : null
 
   const getSetValue = (routineExerciseId, serieNumero) =>
     setValue(setData, prefilled, `${routineExerciseId}-${serieNumero}`)

@@ -3,6 +3,7 @@ import { EMPTY_LIST, useLiveQuery } from '../lib/liveQuery'
 import { progressRepository } from '../repositories/progressRepository'
 import { estimateOneRmEpley } from '../utils/calculations'
 import { volumeByZone } from '../utils/muscleMap'
+import { bestSetsByDay, isTimedSet, measuredByTime } from '../utils/timedSets'
 
 const DAY = 86400000
 
@@ -47,10 +48,11 @@ export function useProgressData(now) {
   const last30 = useMemo(() => sets.filter((set) => +new Date(set.fecha) >= +now - 30 * DAY), [now, sets])
   const zoneVolumes = useMemo(() => volumeByZone(last30, exerciseById), [exerciseById, last30])
 
-  /** Ejercicios que has hecho, del más reciente al más antiguo. */
+  /** Ejercicios con alguna serie de trabajo, del más reciente al más antiguo. */
   const trainedExercises = useMemo(() => {
     const last = new Map()
     for (const set of sets) {
+      if (set.type === 'warmup') continue
       if (!last.has(set.ejercicioId) || set.fecha > last.get(set.ejercicioId))
         last.set(set.ejercicioId, set.fecha)
     }
@@ -60,10 +62,20 @@ export function useProgressData(now) {
       .filter(Boolean)
   }, [exerciseById, sets])
 
-  const oneRmSeriesFor = (exerciseId) => {
+  /** La mejor serie de cada día: {timed, series}. Por tiempo, la más larga; si no, la de mejor 1RM. */
+  const strengthSeriesFor = (exerciseId) => {
+    const own = sets.filter((set) => set.ejercicioId === exerciseId && set.type !== 'warmup')
+    if (measuredByTime(exerciseById.get(exerciseId), own)) {
+      const series = bestSetsByDay(own).map((set) => ({
+        date: set.fecha,
+        seconds: set.duracionSegundos,
+        weight: set.pesoUtilizado,
+      }))
+      return { timed: true, series }
+    }
     const byDay = new Map()
-    for (const set of sets) {
-      if (set.ejercicioId !== exerciseId || set.type === 'warmup') continue
+    for (const set of own) {
+      if (isTimedSet(set)) continue
       const day = set.fecha.slice(0, 10)
       const oneRm = estimateOneRmEpley(set.pesoUtilizado, set.repeticionesRealizadas)
       const current = byDay.get(day)
@@ -75,7 +87,10 @@ export function useProgressData(now) {
           reps: set.repeticionesRealizadas,
         })
     }
-    return Array.from(byDay.values()).sort((a, b) => (a.date < b.date ? -1 : 1))
+    return {
+      timed: false,
+      series: Array.from(byDay.values()).sort((a, b) => (a.date < b.date ? -1 : 1)),
+    }
   }
 
   const sortedMeasurements = useMemo(
@@ -92,7 +107,7 @@ export function useProgressData(now) {
     weeklyVolume,
     zoneVolumes,
     trainedExercises,
-    oneRmSeriesFor,
+    strengthSeriesFor,
     measurements: sortedMeasurements,
   }
 }

@@ -37,6 +37,7 @@ La CI ejecuta exactamente lo mismo y no se fusiona nada en rojo.
 ## Mejorar las traducciones
 
 - **Nombres de ejercicios**: busca el `id` del ejercicio en `backend/src/main/resources/catalog/exercises/` (un fichero por músculo principal, un ejercicio por línea) y cambia su `nameEs`. Es la contribución más fácil y más útil. Un test comprueba que cada ejercicio siga en una sola línea y en el fichero de su músculo.
+- **Repeticiones o tiempo**: en esa misma línea, `"timed": true` hace que el ejercicio se mida por tiempo. Un test fija cuántos hay: si lo cambias, cambia el número.
 - **Músculos, material y niveles**: `backend/src/main/java/com/myhomegym/catalog/CatalogVocabulary.java`.
 - **Textos de la interfaz**: `frontend/src/locales/*.json`.
 

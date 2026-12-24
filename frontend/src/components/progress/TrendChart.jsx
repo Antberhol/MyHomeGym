@@ -22,7 +22,14 @@ export function TrendChart({ data, dataKey, unit, format = (v) => v, height = 22
         <LineChart data={data} margin={{ left: 0, right: 12, top: 4, bottom: 0 }}>
           <CartesianGrid stroke="#353940" vertical={false} />
           <XAxis dataKey="label" tick={AXIS} axisLine={false} tickLine={false} minTickGap={16} />
-          <YAxis tick={AXIS} axisLine={false} tickLine={false} width={40} domain={['auto', 'auto']} />
+          <YAxis
+            tick={AXIS}
+            tickFormatter={format}
+            axisLine={false}
+            tickLine={false}
+            width={40}
+            domain={['auto', 'auto']}
+          />
           <Tooltip content={<ChartTooltip unit={unit} format={format} />} cursor={{ stroke: '#55575B' }} />
           <Line
             type="monotone"

@@ -128,6 +128,7 @@ public class CatalogService {
                 secondary.stream().map(m -> label(m, es)).toList(),
                 TYPE.getOrDefault(e.category(), "fuerza"),
                 es ? CATEGORY_ES.getOrDefault(e.category(), e.category()) : e.category(),
+                Boolean.TRUE.equals(e.timed()),
                 LEVEL.getOrDefault(e.level(), "intermedio"),
                 equipment,
                 e.force() == null ? null : es ? FORCE_ES.getOrDefault(e.force(), e.force()) : e.force(),

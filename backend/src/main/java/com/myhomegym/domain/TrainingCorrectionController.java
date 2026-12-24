@@ -20,6 +20,7 @@ import jakarta.validation.ConstraintViolation;
 import jakarta.validation.ConstraintViolationException;
 import jakarta.validation.Valid;
 import jakarta.validation.Validator;
+import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.PositiveOrZero;
@@ -45,7 +46,9 @@ public class TrainingCorrectionController {
         this.validator = validator;
     }
 
+    /** {@code duracionSegundos} solo viene en las series por tiempo; si falta, la serie conserva la suya. */
     public record SetCorrection(@NotBlank String id, @NotNull @PositiveOrZero Integer repeticionesRealizadas,
+            @PositiveOrZero @Max(PerformedSet.MAX_SECONDS) Integer duracionSegundos,
             @NotNull @PositiveOrZero Double pesoUtilizado) {
     }
 
@@ -72,6 +75,9 @@ public class TrainingCorrectionController {
                     .filter(found -> id.equals(found.getEntrenamientoId()))
                     .orElseThrow(() -> new NotFoundException("No existe la serie " + change.id()));
             set.setRepeticionesRealizadas(change.repeticionesRealizadas());
+            if (change.duracionSegundos() != null) {
+                set.setDuracionSegundos(change.duracionSegundos());
+            }
             set.setPesoUtilizado(change.pesoUtilizado());
             set.setUpdatedAt(body.updatedAt());
             sets.save(set);

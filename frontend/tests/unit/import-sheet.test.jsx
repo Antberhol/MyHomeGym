@@ -13,6 +13,7 @@ const STRONG = `${HEADER}
 2023-01-02 18:03:22,Leg Day,1h,Squat (Barbell),1,225,5,0,0,,,
 2023-01-02 18:03:22,Leg Day,1h,Landmine Row,1,45,8,0,0,,,
 2023-01-02 18:03:22,Leg Day,1h,Plank,1,0,0,0,60,,,
+2023-01-02 18:03:22,Leg Day,1h,Farmers Walk,1,60,0,50,0,,,
 2023-01-04 18:00:00,Leg Day,1h,Squat (Barbell),1,230,5,0,0,,,`
 const csv = (text) => ({ text: async () => text })
 const exercises = [
@@ -50,8 +51,8 @@ describe('importar de Hevy o Strong (AC-6.14)', () => {
     await open()
     const dialog = screen.getByRole('dialog', { name: 'Importar de Strong' })
     expect(dialog).toHaveTextContent('2 entrenos nuevos')
-    expect(dialog).toHaveTextContent('con 3 series')
-    expect(dialog).toHaveTextContent('1 serie sin repeticiones')
+    expect(dialog).toHaveTextContent('con 4 series')
+    expect(dialog).toHaveTextContent('1 serie sin repeticiones ni tiempo')
     expect(dialog).toHaveTextContent('Sentadilla con barra')
     expect(save).not.toHaveBeenCalled()
   })
@@ -82,6 +83,7 @@ describe('importar de Hevy o Strong (AC-6.14)', () => {
 
     const sent = save.mock.calls[0][0]
     expect(sent.exercises).toEqual([
+      expect.objectContaining({ nombre: 'Plank', grupoMuscularPrimario: 'core', porTiempo: true }),
       expect.objectContaining({ nombre: 'Squat (Barbell)', grupoMuscularPrimario: 'hombros' }),
     ])
     expect(sent.sets.map((set) => set.ejercicioId)).toContain('remo')

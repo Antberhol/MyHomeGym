@@ -1,11 +1,11 @@
-import { weightOfRepsRecord } from '../../lib/prs'
+import { recordAmount, recordSlot } from '../../lib/prs'
 import { Trophy } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { formatNumber, formatRelativeDay } from '../../utils/format'
+import { formatRelativeDay } from '../../utils/format'
 import { Chips, EmptyState, ListGroup, ListRow } from '../design-system'
 
-const TYPES = ['peso_maximo', 'reps_mismo_peso', 'volumen_serie', 'volumen_total']
+const TYPES = ['peso_maximo', 'reps_mismo_peso', 'tiempo_mismo_peso', 'volumen_serie', 'volumen_total']
 
 /** Récords: el mejor de cada ejercicio y tipo, el más reciente primero. */
 export function RecordsTab({ data }) {
@@ -16,7 +16,7 @@ export function RecordsTab({ data }) {
   const best = new Map()
   for (const pr of data.prs) {
     if (pr.tipo !== type) continue
-    const key = pr.tipo === 'reps_mismo_peso' ? `${pr.ejercicioId}|${pr.detalle}` : pr.ejercicioId
+    const key = `${pr.ejercicioId}|${recordSlot(pr)}`
     const current = best.get(key)
     if (!current || pr.valor > current.valor) best.set(key, pr)
   }
@@ -25,14 +25,6 @@ export function RecordsTab({ data }) {
     id === 'GLOBAL'
       ? t('progressPage.wholeSession')
       : (data.exerciseById.get(id)?.nombre ?? t('progress.unknownExercise'))
-
-  const valueOf = (pr) => {
-    if (pr.tipo === 'reps_mismo_peso') {
-      const weight = formatNumber(weightOfRepsRecord(pr), lang)
-      return { value: pr.valor, unit: t('progressPage.repsAt', { weight }) }
-    }
-    return { value: formatNumber(pr.valor, lang, pr.tipo === 'peso_maximo' ? 1 : 0), unit: 'kg' }
-  }
 
   return (
     <div className="space-y-4">
@@ -49,7 +41,7 @@ export function RecordsTab({ data }) {
       ) : (
         <ListGroup>
           {items.map((pr) => {
-            const { value, unit } = valueOf(pr)
+            const { value, unit } = recordAmount(pr, t, lang)
             return (
               <ListRow
                 key={pr.id}

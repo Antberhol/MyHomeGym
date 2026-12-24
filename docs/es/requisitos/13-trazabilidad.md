@@ -44,15 +44,15 @@ Todos los objetivos est√°n cubiertos por al menos un caso de uso. OBJ-08 (m√≥vil
 | CU-04 | FR-1.05, FR-1.06 |
 | CU-05 | FR-1.07, FR-1.08, FR-1.09, FR-4.09 |
 | CU-06 | FR-2.01, FR-2.02, FR-2.03 |
-| CU-07 | FR-2.04, FR-2.05, FR-2.06, FR-2.07 |
+| CU-07 | FR-2.04, FR-2.05, FR-2.06, FR-2.07, FR-2.12 |
 | CU-08 | FR-2.09, FR-2.11 |
 | CU-09 | FR-2.08 |
-| CU-10 | FR-2.10, FR-3.01, FR-3.03 a FR-3.11, FR-3.13 a FR-3.18, FR-4.01, FR-4.05 |
-| CU-11 | FR-3.02 a FR-3.10, FR-3.12 a FR-3.18, FR-4.05 |
+| CU-10 | FR-2.10, FR-3.01, FR-3.03 a FR-3.11, FR-3.13 a FR-3.18, FR-3.20, FR-3.21, FR-4.01, FR-4.05 |
+| CU-11 | FR-3.02 a FR-3.10, FR-3.12 a FR-3.18, FR-3.20, FR-3.21, FR-4.05 |
 | CU-12 | FR-3.19, FR-4.04 |
-| CU-13 | FR-4.02 a FR-4.09, FR-4.14 |
+| CU-13 | FR-4.02 a FR-4.09, FR-4.14, FR-4.15 |
 | CU-14 | FR-4.10 a FR-4.13 |
-| CU-15 | FR-5.01 a FR-5.07 |
+| CU-15 | FR-5.01 a FR-5.07, FR-5.10 |
 | CU-16 | FR-5.08 |
 | CU-17 | FR-5.09 |
 | CU-18 | FR-6.01, FR-6.02, FR-6.04, FR-6.05 |
@@ -79,6 +79,7 @@ Requisitos funcionales sin caso de uso: FR-6.11 y FR-6.13. FR-6.13 (copia autom√
 | `CatalogFilesTest.eachFileHoldsOneMuscleAndOneExercisePerLine` | AC-5.1, RN-5.01, RN-5.02, RN-5.03 |
 | `CatalogAndTranslationTest.everyExerciseHasASpanishNameAndAKnownGroup` | AC-5.1, RN-5.03, RN-5.04 |
 | `CatalogAndTranslationTest.translationsAreCachedAndFailuresFallBackToOriginal` | AC-5.4, RN-5.05, RN-5.06, RNF-2.04 |
+| `CatalogAndTranslationTest.holdsStretchesAndCardioAreMeasuredByTime` | AC-5.10, RN-5.14 |
 | `ExerciseNotesApiTest.notesArePrivateAndTravelWithTheBackup` | AC-5.6, RN-5.10, RN-6.01, RNF-1.05 |
 | `ExerciseNotesApiTest.noteWithoutExerciseIsRejected` | AC-5.6, RN-5.10, RNF-1.08 |
 | `DataIntegrityApiTest.deletingAFolderKeepsItsRoutinesWithoutFolder` | AC-2.7, RN-2.06, RNF-2.01 |
@@ -89,6 +90,7 @@ Requisitos funcionales sin caso de uso: FR-6.11 y FR-6.13. FR-6.13 (copia autom√
 | `DataIntegrityApiTest.mergeNeverTakesAnotherUsersRecords` | AC-6.2, RN-6.03, RNF-1.05 |
 | `TrainingCorrectionApiTest.correctingASessionUpdatesSetsVolumeAndRecordsTogether` | AC-4.9, RN-4.15, RNF-1.05 |
 | `TrainingCorrectionApiTest.anInvalidCorrectionChangesNothing` | AC-4.9, RN-4.15, RNF-1.05, RNF-1.08, RNF-2.01 |
+| `TimedSetsApiTest` (6 casos) | AC-2.10, AC-3.16, RN-2.11, RN-3.15, RN-4.18, RNF-1.08 |
 | `SpanishRegisterTest.mixedInstructionsEndUpInTu` | AC-5.9, RN-5.13 |
 | `SpanishRegisterTest.leavesNounsAndTextAlreadyInTuUntouched` | AC-5.9, RN-5.13 |
 | `SpanishRegisterTest.appliesOnlyToSpanishAndToCachedTranslationsToo` | AC-5.9, RN-5.05, RN-5.13 |
@@ -133,12 +135,15 @@ Requisitos funcionales sin caso de uso: FR-6.11 y FR-6.13. FR-6.13 (copia autom√
 | `finish-workout.test.js` (2 casos) | AC-3.14, RN-3.14, RN-4.15, RNF-2.03 |
 | `onboarding-and-dialogs.test.jsx` (5 casos) | AC-1.10, RN-1.14, RNF-3.09 |
 | `account.test.jsx` (7 casos) | AC-1.14, AC-1.15, AC-1.16, AC-1.17, AC-1.18, RN-1.15, RN-1.16, RN-1.17, RN-1.18 |
-| `workout-csv.test.js` (18 casos) | AC-6.14, AC-6.15, RN-6.16, RN-6.17, RN-6.18 |
-| `match-exercises.test.js` (25 casos) | AC-6.14, RN-6.19 |
-| `import-workouts.test.js` (8 casos) | AC-6.14, RN-4.15, RN-6.17, RN-6.20 |
+| `workout-csv.test.js` (21 casos) | AC-6.14, AC-6.15, RN-6.16, RN-6.17, RN-6.18 |
+| `match-exercises.test.js` (36 casos) | AC-6.14, RN-6.19 |
+| `import-workouts.test.js` (9 casos) | AC-6.14, RN-3.15, RN-4.15, RN-6.17, RN-6.20 |
 | `import-sheet.test.jsx` (7 casos) | AC-6.14, AC-6.15, RN-6.17, RN-6.18, RN-6.19 |
 | `dates.test.js` (3 casos) | RN-4.17 |
 | `auto-backup.test.jsx` (5 casos) | AC-6.16, RN-6.23 |
+| `timed-sets.test.js` (22 casos) | AC-3.16, AC-4.11, RN-3.15, RN-4.15, RN-4.18 |
+| `timed-workout.test.jsx` (17 casos) | AC-2.10, AC-3.16, AC-3.17, AC-5.10, RN-2.11, RN-3.15, RN-3.16, RN-3.17 |
+| `timed-progress.test.jsx` (5 casos) | AC-4.11, RN-4.18 |
 | `npm run check:i18n` | AC-6.7, RN-6.09, RNF-6.05 |
 
 ## 13.4 Cobertura de las reglas de negocio
@@ -175,6 +180,7 @@ Requisitos funcionales sin caso de uso: FR-6.11 y FR-6.13. FR-6.13 (copia autom√
 | RN-2.08 | Manual (ver la prueba de aceptaci√≥n del m√≥dulo) |
 | RN-2.09 | Automatizada (DataIntegrityApiTest, backup-and-notes.test.js) |
 | RN-2.10 | Automatizada (DataIntegrityApiTest) |
+| RN-2.11 | Automatizada (TimedSetsApiTest, timed-workout.test.jsx) |
 | RN-3.01 | Automatizada (workout-rules.test.js) |
 | RN-3.02 | Automatizada (workout-rules.test.js) |
 | RN-3.03 | Automatizada (workout-rules.test.js) |
@@ -189,6 +195,9 @@ Requisitos funcionales sin caso de uso: FR-6.11 y FR-6.13. FR-6.13 (copia autom√
 | RN-3.12 | Automatizada (DataIntegrityApiTest) |
 | RN-3.13 | Automatizada (workout-session-storage.test.js) |
 | RN-3.14 | Automatizada (finish-workout.test.js) |
+| RN-3.15 | Automatizada (timed-sets.test.js, TimedSetsApiTest, import-workouts.test.js) |
+| RN-3.16 | Automatizada (timed-workout.test.jsx) |
+| RN-3.17 | Automatizada (timed-workout.test.jsx) |
 | RN-4.01 | Automatizada (streaks-and-plates.test.js) |
 | RN-4.02 | Automatizada (streaks-and-plates.test.js) |
 | RN-4.03 | Automatizada (streaks-and-plates.test.js, ui-rules.test.js) |
@@ -206,6 +215,7 @@ Requisitos funcionales sin caso de uso: FR-6.11 y FR-6.13. FR-6.13 (copia autom√
 | RN-4.15 | Automatizada (TrainingCorrectionApiTest, session-correction.test.js) |
 | RN-4.16 | Automatizada (body-figure.test.js) |
 | RN-4.17 | Automatizada (dates.test.js) |
+| RN-4.18 | Automatizada (timed-sets.test.js, TimedSetsApiTest) |
 | RN-5.01 | Automatizada (CatalogFilesTest) |
 | RN-5.02 | Automatizada (CatalogFilesTest) |
 | RN-5.03 | Automatizada (CatalogAndTranslationTest, CatalogFilesTest) |
@@ -219,6 +229,7 @@ Requisitos funcionales sin caso de uso: FR-6.11 y FR-6.13. FR-6.13 (copia autom√
 | RN-5.11 | Automatizada (backup-and-notes.test.js) |
 | RN-5.12 | Automatizada (DataIntegrityApiTest) |
 | RN-5.13 | Automatizada (SpanishRegisterTest) |
+| RN-5.14 | Automatizada (CatalogAndTranslationTest) |
 | RN-6.01 | Automatizada (ApiIntegrationTest, ExerciseNotesApiTest) |
 | RN-6.02 | Automatizada (backup-and-notes.test.js) |
 | RN-6.03 | Automatizada (DataIntegrityApiTest, BackupMergeTest) |
@@ -245,7 +256,7 @@ Requisitos funcionales sin caso de uso: FR-6.11 y FR-6.13. FR-6.13 (copia autom√
 | RN-6.24 | Automatizada (RestoreBackupCommandTest) |
 | RN-6.25 | Automatizada (RestoreBackupCommandTest) |
 
-**88 de 99 reglas** tienen al menos un test autom√°tico. Las 11 restantes se comprueban con pruebas de aceptaci√≥n manuales.
+**94 de 105 reglas** tienen al menos un test autom√°tico. Las 11 restantes se comprueban con pruebas de aceptaci√≥n manuales.
 
 ## 13.5 Cobertura de las pruebas de aceptaci√≥n
 
@@ -278,6 +289,7 @@ Requisitos funcionales sin caso de uso: FR-6.11 y FR-6.13. FR-6.13 (copia autom√
 | AC-2.7 | Automatizada |
 | AC-2.8 | Automatizada |
 | AC-2.9 | Automatizada |
+| AC-2.10 | Automatizada |
 | AC-3.1 | Automatizada |
 | AC-3.2 | Automatizada |
 | AC-3.3 | Prueba de navegador (13/11/2026) |
@@ -293,6 +305,8 @@ Requisitos funcionales sin caso de uso: FR-6.11 y FR-6.13. FR-6.13 (copia autom√
 | AC-3.13 | Automatizada |
 | AC-3.14 | Automatizada |
 | AC-3.15 | Automatizada |
+| AC-3.16 | Automatizada |
+| AC-3.17 | Automatizada |
 | AC-4.1 | Automatizada |
 | AC-4.2 | Automatizada |
 | AC-4.3 | Automatizada |
@@ -303,6 +317,7 @@ Requisitos funcionales sin caso de uso: FR-6.11 y FR-6.13. FR-6.13 (copia autom√
 | AC-4.8 | Automatizada |
 | AC-4.9 | Automatizada |
 | AC-4.10 | Automatizada |
+| AC-4.11 | Automatizada |
 | AC-5.1 | Automatizada |
 | AC-5.2 | Automatizada |
 | AC-5.3 | Manual |
@@ -312,6 +327,7 @@ Requisitos funcionales sin caso de uso: FR-6.11 y FR-6.13. FR-6.13 (copia autom√
 | AC-5.7 | Manual |
 | AC-5.8 | Automatizada |
 | AC-5.9 | Automatizada |
+| AC-5.10 | Automatizada |
 | AC-6.1 | Automatizada |
 | AC-6.2 | Automatizada |
 | AC-6.3 | Automatizada |
@@ -330,4 +346,4 @@ Requisitos funcionales sin caso de uso: FR-6.11 y FR-6.13. FR-6.13 (copia autom√
 | AC-6.16 | Automatizada |
 | AC-6.17 | Automatizada |
 
-**61 de 78 pruebas** est√°n automatizadas o verificadas con una prueba de navegador.
+**66 de 83 pruebas** est√°n automatizadas o verificadas con una prueba de navegador.

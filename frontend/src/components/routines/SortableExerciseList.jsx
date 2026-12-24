@@ -17,6 +17,7 @@ import {
 import { CSS } from '@dnd-kit/utilities'
 import { GripVertical } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
+import { targetText } from '../../utils/routineTargets'
 import { ExerciseThumbnail } from '../exercises/ExerciseThumbnail'
 
 function Row({ item, index, onOpen }) {
@@ -53,13 +54,7 @@ function Row({ item, index, onOpen }) {
           <span className="block truncate font-semibold text-gym-text-bright">
             {item.ejercicio?.nombre ?? t('sortableExerciseList.exerciseNotFound')}
           </span>
-          <span className="tabular block text-sm text-gym-text-muted">
-            {t('workout.target', {
-              series: item.series,
-              reps: item.repeticiones,
-              rest: item.descansoSegundos,
-            })}
-          </span>
+          <span className="tabular block text-sm text-gym-text-muted">{targetText(item, t)}</span>
         </span>
         <span className="tabular font-display text-lg font-extrabold text-gym-text-muted" aria-hidden="true">
           {index + 1}

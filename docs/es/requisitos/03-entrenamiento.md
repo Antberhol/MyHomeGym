@@ -24,7 +24,9 @@
 | FR-3.16 | Si se cierra o recarga la app durante un entreno, al volver se recupera tal como estaba. | Must |
 | FR-3.17 | Al terminar se guarda el entreno y se muestra un resumen con duración, volumen, series, desglose por ejercicio, notas y récords batidos. | Must |
 | FR-3.18 | Desde el resumen se puede compartir una imagen de la sesión. | Could |
-| FR-3.19 | Una sesión pasada se puede abrir desde Inicio para corregir kilos y repeticiones, o copiarla como texto o CSV. Al guardar la corrección se recalculan su volumen y los récords afectados (RN-4.15). | Should |
+| FR-3.19 | Una sesión pasada se puede abrir desde Inicio para corregir kilos, repeticiones y tiempos, o copiarla como texto o CSV. Al guardar la corrección se recalculan su volumen y los récords afectados (RN-4.15). | Should |
+| FR-3.20 | En los ejercicios que se miden por tiempo (planchas, isométricos, estiramientos, cardio) cada serie lleva un tiempo en vez de repeticiones, con o sin peso. | Must |
+| FR-3.21 | Un cronómetro mide la serie, avisa al llegar al objetivo y, al pararlo, apunta el tiempo, da la serie por hecha y empieza el descanso. | Should |
 
 ## Reglas de negocio
 
@@ -36,7 +38,7 @@
 | RN-3.04 | La duración guardada es la del cronómetro en minutos, sin contar las pausas, salvo que el usuario la cambie a mano. |
 | RN-3.05 | El entreno y todas sus series se guardan en una única transacción: o todo o nada. Si ya existe un entreno o una serie con ese id, se rechaza. |
 | RN-3.06 | Borrar un entreno borra también sus series. |
-| RN-3.07 | Volumen de una serie = kilos × repeticiones. El volumen de un entreno es la suma de sus series que no son de calentamiento. |
+| RN-3.07 | Volumen de una serie = kilos × repeticiones; el de una serie por tiempo es 0. El volumen de un entreno es la suma de sus series que no son de calentamiento. |
 | RN-3.08 | El estado del entreno en curso se guarda en el navegador (`localStorage`) a cada cambio y se borra al terminar o descartar: recargar la página en el resumen no lo vuelve a abrir. |
 | RN-3.09 | **Calculadora de discos:** reparte (objetivo − barra) / 2 por lado con discos de 25, 20, 15, 10, 5, 2,5 y 1,25 kg, de mayor a menor. Si no es exacto, informa del peso más cercano por debajo y de la diferencia. Barra por defecto: 20 kg. |
 | RN-3.10 | El cronómetro y el descanso se calculan con la hora real, no contando segundos: siguen siendo correctos aunque el móvil se bloquee o la app pase a segundo plano. Al volver, el descanso que ya ha vencido termina en el acto. |
@@ -44,6 +46,9 @@
 | RN-3.12 | Una serie admite RPE de 1 a 10 y uno de los cuatro tipos (`normal`, `warmup`, `dropset`, `failure`); el servidor rechaza otros valores. |
 | RN-3.13 | Cada cuenta tiene su propio entreno en curso en el navegador: otra cuenta que entre en el mismo dispositivo ni lo ve ni lo pisa. |
 | RN-3.14 | Un entreno conserva su identificador en todos los intentos de guardarlo, también tras recargar. Si un intento llegó al servidor pero se perdió la respuesta, el siguiente no lo duplica: el resumen muestra lo que se guardó ([ADR-0005](../adr/0005-guardado-fiable.md)). |
+| RN-3.15 | **Series por tiempo.** La medida la decide el ejercicio (RN-5.14), no cada serie. Una serie por tiempo se guarda con sus segundos (de 1 a 86.400) y 0 repeticiones; sin tiempo, no se guarda. No tiene 1RM ni sugerencia de peso. Las series que ya se guardaron en repeticiones se quedan como están. |
+| RN-3.16 | **Cronómetro de la serie.** Solo hay uno a la vez y se calcula con la hora real: sigue contando con el móvil bloqueado, en otra pantalla o tras recargar. Empezarlo corta el descanso. Cancelarlo no apunta nada. Terminar el entreno con una serie en marcha la guarda con lo que lleve. |
+| RN-3.17 | Al llegar al objetivo suena y vibra una sola vez, y el cronómetro sigue. Con un objetivo de hasta 10 minutos, la pantalla no se apaga hasta entonces, si el navegador lo permite (por HTTPS o en el propio ordenador). |
 
 ## Pruebas de aceptación
 
@@ -141,3 +146,17 @@
 - **Cuando** el usuario recarga la página.
 - **Entonces** no aparece ningún entreno en curso.
 - *Automatizado:* `workout-session-storage.test.js › al terminar se borra…`. Verificado además con prueba de navegador (22/12/2026).
+
+### AC-3.16: Apuntar una serie por tiempo
+- **Dado** un entreno con la plancha, que otro día se apuntó como 0 × 12.
+- **Entonces** la tabla pide un tiempo en vez de repeticiones, y las 12 repeticiones de aquel día no sirven para marcar la serie de hoy.
+- **Cuando** el usuario escribe `130` con el teclado numérico.
+- **Entonces** el campo muestra 1:30, y la serie se guarda con 90 segundos y 0 repeticiones.
+- *Automatizado:* `timed-workout.test.jsx` (bloque "tabla de series por tiempo"), `timed-sets.test.js` y `TimedSetsApiTest` (6 casos). Verificado además con el `.jar` y un navegador (24/12/2026).
+
+### AC-3.17: Cronometrar una serie
+- **Dado** una plancha con objetivo de 45 s.
+- **Cuando** el usuario pulsa "Cronometrar la serie 1", cambia de pantalla, vuelve y para a los 53 s.
+- **Entonces** ha sonado una vez a los 45 s, la serie queda hecha con 0:53 y empieza el descanso.
+- **Y** si termina el entreno con la bici en marcha, la serie se guarda con lo que llevaba.
+- *Automatizado:* `timed-workout.test.jsx` (bloque "cronómetro de la serie"). Verificado además con el `.jar` y un navegador (24/12/2026).

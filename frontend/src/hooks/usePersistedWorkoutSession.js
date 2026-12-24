@@ -28,6 +28,7 @@ function readSession(key) {
       activeExerciseIndex: Number(parsed.activeExerciseIndex ?? 0),
       freeExercisesDraft: Array.isArray(parsed.freeExercisesDraft) ? parsed.freeExercisesDraft : [],
       trainingId: parsed.trainingId ?? null,
+      setClock: parsed.setClock ?? null,
     }
   } catch {
     return null
@@ -76,6 +77,7 @@ export function usePersistedWorkoutSession({
   activeExerciseIndex,
   freeExercisesDraft = [],
   trainingId = null,
+  setClock = null,
 }) {
   const userId = useAuthStore((state) => state.user?.id)
 
@@ -89,6 +91,7 @@ export function usePersistedWorkoutSession({
       activeExerciseIndex,
       freeExercisesDraft,
       trainingId,
+      setClock,
     }
 
     if (!isActive || !hasSessionInProgress(session)) {
@@ -103,6 +106,7 @@ export function usePersistedWorkoutSession({
     freeExercisesDraft,
     selectedRoutineId,
     sessionSeconds,
+    setClock,
     setData,
     trainingId,
     userId,

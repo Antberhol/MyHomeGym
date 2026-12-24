@@ -19,7 +19,7 @@ public class PersonalRecord extends OwnedEntity {
     private String ejercicioId;
 
     @NotBlank
-    @Pattern(regexp = "peso_maximo|reps_mismo_peso|volumen_serie|volumen_total")
+    @Pattern(regexp = "peso_maximo|reps_mismo_peso|tiempo_mismo_peso|volumen_serie|volumen_total")
     @Size(max = 30)
     private String tipo;
 

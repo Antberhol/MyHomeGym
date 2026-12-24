@@ -18,6 +18,7 @@ Todos los cambios relevantes de MyHomeGym. El formato sigue [Keep a Changelog](h
 - Spring Boot 3.5.16.
 
 ### Añadido
+- **Series por tiempo**: planchas, isométricos, estiramientos y cardio se apuntan en minutos y segundos, con un cronómetro que suena al llegar al objetivo y apunta la serie al pararlo. Tienen su objetivo en las rutinas, su récord y su curva, y al importar de Hevy o Strong ya no se pierden (FR-3.20, FR-3.21).
 - **Copia automática diaria** de la base de datos, con las 7 últimas a mano y una orden para volver a una de ellas, `--restore-backup=2026-12-23`. Funciona también con la base de datos dañada (FR-6.13, FR-6.14).
 - **Importar tu historial de Hevy o Strong**, en Configuración, con vista previa y los récords en su fecha (FR-6.12).
 - La ficha de una sesión enseña las notas del entreno.
@@ -45,6 +46,7 @@ Todos los cambios relevantes de MyHomeGym. El formato sigue [Keep a Changelog](h
 
 ### Corregido
 
+- Progreso → Fuerza fallaba si de un ejercicio solo había series de calentamiento.
 - **Desde el móvil, entrando por `http://<ip>:8080`, no se podía terminar el asistente inicial, guardar un entreno, crear una rutina ni apuntar una medición** (RNF-7.07). Copiar una sesión tampoco funcionaba.
 - Al recargar en el resumen, el entreno recién terminado volvía a estar en curso y se podía guardar dos veces (RN-3.08).
 - Reintentar un guardado cuya respuesta se había perdido duplicaba el entreno (RN-3.14).

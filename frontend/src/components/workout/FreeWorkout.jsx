@@ -1,6 +1,7 @@
 import { Plus } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { previousValues } from '../../utils/workoutRules'
 import { Button, EmptyState } from '../design-system'
 import { ExercisePicker } from '../exercises/ExercisePicker'
 import { ExerciseBlock } from './ExerciseBlock'
@@ -18,6 +19,7 @@ export function FreeWorkout({
   onStartRest,
   exerciseNotes,
   onUpdateExerciseNote,
+  clockFor,
 }) {
   const { t } = useTranslation()
   const [pickerOpen, setPickerOpen] = useState(false)
@@ -41,9 +43,7 @@ export function FreeWorkout({
           const rows = draft.sets.map((set, index) => ({
             key: `${draft.id}-${index}`,
             ...set,
-            previous: previous[index]
-              ? { peso: previous[index].pesoUtilizado, reps: previous[index].repeticionesRealizadas }
-              : null,
+            previous: previousValues(previous[index]),
           }))
           return (
             <ExerciseBlock
@@ -58,6 +58,7 @@ export function FreeWorkout({
                 onUpdateSet(draft.id, index, 'done', done)
                 if (done) onStartRest(90)
               }}
+              clock={clockFor(draft.id)}
               onAddSet={() => onAddSet(draft.id)}
               onRemoveSet={(index) => onRemoveSet(draft.id, index)}
               onRemoveExercise={() => onRemoveExercise(draft.id)}

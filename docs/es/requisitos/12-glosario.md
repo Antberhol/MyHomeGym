@@ -25,11 +25,12 @@
 | **Plantilla** | Rutina prediseñada (Full Body 3 días, Push Pull Legs, Upper Lower 4 días, Fuerza 5x5) que se copia a las rutinas del usuario. |
 | **PWA** | *Progressive Web App*: web que se puede instalar en el móvil o el escritorio como si fuera una app. |
 | **Racha** | Días (o semanas) seguidos con al menos un entreno, contando desde hoy o desde el periodo anterior. |
-| **Récord personal (PR)** | La mejor marca del usuario en un ejercicio: peso máximo, más repeticiones con un peso, mejor serie o mejor sesión. |
+| **Récord personal (PR)** | La mejor marca del usuario en un ejercicio: peso máximo, más repeticiones o más tiempo con un peso, mejor serie o mejor sesión. |
 | **Repeticiones objetivo** | Repeticiones que se pretende hacer en cada serie: un número (`5`) o un rango (`8-12`). |
 | **Rutina** | Plan de entrenamiento con nombre, días de la semana y una lista ordenada de ejercicios. |
 | **RPE** | *Rate of Perceived Exertion*: esfuerzo percibido de una serie, de 6 (fácil) a 10 (no podía hacer ni una más). |
 | **Serie** | Bloque de repeticiones seguidas de un ejercicio con un peso. |
+| **Serie por tiempo** | Serie que se mide en segundos en vez de en repeticiones: una plancha, un estiramiento o un rato de bici. |
 | **Serie de trabajo** | Cualquier serie que no es de calentamiento. |
 | **Token de refresco** | Credencial de larga duración (30 días) que permite obtener un JWT nuevo sin volver a escribir la contraseña. Es de un solo uso. |
 | **Volumen** | Kilos × repeticiones. El volumen de una sesión, de un ejercicio o de un músculo es la suma de sus series de trabajo. |

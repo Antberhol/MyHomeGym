@@ -22,12 +22,19 @@ export function planImport({ app, workouts }, { userId, trainings, exercises }) 
   const fresh = workouts
     .map((workout) => ({ ...workout, id: `${app.toLowerCase()}-${userId}-${workout.key}` }))
     .filter((workout) => !existing.has(workout.id))
-  const names = new Set(fresh.flatMap((workout) => workout.sets.map((set) => set.exercise)))
+  // Cada nombre, y si todas sus series son por tiempo: si hay que crear el ejercicio, se crea así (RN-3.15).
+  const timedByName = new Map()
+  for (const set of fresh.flatMap((workout) => workout.sets)) {
+    timedByName.set(set.exercise, set.seconds > 0 && timedByName.get(set.exercise) !== false)
+  }
   return {
     workouts: fresh,
     known: workouts.length - fresh.length,
     setCount: fresh.reduce((total, workout) => total + workout.sets.length, 0),
-    exercises: matchExercises([...names], exercises),
+    exercises: matchExercises([...timedByName.keys()], exercises).map((item) => ({
+      ...item,
+      timed: timedByName.get(item.name),
+    })),
   }
 }
 
@@ -57,6 +64,7 @@ function toTraining(workout, unit, idByName) {
       ejercicioId,
       serieNumero: counts[ejercicioId],
       repeticionesRealizadas: set.reps,
+      ...(set.seconds > 0 && { duracionSegundos: set.seconds }),
       pesoUtilizado: isAssisted(set.exercise) ? 0 : toKg(set.weight, unit),
       rpe: set.rpe,
       type: set.type,
@@ -92,6 +100,7 @@ export async function importWorkouts({ workouts, unit, choices }) {
       id: newId(),
       nombre: choice.name.slice(0, MAX_NAME),
       grupoMuscularPrimario: choice.group,
+      ...(choice.timed && { porTiempo: true }),
       esPersonalizado: true,
     }))
   const created = new Map(exercises.map((exercise) => [exercise.nombre, exercise.id]))

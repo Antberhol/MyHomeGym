@@ -20,6 +20,7 @@
 | FR-4.12 | Al tocar un músculo del mapa se muestra su volumen en el periodo. | Should |
 | FR-4.13 | Bajo el mapa se listan los músculos de más a menos trabajados, y aparte los no trabajados. | Should |
 | FR-4.14 | Sin entrenos, Progreso muestra un estado vacío que invita a entrenar, sin gráficas vacías. | Must |
+| FR-4.15 | En los ejercicios por tiempo, Progreso → Fuerza y la ficha del ejercicio muestran el mejor tiempo y su curva en lugar del 1RM. | Should |
 
 ## Reglas de negocio
 
@@ -39,9 +40,10 @@
 | RN-4.12 | El color del mapa es un único azul cuya intensidad sube con el nivel; la leyenda usa la misma escala. |
 | RN-4.13 | Cada grupo dibujado en la figura corresponde a una zona de la app. Aductores y abductores no están dibujados, pero sí aparecen en las listas. |
 | RN-4.14 | Volúmenes de 10.000 kg o más se muestran en toneladas. |
-| RN-4.15 | **Corregir una sesión pasada recalcula los récords** de esa sesión y de todas las posteriores, en orden, como si cada una se acabase de guardar con las series ya corregidas (RN-4.05 a RN-4.09). Los récords de sesiones anteriores no cambian, y los de sesiones que ya no existen se conservan y cuentan como marca a batir. Las series, el volumen y los récords se guardan en una sola transacción: o se guarda todo o no cambia nada. |
+| RN-4.15 | **Corregir una sesión pasada recalcula los récords** de esa sesión y de todas las posteriores, en orden, como si cada una se acabase de guardar con las series ya corregidas (RN-4.05 a RN-4.09 y RN-4.18). Los récords de sesiones anteriores no cambian, y los de sesiones que ya no existen se conservan y cuentan como marca a batir. Las series, el volumen y los récords se guardan en una sola transacción: o se guarda todo o no cambia nada. |
 | RN-4.16 | El mapa muscular da el mismo resultado con la app en español y en inglés: los músculos del catálogo se reconocen en los dos idiomas. |
 | RN-4.17 | Una fecha que no es de este año se muestra con su año. En el gráfico de las últimas semanas no hace falta. |
+| RN-4.18 | **Récord de tiempo con un mismo peso:** cuando la serie de trabajo más larga de la sesión supera a todas las anteriores con exactamente esos kilos. Como mucho uno por peso y sesión, y la primera vez no cuenta, igual que con las repeticiones (RN-4.06). |
 
 ## Pruebas de aceptación
 
@@ -106,3 +108,10 @@
 - **Cuando** abre el diagrama corporal.
 - **Entonces** el pecho y los cuádriceps aparecen trabajados, igual que con la app en español, y no solo los bíceps y los tríceps.
 - *Automatizado:* `body-figure.test.js › el mapa muscular funciona igual con el catálogo en inglés y en español (RN-4.16)`. Verificado además con prueba de navegador (17/11/2026).
+
+### AC-4.11: Progreso de un ejercicio por tiempo
+- **Dado** planchas de 45 s, 1:15 y 1:10 en tres días distintos.
+- **Cuando** el usuario elige la plancha en Progreso → Fuerza.
+- **Entonces** ve que la mejor es 1:15, la última 1:10 y el cambio +0:25, sin ningún 1RM.
+- **Y** en Récords → Tiempo sale la más larga con cada peso.
+- *Automatizado:* `timed-progress.test.jsx` y `timed-sets.test.js` (bloque "récord de tiempo").

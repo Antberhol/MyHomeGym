@@ -2,6 +2,7 @@ import { Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { MUSCLE_GROUPS } from '../../constants/muscleGroups'
+import { isTimed } from '../../utils/timedSets'
 import { Button, Chips, Input, Textarea } from '../design-system'
 import { Sheet } from '../ui/BottomSheet'
 
@@ -15,6 +16,7 @@ export function CustomExerciseSheet({ exercise, onSave, onDelete, onClose }) {
     grupoMuscularPrimario: exercise?.grupoMuscularPrimario ?? 'pecho',
     equipoNecesario: exercise?.equipoNecesario ?? '',
     nivelDificultad: exercise?.nivelDificultad ?? 'basico',
+    porTiempo: isTimed(exercise),
     instrucciones: exercise?.instrucciones ?? '',
   })
   const [confirmDelete, setConfirmDelete] = useState(false)
@@ -53,6 +55,19 @@ export function CustomExerciseSheet({ exercise, onSave, onDelete, onClose }) {
             onChange={set('grupoMuscularPrimario')}
             options={MUSCLE_GROUPS.map((value) => ({ value, label: t(`muscleGroups.${value}`) }))}
           />
+        </div>
+        <div className="space-y-1.5">
+          <p className="text-sm font-semibold text-gym-text-dim">{t('customExercise.measure')}</p>
+          <Chips
+            label={t('customExercise.measure')}
+            value={form.porTiempo}
+            onChange={set('porTiempo')}
+            options={[
+              { value: false, label: t('customExercise.measureReps') },
+              { value: true, label: t('customExercise.measureTime') },
+            ]}
+          />
+          <p className="text-sm text-gym-text-muted">{t('customExercise.measureHint')}</p>
         </div>
         <Input
           label={t('customExercise.equipment')}

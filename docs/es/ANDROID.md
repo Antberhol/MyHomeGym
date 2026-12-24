@@ -81,7 +81,7 @@ Cada cambio del backend lleva su test (regla 5 de [AGENTS.md](../../AGENTS.es.md
 | Avisos de racha y de descanso | API `Notification` del navegador | No existe dentro de la app. Hay que programar notificaciones locales y pedir el permiso de notificaciones (Android 13 o superior). | `@capacitor/local-notifications` |
 | Fin del descanso con la pantalla apagada | El descanso ya se calcula con la hora real, pero el aviso depende de un temporizador del navegador | Android pausa la app en segundo plano: el aviso tiene que programarse como notificación local a la hora exacta de fin. Basta cambiar `scheduleRestTimerNotification`. | `@capacitor/local-notifications` |
 | Vibración | `navigator.vibrate` | Más fiable con el plugin nativo | `@capacitor/haptics` |
-| Pantalla encendida durante el entreno | No existe | Imprescindible en un gimnasio | `@capacitor-community/keep-awake` |
+| Pantalla encendida durante el entreno | Solo en una serie con objetivo de hasta 10 minutos, y por HTTPS | Imprescindible en un gimnasio | `@capacitor-community/keep-awake` |
 | Descargar la copia JSON, el CSV o el PDF | Enlace `<a download>` | No descarga nada. Hay que guardar el fichero y abrir el menú de compartir. | `@capacitor/filesystem` + `@capacitor/share` |
 | Restaurar una copia | `<input type="file">` | Funciona, pero conviene probarlo | — |
 | Botón o gesto "atrás" | Historial del navegador | Debe cerrar primero la hoja abierta y, en la pantalla de inicio, salir de la app | `@capacitor/app` |

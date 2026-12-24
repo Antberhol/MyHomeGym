@@ -17,6 +17,7 @@
 | FR-2.09 | La app ofrece plantillas listas (Full Body 3 días, Push Pull Legs, Upper Lower 4 días, Fuerza 5x5) que crean una rutina completa con un toque. | Should |
 | FR-2.10 | Desde el detalle de una rutina se puede empezar a entrenarla directamente. | Must |
 | FR-2.11 | Todas las plantillas se ven a la vez, sin tarjetas cortadas ni desplazamiento horizontal oculto. | Must |
+| FR-2.12 | En un ejercicio por tiempo, el objetivo es un tiempo en vez de unas repeticiones. | Should |
 
 ## Reglas de negocio
 
@@ -32,6 +33,7 @@
 | RN-2.08 | El color de una rutina se elige entre los colores de disco; el texto encima se oscurece o aclara para que se lea. |
 | RN-2.09 | Un campo opcional se puede vaciar: al guardar cambios, un campo sin valor se envía como `null` y el servidor lo vacía. Así una rutina se puede sacar de su carpeta ("Sin carpeta") y una descripción se puede borrar. Un campo obligatorio no se puede vaciar. |
 | RN-2.10 | Un ejercicio de rutina tiene de 1 a 20 series y un descanso de 0 a 3.600 s; el servidor rechaza otros valores. |
+| RN-2.11 | **Tiempo objetivo:** de 1 a 86.400 segundos, guardado aparte de las repeticiones objetivo. Al añadir un ejercicio por tiempo llega con 3 series de 30 s; si es de cardio, con 1 de 20 minutos. Un ejercicio que ya estaba en la rutina con unas repeticiones no las convierte en segundos: sale sin objetivo hasta que se le ponga uno ([ADR-0010](../adr/0010-series-por-tiempo.md)). |
 
 ## Pruebas de aceptación
 
@@ -93,3 +95,10 @@
 - **Cuando** llega al servidor un ejercicio de rutina con 0 series, con 21 series o con un descanso negativo.
 - **Entonces** se rechaza y no se guarda.
 - *Automatizado:* `DataIntegrityApiTest.invalidValuesAreRejected`.
+
+### AC-2.10: Objetivo de tiempo
+- **Dado** una rutina antigua con la plancha en 3 × `8-12`.
+- **Cuando** el usuario la abre.
+- **Entonces** la plancha sale como "3 series, descanso 60 s", no como de 8 a 12 segundos.
+- **Y** al tocarla y elegir 45 s, sale como 3 × 45 s.
+- *Automatizado:* `timed-workout.test.jsx` (bloque "objetivo de tiempo en las rutinas") y `TimedSetsApiTest.routinesKeepATargetTimeAndOwnExercisesCanBeTimed`. Verificado además con el `.jar` sobre una base de datos de la versión anterior (24/12/2026).

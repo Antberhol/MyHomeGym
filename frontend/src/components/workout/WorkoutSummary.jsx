@@ -1,6 +1,6 @@
 import { Share2, Trophy } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { formatNumber, formatVolume } from '../../utils/format'
+import { formatExerciseTotal, formatVolume } from '../../utils/format'
 import { Button, ListGroup, ListRow, Section, Stat, StatGrid } from '../design-system'
 import { WorkoutShareCard } from '../share/WorkoutShareCard'
 
@@ -42,19 +42,24 @@ export function WorkoutSummary({ summary, sharePreviewData, onShare, onExit }) {
           <p className="text-gym-text-muted">{t('training.summary.noBreakdown')}</p>
         ) : (
           <ListGroup>
-            {summary.byExercise.map((item) => (
-              <ListRow
-                key={item.exerciseId}
-                title={item.name}
-                subtitle={t('workout.setsCount', { count: item.sets })}
-                trailing={
-                  <span className="tabular font-display text-xl font-extrabold text-gym-text-bright">
-                    {formatNumber(item.volume, lang, 0)}{' '}
-                    <span className="font-body text-sm font-semibold text-gym-text-muted">kg</span>
-                  </span>
-                }
-              />
-            ))}
+            {summary.byExercise.map((item) => {
+              const total = formatExerciseTotal(item, lang)
+              return (
+                <ListRow
+                  key={item.exerciseId}
+                  title={item.name}
+                  subtitle={t('workout.setsCount', { count: item.sets })}
+                  trailing={
+                    <span className="tabular font-display text-xl font-extrabold text-gym-text-bright">
+                      {total.value}{' '}
+                      <span className="font-body text-sm font-semibold text-gym-text-muted">
+                        {total.unit}
+                      </span>
+                    </span>
+                  }
+                />
+              )
+            })}
           </ListGroup>
         )}
       </Section>

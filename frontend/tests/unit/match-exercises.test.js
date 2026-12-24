@@ -31,16 +31,27 @@ describe('relacionar los ejercicios con el catálogo (RN-6.19)', () => {
     ['Lunge (Dumbbell)', 'Dumbbell_Lunges'],
     ['Lat Pulldown (Cable)', 'Wide-Grip_Lat_Pulldown'],
     ['Romanian Deadlift (Barbell)', 'Romanian_Deadlift'],
+    ['Plank', 'Plank'],
+    ['Side Plank', 'Side_Bridge'],
+    ['Cycling', 'Bicycling'],
+    ['Rowing Machine', 'Rowing_Stationary'],
+    ['Jump Rope', 'Rope_Jumping'],
+    ['Battle Ropes', 'Battling_Ropes'],
+    ['Farmers Walk', 'Farmers_Walk'],
   ])('%s es %s', (name, id) => {
     expect(idOf(name)).toBe(id)
   })
 
-  it.each(['Curl de Pepe', 'Bench Press (Band)', 'Squat (Machine)', 'Pull Up (Assisted)', 'Air Bike'])(
-    'no se inventa un parecido para %s',
-    (name) => {
-      expect(idOf(name)).toBeNull()
-    },
-  )
+  it.each([
+    'Curl de Pepe',
+    'Bench Press (Band)',
+    'Squat (Machine)',
+    'Pull Up (Assisted)',
+    'Air Bike',
+    'Treadmill',
+  ])('no se inventa un parecido para %s', (name) => {
+    expect(idOf(name)).toBeNull()
+  })
 
   it('un ejercicio propio con ese nombre va antes que el catálogo', () => {
     const own = { id: 'propio', nombre: 'bench press (barbell)', esPersonalizado: true }
@@ -62,6 +73,9 @@ describe('relacionar los ejercicios con el catálogo (RN-6.19)', () => {
     ['Landmine Row', 'espalda'],
     ['Remo en punta', 'espalda'],
     ['Plate Press', 'pecho'],
+    ['Wall Sit', 'piernas'],
+    ['Treadmill', 'piernas'],
+    ['Dead Hang', 'espalda'],
     ['Cosa rara', 'core'],
   ])('propone el grupo muscular de %s, que se puede cambiar', (name, group) => {
     expect(guessMuscleGroup(name)).toBe(group)
