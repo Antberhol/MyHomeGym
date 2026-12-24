@@ -49,6 +49,9 @@ public class CustomExercise extends OwnedEntity {
     @Column(length = 4000)
     private String instrucciones;
 
+    /** Sus series se miden en segundos. Sin valor, en repeticiones. */
+    private Boolean porTiempo;
+
     private Boolean esPersonalizado;
 
     @Size(max = 40)
@@ -127,6 +130,14 @@ public class CustomExercise extends OwnedEntity {
 
     public void setInstrucciones(String instrucciones) {
         this.instrucciones = instrucciones;
+    }
+
+    public Boolean getPorTiempo() {
+        return porTiempo;
+    }
+
+    public void setPorTiempo(Boolean porTiempo) {
+        this.porTiempo = porTiempo;
     }
 
     public Boolean getEsPersonalizado() {

@@ -13,7 +13,7 @@
 
 Aplicación de software libre (GPL-3.0) para registrar entrenamientos de fuerza en tu gimnasio en casa. Funciona entera en tu equipo: un backend Spring Boot con su propia base de datos y una interfaz web React pensada para el móvil.
 
-- Entrenamientos guiados por rutina o libres, con series, RPE, temporizador de descanso y calculadora de discos.
+- Entrenamientos guiados por rutina o libres, con series, RPE, temporizador de descanso y calculadora de discos. Las planchas, los isométricos y el cardio se apuntan por tiempo, con su cronómetro.
 - Rutinas, carpetas y plantillas (Full Body, Push Pull Legs, Upper Lower, 5×5).
 - Catálogo de 876 ejercicios de [free-exercise-db](https://github.com/yuhonas/free-exercise-db) con nombres traducidos a mano y fotos de cada ejercicio.
 - Récords personales, 1RM estimado, volumen semanal, medidas corporales y mapa muscular.

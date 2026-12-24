@@ -34,6 +34,7 @@ export async function finishWorkout({
   routineExercises,
   readRoutineSet,
   freeDrafts,
+  isTimed,
   exerciseNotes,
   nameOf,
 }) {
@@ -42,6 +43,7 @@ export async function finishWorkout({
     routineExercises,
     readRoutineSet,
     freeDrafts,
+    isTimed,
     trainingId,
     now,
     newId,

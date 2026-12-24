@@ -13,7 +13,7 @@
 
 A free, open-source (GPL-3.0) app to log strength workouts in your home gym. It runs entirely on your own computer: a Spring Boot backend with its own database and a mobile-first React web app.
 
-- Guided workouts from your routines, or free sessions, with sets, RPE, rest timer and plate calculator.
+- Guided workouts from your routines, or free sessions, with sets, RPE, rest timer and plate calculator. Planks, isometrics and cardio are logged by time, with their own stopwatch.
 - Routines, folders and templates (Full Body, Push Pull Legs, Upper Lower, 5×5).
 - A catalog of 876 exercises from [free-exercise-db](https://github.com/yuhonas/free-exercise-db), with photos of every exercise.
 - Personal records, estimated 1RM, weekly volume, body measurements and a muscle map.

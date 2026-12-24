@@ -69,7 +69,7 @@ En producción local el backend sirve también el frontend compilado (`npm run b
 | `auth` | Registro, login, refresco y cierre de sesión; cuentas y tokens de refresco; límite de intentos fallidos. |
 | `common` | `OwnedEntity` y `OwnedCrudController`: el CRUD genérico por usuario que reutilizan todos los recursos. `ApiException` y `ApiExceptionHandler`: errores con código estable. `ConsoleCommand`: lo común de las órdenes que se escriben al arrancar el `.jar`. |
 | `domain` | Entidades del dominio y sus controladores (perfil, rutinas, entrenamientos, series, medidas, récords...). |
-| `catalog` | Carga del catálogo y adaptación al modelo de la app, en el idioma pedido. |
+| `catalog` | Carga del catálogo y adaptación al modelo de la app, en el idioma pedido, y qué ejercicios se miden por tiempo ([ADR-0010](adr/0010-series-por-tiempo.md)). |
 | `translation` | Traducción automática con proveedores intercambiables y caché en base de datos. `SpanishRegister` pasa a "tú" las traducciones al español. |
 | `backup` | Exportar, fusionar, sustituir y borrar todos los datos de un usuario. Copias automáticas de la base de datos entera y la orden para volver a una ([ADR-0009](adr/0009-copias-automaticas.md)). |
 
@@ -89,7 +89,7 @@ Todas las rutas cuelgan de `/api`. Salvo las marcadas como públicas, requieren 
 | `GET /catalog/exercises/{id}?lang=es` | Pública. Ficha con pasos traducidos. |
 | `GET/PUT/PATCH/DELETE /{recurso}/{id}`, `GET /{recurso}`, `POST /{recurso}/bulk`, `DELETE /{recurso}` | CRUD por usuario para `profiles`, `custom-exercises`, `routines`, `routine-folders`, `routine-exercises`, `trainings`, `performed-sets`, `body-measurements`, `personal-records`, `exercise-notes`. |
 | `POST /trainings/complete` | Entrenamiento y sus series en una transacción. |
-| `POST /trainings/{id}/correction` | Corrige una sesión pasada: kilos y repeticiones de sus series, su volumen y los récords afectados (`{remove, add}`, calculados en el cliente), en una transacción. |
+| `POST /trainings/{id}/correction` | Corrige una sesión pasada: kilos, repeticiones y tiempos de sus series, su volumen y los récords afectados (`{remove, add}`, calculados en el cliente), en una transacción. |
 | `POST /routine-exercises/reorder` | Reordenación atómica. |
 | `GET/PUT /settings/notifications` | Ajustes de avisos. |
 | `GET /data/export` | Copia completa de los datos del usuario. |
@@ -147,7 +147,7 @@ Si el traductor falla, se devuelve el original y no se guarda nada, de modo que 
 - `src/lib/db.js`: fachada de datos sobre la API. Es el único punto que habría que sustituir para guardar los datos en el móvil (ver [ANDROID.md](ANDROID.md)). En un cambio parcial, convierte los campos sin valor en `null` para que el servidor los vacíe.
 - `src/lib/id.js` y `src/lib/copyText.js`: crear identificadores y copiar al portapapeles también por HTTP, donde el navegador no ofrece `crypto.randomUUID` ni `navigator.clipboard`. ESLint impide usar el primero directamente.
 - `src/lib/liveQuery.js`: consulta reactiva. Vuelve a consultar al montar, al cambiar dependencias y tras cualquier escritura.
-- `src/utils/` y `src/lib/prs.js`: las reglas de negocio como funciones puras, sin React, con sus tests: volumen y 1RM (`calculations`), doble progresión y series (`workoutRules`), reloj del entreno (`workoutClock`), rachas y aviso de racha (`streaks`), mapa muscular (`muscleMap`), discos (`plateCalculator`) y récords (`prs`).
+- `src/utils/` y `src/lib/prs.js`: las reglas de negocio como funciones puras, sin React, con sus tests: volumen y 1RM (`calculations`), doble progresión y series (`workoutRules`), series por tiempo (`timedSets`), objetivos de rutina (`routineTargets`), reloj del entreno (`workoutClock`), rachas y aviso de racha (`streaks`), mapa muscular (`muscleMap`), discos (`plateCalculator`) y récords (`prs`).
 - `src/lib/backup/`: copia JSON, CSV y PDF, cada formato en su fichero.
 - `src/lib/import/`: entrenos de Hevy y Strong. Leer el CSV, relacionar los ejercicios y preparar lo que se guarda, cada cosa en su fichero ([ADR-0008](adr/0008-importar-de-otras-apps.md)).
 - `src/hooks/usePersistedWorkoutSession.js`: el entreno en curso, guardado en el navegador con una clave por cuenta.

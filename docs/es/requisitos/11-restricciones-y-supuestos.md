@@ -87,6 +87,8 @@ Con EVO-02 dejan de aplicar en Android: RI-01, FR-1.01 a FR-1.04, FR-1.10 a FR-1
 | MEJ-16 | Un cambio parcial con un tipo erróneo guardaba la mitad, y algunos datos no válidos daban un error 500. | RN-6.15 | Resuelta en la 2.4 |
 | MEJ-17 | No se podía usar una contraseña de más de 72 bytes. | RN-1.02 | Resuelta en la 2.4 |
 | MEJ-18 | Restaurar una copia grande tardaba más de 20 segundos. | RNF-5.06 | Resuelta en la 2.4 |
+| MEJ-19 | Las planchas, los isométricos, el cardio y los estiramientos no se podían apuntar: todo se medía en repeticiones, y al importar de otra app se perdían. | FR-3.20, RN-6.17 | Resuelta en la 2.9 (RN-3.15, ADR-0010) |
+| MEJ-20 | Progreso → Fuerza fallaba si de un ejercicio solo había series de calentamiento. | FR-4.07 | Resuelta en la 2.9 |
 
 ## 11.7 Riesgos
 

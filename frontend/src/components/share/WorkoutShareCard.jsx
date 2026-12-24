@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import { formatNumber } from '../../utils/format'
+import { formatExerciseTotal, formatNumber } from '../../utils/format'
 
 /**
  * Imagen para compartir (360×640). Mismo sistema visual que la app: grafito, tiza y
@@ -10,7 +10,9 @@ export function WorkoutShareCard({ data }) {
   const lang = i18n.language
   const muscles = (data.muscleDistribution ?? []).slice(0, 4)
   const maxMuscle = Math.max(1, ...muscles.map((item) => item.volume))
-  const exercises = (data.topExercises ?? []).slice(0, 4)
+  const exercises = (data.topExercises ?? [])
+    .slice(0, 4)
+    .map((item) => ({ ...item, total: formatExerciseTotal(item, lang) }))
 
   return (
     <div className="flex h-[640px] w-[360px] flex-col overflow-hidden rounded-[2rem] bg-[#14131B] p-7 text-[#DDD9D0]">
@@ -48,14 +50,14 @@ export function WorkoutShareCard({ data }) {
 
       {exercises.length > 0 && (
         <ul className="mt-5 space-y-2">
-          {exercises.map((item) => (
+          {exercises.map(({ total, ...item }) => (
             <li
               key={item.exerciseId ?? item.name}
               className="flex items-baseline justify-between gap-3 text-sm"
             >
               <span className="truncate text-[#DDD9D0]">{item.name}</span>
               <span className="shrink-0 font-semibold text-[#F4F1EA]">
-                {formatNumber(item.volume, lang, 0)} kg
+                {`${total.value} ${total.unit}`.trim()}
               </span>
             </li>
           ))}

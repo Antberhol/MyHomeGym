@@ -7,6 +7,7 @@ import jakarta.persistence.Table;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.DecimalMax;
 import jakarta.validation.constraints.DecimalMin;
+import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.PositiveOrZero;
 import jakarta.validation.constraints.Size;
@@ -15,6 +16,9 @@ import jakarta.validation.constraints.Size;
 @Entity
 @Table(name = "performed_sets")
 public class PerformedSet extends OwnedEntity {
+
+    /** Un día: sobra para cualquier serie y frena un número escrito por error. */
+    static final int MAX_SECONDS = 86_400;
 
     @NotBlank
     @Size(max = 64)
@@ -28,6 +32,11 @@ public class PerformedSet extends OwnedEntity {
 
     @PositiveOrZero
     private Integer repeticionesRealizadas;
+
+    /** Segundos aguantados o recorridos. Solo en las series por tiempo, que llevan 0 repeticiones (RN-3.15). */
+    @PositiveOrZero
+    @Max(MAX_SECONDS)
+    private Integer duracionSegundos;
 
     @PositiveOrZero
     private Double pesoUtilizado;
@@ -78,6 +87,14 @@ public class PerformedSet extends OwnedEntity {
 
     public void setRepeticionesRealizadas(Integer repeticionesRealizadas) {
         this.repeticionesRealizadas = repeticionesRealizadas;
+    }
+
+    public Integer getDuracionSegundos() {
+        return duracionSegundos;
+    }
+
+    public void setDuracionSegundos(Integer duracionSegundos) {
+        this.duracionSegundos = duracionSegundos;
     }
 
     public Double getPesoUtilizado() {

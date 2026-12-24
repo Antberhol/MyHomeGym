@@ -115,6 +115,32 @@ describe('importar entrenos de otra app (FR-6.12)', () => {
     expect(rows.map((item) => item.ejercicioId)).toEqual([sent.exercises[0].id, sent.exercises[0].id])
   })
 
+  it('trae las series por tiempo, y crea por tiempo los ejercicios que solo tienen esas', async () => {
+    const hold = (exercise, seconds) => ({ ...set(exercise, 0, 0), seconds })
+    const plan = planImport(
+      {
+        ...file,
+        workouts: [
+          workout('20240328170000', '28', [hold('Dead Hang', 30), set('Press', 90, 5), hold('Mixto', 20)]),
+          workout('20240330170000', '30', [hold('Dead Hang', 45), set('Mixto', 0, 8)]),
+        ],
+      },
+      { userId: 7, trainings: [], exercises: catalog },
+    )
+
+    await importWorkouts({ workouts: plan.workouts, unit: 'kg', choices: plan.exercises })
+
+    expect(sent.exercises.map((item) => [item.nombre, item.porTiempo])).toEqual([
+      ['Dead Hang', true],
+      ['Mixto', undefined],
+    ])
+    expect(sent.sets[0]).toMatchObject({ repeticionesRealizadas: 0, duracionSegundos: 30 })
+    expect(sent.sets[1]).not.toHaveProperty('duracionSegundos')
+    expect(sent.records.add).toContainEqual(
+      expect.objectContaining({ tipo: 'tiempo_mismo_peso', valor: 45, fecha: '2024-03-30T16:00:00.000Z' }),
+    )
+  })
+
   it('detecta los récords en el orden en que se consiguieron, no en el del fichero', async () => {
     const result = await run()
     const heaviest = sent.records.add.filter(

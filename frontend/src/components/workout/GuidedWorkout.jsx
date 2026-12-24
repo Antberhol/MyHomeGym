@@ -1,6 +1,8 @@
-import { ChevronLeft, ChevronRight } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Timer } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { formatNumber } from '../../utils/format'
+import { targetText } from '../../utils/routineTargets'
+import { previousValues } from '../../utils/workoutRules'
 import { Button } from '../design-system'
 import { ExerciseMotion } from '../exercises/ExerciseMotion'
 import { ExerciseBlock } from './ExerciseBlock'
@@ -23,6 +25,8 @@ export function GuidedWorkout({
   onStartRest,
   exerciseNotes,
   onUpdateExerciseNote,
+  runningSet,
+  clockFor,
 }) {
   const { t, i18n } = useTranslation()
   const current = routineExercises[activeIndex]
@@ -37,7 +41,7 @@ export function GuidedWorkout({
       return {
         key: `${item.id}-${index + 1}`,
         ...value,
-        previous: previous ? { peso: previous.pesoUtilizado, reps: previous.repeticionesRealizadas } : null,
+        previous: previousValues(previous),
       }
     })
 
@@ -88,9 +92,12 @@ export function GuidedWorkout({
               }`}
             >
               <span
-                className={`w-full truncate text-sm font-semibold ${isActive ? 'text-gym-text-bright' : ''}`}
+                className={`flex w-full items-center gap-1 text-sm font-semibold ${isActive ? 'text-gym-text-bright' : ''}`}
               >
-                {item.ejercicio?.nombre ?? t('training.exercise')}
+                {runningSet?.key === item.id && (
+                  <Timer size={14} className="shrink-0 text-plate-yellow" aria-hidden="true" />
+                )}
+                <span className="truncate">{item.ejercicio?.nombre ?? t('training.exercise')}</span>
               </span>
               <span
                 className="mt-1 flex gap-1"
@@ -111,11 +118,8 @@ export function GuidedWorkout({
 
       <ExerciseBlock
         exercise={current.ejercicio}
-        target={t('workout.target', {
-          series: current.series,
-          reps: current.repeticiones,
-          rest: current.descansoSegundos,
-        })}
+        target={targetText(current, t)}
+        clock={clockFor(current.id)}
         suggestion={suggestion}
         rows={rows}
         note={exerciseNotes[current.ejercicioId]}

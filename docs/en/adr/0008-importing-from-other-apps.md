@@ -56,7 +56,7 @@ Even the same name can be misleading: "Air Bike" is a bicycle in Hevy and an ab 
 
 - A new equivalent is one line in `EQUIVALENTS`. A test checks that its exercise exists in the catalog.
 - If Hevy or Strong change their headers, the import stops recognizing the file and says so. The format has to be added in `workoutCsv.js`.
-- Cardio, timed sets and per-exercise notes aren't imported: the app has nowhere to keep them.
+- Cardio, timed sets and per-exercise notes aren't imported: the app has nowhere to keep them. *Since 24 December 2026 timed sets are imported, cardio included ([ADR-0010](0010-timed-sets.md)).*
 - Records are recalculated in the browser. With 1,000 workouts it took 5.9 s and now takes 0.2 s, because `recomputeRecordsFrom` keeps the best mark for each weight instead of going over the whole history.
 
 ## Tasks

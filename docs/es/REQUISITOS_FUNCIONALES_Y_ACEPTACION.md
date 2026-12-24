@@ -2,8 +2,8 @@
 
 | | |
 | --- | --- |
-| **Versión** | 2.8 |
-| **Fecha** | 23 de diciembre de 2026 |
+| **Versión** | 2.9 |
+| **Fecha** | 24 de diciembre de 2026 |
 | **Autor** | Antonio M. Bernaza Holgado |
 | **Estado** | Aprobada para la versión 1.0.0-beta.1, con los cambios aún sin publicar de la siguiente. Incluye la evolución prevista a Android (propuesta). |
 | **Métodos** | ISO/IEC/IEEE 29148, plantillas de Durán y Bernárdez (Universidad de Sevilla), ISO/IEC 25010, criterios de ajuste de Volere |
@@ -19,14 +19,14 @@ Qué debe hacer MyHomeGym, con qué reglas y con qué calidad, y cómo se compru
 | 9 | [Casos de uso detallados](requisitos/09-casos-de-uso-detallados.md) | Secuencia normal, alternativas y excepciones de los 7 casos principales |
 | 10 | [Requisitos de información](requisitos/10-requisitos-de-informacion.md) | 14 requisitos de información y diagrama entidad-relación |
 | 1 | [Cuenta, sesión y perfil](requisitos/01-cuenta-y-perfil.md) | 13 FR, 20 RN, 18 AC |
-| 2 | [Rutinas](requisitos/02-rutinas.md) | 11 FR, 10 RN, 9 AC |
-| 3 | [Entrenamiento](requisitos/03-entrenamiento.md) | 19 FR, 14 RN, 15 AC |
-| 4 | [Inicio, progreso, récords y mapa muscular](requisitos/04-progreso.md) | 14 FR, 17 RN, 10 AC |
-| 5 | [Catálogo de ejercicios](requisitos/05-catalogo.md) | 9 FR, 13 RN, 9 AC |
+| 2 | [Rutinas](requisitos/02-rutinas.md) | 12 FR, 11 RN, 10 AC |
+| 3 | [Entrenamiento](requisitos/03-entrenamiento.md) | 21 FR, 17 RN, 17 AC |
+| 4 | [Inicio, progreso, récords y mapa muscular](requisitos/04-progreso.md) | 15 FR, 18 RN, 11 AC |
+| 5 | [Catálogo de ejercicios](requisitos/05-catalogo.md) | 10 FR, 14 RN, 10 AC |
 | 6 | [Datos, configuración, avisos e idioma](requisitos/06-datos-y-configuracion.md) | 14 FR, 25 RN, 17 AC |
 | 7 | [Requisitos no funcionales](requisitos/07-no-funcionales.md) | 49 RNF en 7 categorías de ISO/IEC 25010, cada uno con criterio medible |
-| 11 | [Restricciones, supuestos, evolución y riesgos](requisitos/11-restricciones-y-supuestos.md) | 13 restricciones, 6 supuestos, dependencias, fuera de alcance, 5 requisitos de evolución, 18 mejoras resueltas, 5 riesgos |
-| 12 | [Glosario](requisitos/12-glosario.md) | 29 términos del dominio y técnicos |
+| 11 | [Restricciones, supuestos, evolución y riesgos](requisitos/11-restricciones-y-supuestos.md) | 13 restricciones, 6 supuestos, dependencias, fuera de alcance, 5 requisitos de evolución, 20 mejoras resueltas, 5 riesgos |
+| 12 | [Glosario](requisitos/12-glosario.md) | 30 términos del dominio y técnicos |
 | 13 | [Trazabilidad](requisitos/13-trazabilidad.md) | Objetivos × casos de uso, casos de uso × FR, tests × requisitos y cobertura |
 
 **Orden de lectura recomendado:** 0 → 8 → 9 → 10 → módulos 1 a 6 → 7 → 11 → 13. El glosario, cuando haga falta.
@@ -39,12 +39,12 @@ Qué debe hacer MyHomeGym, con qué reglas y con qué calidad, y cómo se compru
 | Actores (ACT) | 6 |
 | Casos de uso (CU) | 23, de ellos 7 detallados |
 | Requisitos de información (RI) | 14 |
-| Requisitos funcionales (FR) | 80 |
-| Reglas de negocio (RN) | 99, de ellas **88 con test automático** |
-| Pruebas de aceptación (AC) | 78, de ellas **61 automatizadas o verificadas en navegador** |
+| Requisitos funcionales (FR) | 85 |
+| Reglas de negocio (RN) | 105, de ellas **94 con test automático** |
+| Pruebas de aceptación (AC) | 83, de ellas **66 automatizadas o verificadas en navegador** |
 | Requisitos no funcionales (RNF) | 49 |
 | Restricciones / supuestos / evolución | 13 / 6 / 5 |
-| Tests automáticos | 226 del frontend y 78 del backend |
+| Tests automáticos | 285 del frontend y 85 del backend |
 
 ## Cómo se relaciona todo
 
@@ -87,6 +87,7 @@ Cada objetivo se realiza con casos de uso; cada caso de uso, con requisitos func
 
 | Versión | Fecha | Cambio |
 | --- | --- | --- |
+| 2.9 | 2026-12-24 | Los ejercicios se miden en repeticiones o por tiempo, con un cronómetro para la serie (FR-2.12, FR-3.20, FR-3.21, FR-4.15, FR-5.10, RN-2.11, RN-3.15 a RN-3.17, RN-4.18, RN-5.14, AC-2.10, AC-3.16, AC-3.17, AC-4.11, AC-5.10, ADR-0010). Al importar de otra app ya no se pierden las series por tiempo (RN-6.17). |
 | 2.8 | 2026-12-23 | El servidor hace una copia automática al día y se puede volver a ella con una orden (FR-6.13, FR-6.14, RN-6.21 a RN-6.25, AC-6.16, AC-6.17, ADR-0009). |
 | 2.7 | 2026-12-23 | El usuario puede importar su historial de Hevy o de Strong (FR-6.12, RN-6.16 a RN-6.20, AC-6.14, AC-6.15, ADR-0008). Las fechas de otros años llevan el año (RN-4.17). |
 | 2.6 | 2026-12-22 | El usuario puede cerrar la sesión en los demás dispositivos (FR-1.12, RN-1.18, AC-1.17), y una contraseña olvidada se restablece desde el ordenador del servidor (FR-1.13, RN-1.19, RN-1.20, AC-1.18, ADR-0007). |

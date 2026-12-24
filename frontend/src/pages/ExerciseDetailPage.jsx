@@ -6,12 +6,14 @@ import { CustomExerciseSheet } from '../components/catalog/CustomExerciseSheet'
 import { Button, PageHeader, Section, Stat, StatGrid } from '../components/design-system'
 import { ExerciseMotion } from '../components/exercises/ExerciseMotion'
 import { ExerciseNoteSection } from '../components/exercises/ExerciseNoteSection'
+import { TrendChart } from '../components/progress/TrendChart'
 import { StrengthProgressChart } from '../components/stats/StrengthProgressChart'
 import { useLiveQuery } from '../lib/liveQuery'
 import { exerciseRepository } from '../repositories/exerciseRepository'
 import { progressRepository } from '../repositories/progressRepository'
 import { estimateOneRmEpley } from '../utils/calculations'
 import { formatNumber } from '../utils/format'
+import { formatSeconds, isTimed, isTimedSet, measuredByTime } from '../utils/timedSets'
 
 const EMPTY = []
 
@@ -67,15 +69,20 @@ function ExerciseDetail({ id }) {
 
   const history = useLiveQuery(() => progressRepository.getExerciseHistory(id), [id], EMPTY)
 
+  const timed = measuredByTime(state.exercise, history)
+
+  /** La mejor serie de cada sesión: la más pesada o, en los ejercicios por tiempo, la más larga. */
   const sessions = useMemo(() => {
+    const markOf = (set) => (timed ? (set.duracionSegundos ?? 0) : set.pesoUtilizado)
     const grouped = new Map()
     for (const set of history) {
+      if (timed && !isTimedSet(set)) continue
       const key = set.entrenamientoId ?? set.fecha
       const current = grouped.get(key)
-      if (!current || set.pesoUtilizado > current.pesoUtilizado) grouped.set(key, set)
+      if (!current || markOf(set) > markOf(current)) grouped.set(key, set)
     }
     return [...grouped.values()].sort((a, b) => +new Date(a.fecha) - +new Date(b.fecha))
-  }, [history])
+  }, [history, timed])
 
   const chartData = useMemo(
     () =>
@@ -83,6 +90,7 @@ function ExerciseDetail({ id }) {
         label: new Date(set.fecha).toLocaleDateString(i18n.language),
         oneRm: estimateOneRmEpley(set.pesoUtilizado, set.repeticionesRealizadas),
         weight: set.pesoUtilizado,
+        seconds: set.duracionSegundos,
       })),
     [i18n.language, sessions],
   )
@@ -125,10 +133,13 @@ function ExerciseDetail({ id }) {
     (acc, set) => ({
       weight: Math.max(acc.weight, set.pesoUtilizado),
       oneRm: Math.max(acc.oneRm, estimateOneRmEpley(set.pesoUtilizado, set.repeticionesRealizadas)),
+      seconds: Math.max(acc.seconds, set.duracionSegundos ?? 0),
     }),
-    { weight: 0, oneRm: 0 },
+    { weight: 0, oneRm: 0, seconds: 0 },
   )
   const lang = i18n.language
+  // En una plancha sin lastre, "0 kg" no dice nada.
+  const showWeight = !timed || best.weight > 0
 
   return (
     <article className="space-y-8">
@@ -173,6 +184,10 @@ function ExerciseDetail({ id }) {
               })}
             />
             <Fact label={t('exerciseDetail.mechanic')} value={exercise.mecanica} />
+            <Fact
+              label={t('customExercise.measure')}
+              value={isTimed(exercise) ? t('customExercise.measureTime') : ''}
+            />
             <Fact label={t('exerciseDetail.force')} value={exercise.fuerza} />
           </dl>
         </div>
@@ -231,20 +246,30 @@ function ExerciseDetail({ id }) {
           <p className="text-gym-text-dim">{t('exerciseDetail.noHistory')}</p>
         ) : (
           <>
-            <StatGrid columns={3}>
-              <Stat
-                label={t('exerciseDetail.bestWeight')}
-                value={formatNumber(best.weight, lang)}
-                unit="kg"
-              />
-              <Stat
-                label={t('exerciseDetail.progress.oneRm')}
-                value={formatNumber(best.oneRm, lang, 0)}
-                unit="kg"
-              />
+            <StatGrid columns={showWeight ? 3 : 2}>
+              {timed && <Stat label={t('progressPage.bestTime')} value={formatSeconds(best.seconds)} />}
+              {showWeight && (
+                <Stat
+                  label={t('exerciseDetail.bestWeight')}
+                  value={formatNumber(best.weight, lang)}
+                  unit="kg"
+                />
+              )}
+              {!timed && (
+                <Stat
+                  label={t('exerciseDetail.progress.oneRm')}
+                  value={formatNumber(best.oneRm, lang, 0)}
+                  unit="kg"
+                />
+              )}
               <Stat label={t('exerciseDetail.sessions')} value={sessions.length} />
             </StatGrid>
-            {sessions.length > 1 && <StrengthProgressChart data={chartData} />}
+            {sessions.length > 1 &&
+              (timed ? (
+                <TrendChart data={chartData} dataKey="seconds" unit="" format={formatSeconds} />
+              ) : (
+                <StrengthProgressChart data={chartData} />
+              ))}
           </>
         )}
       </Section>

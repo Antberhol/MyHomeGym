@@ -146,7 +146,7 @@ describe('guardar el entreno (RN-3.05, RN-3.07)', () => {
     ]
     expect(sessionVolume(performed)).toBe(900)
     const summary = summarizeByExercise(performed, (id) => id.toUpperCase())
-    expect(summary[0]).toEqual({ exerciseId: 'squat', name: 'SQUAT', volume: 500, sets: 2 })
+    expect(summary[0]).toEqual({ exerciseId: 'squat', name: 'SQUAT', volume: 500, seconds: 0, sets: 2 })
     expect(summary[1]).toMatchObject({ exerciseId: 'bench', volume: 400 })
   })
 

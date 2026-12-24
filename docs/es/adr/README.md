@@ -15,6 +15,7 @@ Cada fichero explica una decisión importante: qué problema había, qué opcion
 | [0007](0007-restablecer-la-contrasena.md) | Una contraseña olvidada se restablece desde el ordenador del servidor | Aceptado |
 | [0008](0008-importar-de-otras-apps.md) | Al importar de otra app, los ejercicios se relacionan por igualdad, nunca por parecido | Aceptado |
 | [0009](0009-copias-automaticas.md) | Una copia automática al día, en SQL y no del fichero, que se restaura desde el servidor | Aceptado |
+| [0010](0010-series-por-tiempo.md) | La medida (repeticiones o tiempo) la decide el ejercicio, y el tiempo tiene su propio campo | Aceptado |
 
 "Aceptado" significa que está en `main`. Las decisiones anteriores a estos ADR están resumidas en [ARCHITECTURE.md](../ARCHITECTURE.md#5-decisiones-y-compromisos).
 

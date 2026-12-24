@@ -56,7 +56,7 @@ Hasta el mismo nombre puede engañar: "Air Bike" es una bicicleta en Hevy y un a
 
 - Una equivalencia nueva es una línea en `EQUIVALENTS`. Un test comprueba que su ejercicio existe en el catálogo.
 - Si Hevy o Strong cambian sus cabeceras, la importación deja de reconocer el fichero y lo dice. Hay que añadir el formato en `workoutCsv.js`.
-- No se importan el cardio, las series por tiempo ni las notas de cada ejercicio: la app no tiene dónde guardarlos.
+- No se importan el cardio, las series por tiempo ni las notas de cada ejercicio: la app no tiene dónde guardarlos. *Desde el 24/12/2026 las series por tiempo sí se importan, también las de cardio ([ADR-0010](0010-series-por-tiempo.md)).*
 - Los récords se recalculan en el navegador. Con 1.000 entrenos tardaba 5,9 s y ahora 0,2 s, porque `recomputeRecordsFrom` guarda la mejor marca de cada peso en vez de repasar todo el historial.
 
 ## Tareas

@@ -52,6 +52,7 @@ describe('leer un CSV de Hevy (RN-6.16, RN-6.17)', () => {
     expect(workouts[0].sets).toEqual([
       { exercise: 'Bench Press (Barbell)', weight: 40, reps: 10, rpe: undefined, type: 'warmup' },
       { exercise: 'Bench Press (Barbell)', weight: 82.5, reps: 8, rpe: 8.5, type: 'normal' },
+      { exercise: 'Plank', weight: 0, reps: 0, seconds: 60, rpe: undefined, type: 'normal' },
     ])
     expect(workouts[1].notes).toBe('Tirón')
     expect(workouts[1].sets).toEqual([
@@ -59,8 +60,22 @@ describe('leer un CSV de Hevy (RN-6.16, RN-6.17)', () => {
     ])
   })
 
-  it('cuenta aparte las series sin repeticiones: cardio y ejercicios por tiempo', () => {
-    expect(readWorkoutCsv(HEVY).skippedSets).toBe(1)
+  it('cuenta aparte las series que no dicen ni repeticiones ni tiempo: las que solo miden distancia', () => {
+    const row = (changes) => hevyRow({ reps: '', duration_seconds: '', distance_km: '0.05', ...changes })
+    const distanceOnly = readWorkoutCsv(row({}))
+    expect(distanceOnly.skippedSets).toBe(1)
+    expect(distanceOnly.workouts[0].sets).toEqual([])
+    expect(readWorkoutCsv(row({ duration_seconds: '1800' }))).toMatchObject({
+      skippedSets: 0,
+      workouts: [{ sets: [{ reps: 0, seconds: 1800 }] }],
+    })
+    expect(readWorkoutCsv(HEVY).skippedSets).toBe(0)
+  })
+
+  it('si una serie trae repeticiones y tiempo, mandan las repeticiones', () => {
+    const [set] = readWorkoutCsv(hevyRow({ duration_seconds: '40' })).workouts[0].sets
+    expect(set).toMatchObject({ reps: 5 })
+    expect(set).not.toHaveProperty('seconds')
   })
 
   it('reconoce las libras por la cabecera', () => {
@@ -94,6 +109,12 @@ describe('leer un CSV de Strong (RN-6.16, RN-6.17)', () => {
       ['normal', 100, 5, 9],
       ['dropset', 80, 10, undefined],
     ])
+  })
+
+  it('lee los segundos de una plancha', () => {
+    const { workouts } = readWorkoutCsv(`${STRONG}
+2023-01-02 18:03:22,"Leg Day",1h 5m,"Plank",1,0.0,0.0,0,75.0,"","Con prisa",`)
+    expect(workouts[0].sets.at(-1)).toMatchObject({ exercise: 'Plank', reps: 0, seconds: 75 })
   })
 
   it('lee el formato nuevo, con punto y coma, coma decimal y la unidad en la cabecera', () => {
@@ -138,6 +159,7 @@ describe('ficheros que no se pueden importar (RN-6.18)', () => {
     ['una fecha imposible', { start_time: '31 Feb 2024, 10:00' }],
     ['un peso que no es un número', { weight_kg: 'mucho' }],
     ['unas repeticiones que no son un número', { reps: 'x' }],
+    ['un tiempo que no es un número', { duration_seconds: 'un rato' }],
     ['una serie sin ejercicio', { exercise_title: ' ' }],
   ])('con %s no se importa nada y dice en qué fila está', (_, changes) => {
     expect(failure(hevyRow(changes))).toEqual(['importWorkouts.badRow', { row: 2 }])

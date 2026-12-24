@@ -1,3 +1,4 @@
+import { MAX_SECONDS } from '../../utils/timedSets'
 import { lbToKg } from '../../utils/units'
 import { parseCsv } from '../backup/csvTrainings'
 
@@ -113,9 +114,10 @@ const FORMATS = [
 
 /**
  * Devuelve {app, unit, workouts, skippedSets}. `unit` es 'kg', 'lb' o null si el fichero no lo dice, y los
- * pesos van en esa unidad. Cada entreno: {key, date, minutes, notes, sets}. Las series sin repeticiones
- * (cardio, planchas) no se importan: `skippedSets` dice cuántas son. Una fila que no se entiende hace
- * fallar el fichero entero: es mejor que importar un historial al que le falta algo sin saberlo.
+ * pesos van en esa unidad. Cada entreno: {key, date, minutes, notes, sets}. Una serie sin repeticiones pero
+ * con tiempo (planchas, cardio) lleva `seconds`. Las que no traen ni lo uno ni lo otro, como las que solo
+ * miden distancia, no se importan: `skippedSets` dice cuántas son. Una fila que no se entiende hace fallar
+ * el fichero entero: es mejor que importar un historial al que le falta algo sin saberlo.
  */
 export function readWorkoutCsv(text) {
   const firstLine = text.slice(0, text.search(/\r?\n|$/))
@@ -132,8 +134,9 @@ export function readWorkoutCsv(text) {
     const row = format.read(get)
     if (row.ignored) return
     const reps = parseNumber(get('reps'))
+    const seconds = parseNumber(get('duration_seconds', 'seconds'))
     const rpe = parseNumber(get('rpe'))
-    if (!row.start || !row.exercise || !Number.isFinite(row.weight) || !Number.isFinite(reps)) {
+    if (!row.start || !row.exercise || ![row.weight, reps, seconds].every(Number.isFinite)) {
       throw new WorkoutCsvError('importWorkouts.badRow', { row: index + 2 })
     }
 
@@ -147,14 +150,16 @@ export function readWorkoutCsv(text) {
         sets: [],
       })
     }
-    if (Math.round(reps) <= 0) {
+    const timed = Math.round(reps) <= 0
+    if (timed && Math.round(seconds) <= 0) {
       skippedSets += 1
       return
     }
     workouts.get(key).sets.push({
       exercise: row.exercise,
       weight: Math.max(0, row.weight),
-      reps: Math.round(reps),
+      reps: timed ? 0 : Math.round(reps),
+      ...(timed && { seconds: Math.min(MAX_SECONDS, Math.round(seconds)) }),
       rpe: rpe >= 1 && rpe <= 10 ? rpe : undefined,
       type: row.type,
     })

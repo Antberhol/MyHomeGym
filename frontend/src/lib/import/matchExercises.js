@@ -108,6 +108,15 @@ export const EQUIVALENTS = {
   'Knee Raise Parallel Bars': 'Knee_Hip_Raise_On_Parallel_Bars',
   "Knee Raise (Captain's Chair)": 'Knee_Hip_Raise_On_Parallel_Bars',
   'Russian Twist (Bodyweight)': 'Russian_Twist',
+  'Side Plank': 'Side_Bridge',
+  // Cardio. "Treadmill" a secas no: en el catálogo hay tres (caminar, trotar y correr).
+  Cycling: 'Bicycling',
+  'Cycling (Indoor)': 'Bicycling_Stationary',
+  'Rowing Machine': 'Rowing_Stationary',
+  'Rowing (Machine)': 'Rowing_Stationary',
+  'Elliptical Machine': 'Elliptical_Trainer',
+  'Jump Rope': 'Rope_Jumping',
+  'Battle Ropes': 'Battling_Ropes',
 }
 
 /** Se llaman igual que uno del catálogo, pero son otra cosa: en Hevy, "Air Bike" es una bicicleta. */
@@ -135,14 +144,14 @@ const GROUP_HINTS = [
   ['triceps', /tricep|skull|pushdown|pressdown|\bdip|fondos/],
   [
     'piernas',
-    /\bleg\b|squat|lunge|calf|glute|hip |ham(string)?s?\b|quad|deadlift|adduct|abduct|step.?up|pierna|sentadilla|gemelo|femoral|zancada|peso muerto/,
+    /\bleg\b|squat|lunge|calf|glute|hip |ham(string)?s?\b|quad|deadlift|adduct|abduct|step.?up|wall.?sit|treadmill|running|walking|cycling|spinning|bike|pierna|sentadilla|gemelo|femoral|zancada|peso muerto/,
   ],
   ['biceps', /curl|bicep/],
   [
     'hombros',
     /shoulder|lateral raise|overhead|delt|military|arnold|front raise|face pull|upright|hombro|militar/,
   ],
-  ['espalda', /\brows?\b|pull|\blats?\b|chin.?up|back|shrug|remo|jalon|dominada|espalda|dorsal/],
+  ['espalda', /\brows?\b|pull|\blats?\b|chin.?up|back|shrug|dead hang|remo|jalon|dominada|espalda|dorsal/],
   ['pecho', /bench|chest|push.?up|\bfly|\bpec|press|pecho|banca|flexion|apertura/],
 ]
 

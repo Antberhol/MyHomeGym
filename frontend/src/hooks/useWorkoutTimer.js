@@ -1,17 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { emitWorkoutTimerFinished } from '../lib/events'
+import { everySecond } from '../lib/everySecond'
 import { scheduleRestTimerNotification } from '../lib/notifications'
 import { elapsedSeconds, formatClock, remainingSeconds } from '../utils/workoutClock'
-
-/** Repite `tick` cada segundo y cada vez que la app vuelve a primer plano. Devuelve cómo parar. */
-function everySecond(tick) {
-  const intervalId = window.setInterval(tick, 1000)
-  document.addEventListener('visibilitychange', tick)
-  return () => {
-    window.clearInterval(intervalId)
-    document.removeEventListener('visibilitychange', tick)
-  }
-}
 
 /**
  * Cronómetro del entreno y cuenta atrás del descanso. Los dos se calculan con la hora real, así que

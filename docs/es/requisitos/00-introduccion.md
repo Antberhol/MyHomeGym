@@ -16,7 +16,7 @@ Este documento es la **Especificación de Requisitos Software (ERS)** de MyHomeG
 
 | Dentro del alcance | Fuera del alcance |
 | --- | --- |
-| Rutinas, entrenos guiados y libres, series con kilos, repeticiones, tipo y RPE | Ejercicio cardiovascular con GPS, pulsómetros o wearables |
+| Rutinas, entrenos guiados y libres, series con kilos, repeticiones o tiempo, tipo y RPE | Distancia y ritmo, GPS, pulsómetros o wearables |
 | Catálogo de 876 ejercicios y ejercicios propios | Vídeos de ejercicios, entrenador personal o IA que genere rutinas |
 | Récords, 1RM estimado, volumen, rachas y mapa muscular | Nutrición, calorías o planes de dieta |
 | Medidas corporales e IMC | Diagnóstico médico o recomendaciones de salud |

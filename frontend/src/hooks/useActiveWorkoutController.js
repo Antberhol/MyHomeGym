@@ -10,11 +10,14 @@ import { useLiveQuery } from '../lib/liveQuery'
 import { shareWorkoutResult } from '../lib/shareWorkoutResult'
 import { routineRepository } from '../repositories/routineRepository'
 import { settingsRepository } from '../repositories/settingsRepository'
+import { routineItemFor } from '../utils/routineTargets'
+import { isTimed } from '../utils/timedSets'
 import { historyByExercise, latestSessionByExercise, muscleDistribution } from '../utils/workoutRules'
 import { useAudioFeedback } from './useAudioFeedback'
 import { useFreeWorkoutDraft } from './useFreeWorkoutDraft'
 import { useHaptic } from './useHaptic'
 import { useRoutineSetTable } from './useRoutineSetTable'
+import { useSetClock } from './useSetClock'
 import {
   getPersistedWorkoutSession,
   hasSessionInProgress,
@@ -110,6 +113,22 @@ export function useActiveWorkoutController() {
     prs,
   })
 
+  const exerciseOf = (exerciseId) => exercises.find((exercise) => exercise.id === exerciseId)
+  const nameOf = (exerciseId) => exerciseOf(exerciseId)?.nombre || t('training.exercise')
+
+  const beginRest = (seconds) => {
+    setRestTotal(seconds)
+    startRestTimer(seconds)
+  }
+  const setClock = useSetClock({
+    initial: persistedSession?.setClock ?? null,
+    routineExercises: selectedRoutineExercises,
+    table,
+    free,
+    nameOf,
+    startRest: beginRest,
+  })
+
   const { clearSession } = usePersistedWorkoutSession({
     isActive: view === 'active',
     selectedRoutineId,
@@ -118,10 +137,8 @@ export function useActiveWorkoutController() {
     activeExerciseIndex,
     freeExercisesDraft: free.drafts,
     trainingId,
+    setClock: setClock.running,
   })
-
-  const nameOf = (exerciseId) =>
-    exercises.find((exercise) => exercise.id === exerciseId)?.nombre || t('training.exercise')
 
   const applySessionTimeToDuration = () => {
     form.setValue('duracionMinutos', Math.max(1, Math.ceil(sessionSeconds / 60)))
@@ -138,6 +155,7 @@ export function useActiveWorkoutController() {
   const resetSession = () => {
     table.clear()
     free.reset()
+    setClock.cancel()
     setExerciseNotes({})
     setActiveExerciseIndex(0)
     setTrainingId(null)
@@ -173,8 +191,9 @@ export function useActiveWorkoutController() {
         notes: values.notas,
         manualVolume: values.volumenTotalManual,
         routineExercises: selectedRoutineExercises,
-        readRoutineSet: table.getSetValue,
-        freeDrafts: free.drafts,
+        readRoutineSet: setClock.readRoutineSet,
+        freeDrafts: setClock.freeDrafts(),
+        isTimed: (exerciseId) => isTimed(exerciseOf(exerciseId)),
         exerciseNotes,
         nameOf,
       })
@@ -228,9 +247,9 @@ export function useActiveWorkoutController() {
     }
   }
 
+  /** Con una serie en marcha no hay descanso que contar. */
   const startRest = (seconds) => {
-    setRestTotal(seconds)
-    startRestTimer(seconds)
+    if (!setClock.running) beginRest(seconds)
   }
 
   const adjustRest = (delta) => {
@@ -282,11 +301,22 @@ export function useActiveWorkoutController() {
     setActiveExerciseIndex,
     setFreeExerciseId: free.setExerciseId,
     setFreeSeriesCount: free.setSeriesCount,
-    addFreeExerciseDraft: free.addExercise,
+    // Tantas series vacías como en una rutina: tres, y una si es cardio.
+    addFreeExerciseDraft: (id) => free.addExercise(id, routineItemFor(exerciseOf(id)).series),
     addFreeSet: free.addSet,
-    removeFreeExerciseDraft: free.removeExercise,
+    runningSet: setClock.runningSet,
+    clockFor: setClock.clockFor,
+    stopRunningSet: setClock.stop,
+    cancelRunningSet: setClock.cancel,
+    removeFreeExerciseDraft: (draftId) => {
+      setClock.cancelFor(draftId)
+      free.removeExercise(draftId)
+    },
     moveFreeExerciseDraft: free.moveExercise,
-    removeFreeSet: free.removeSet,
+    removeFreeSet: (draftId, index) => {
+      setClock.cancelFor(draftId)
+      free.removeSet(draftId, index)
+    },
     updateFreeSetData: free.updateSet,
     updateExerciseNote: (exerciseId, note) =>
       setExerciseNotes((current) => ({ ...current, [exerciseId]: note })),

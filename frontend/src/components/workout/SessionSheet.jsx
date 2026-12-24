@@ -5,8 +5,10 @@ import { copyText } from '../../lib/copyText'
 import { correctSession } from '../../lib/correctSession'
 import { formatWorkoutToCSV, formatWorkoutToText } from '../../utils/clipboard'
 import { formatLongDate } from '../../utils/format'
+import { isTimedSet } from '../../utils/timedSets'
 import { Button } from '../design-system'
 import { Sheet } from '../ui/BottomSheet'
+import { TimeInput } from './TimeInput'
 
 /** Agrupa las series de una sesión por ejercicio, en el orden en que se hicieron. */
 function groupSets(sets, nameById, fallback) {
@@ -39,12 +41,13 @@ export function SessionSheet({ session, routineName, nameById, onClose }) {
 
   const { training, exercises: sets } = session
   const groups = groupSets(sets, nameById, t('training.exercise'))
+  const secondsOf = (set) => drafts[set.id]?.segundos ?? set.duracionSegundos
   const valueOf = (set, field) =>
     drafts[set.id]?.[field] ?? String(field === 'peso' ? set.pesoUtilizado : set.repeticionesRealizadas)
   const dirty = Object.keys(drafts).length > 0
 
   const edit = (setId, field, value) =>
-    setDrafts((current) => ({ ...current, [setId]: { ...current[setId], [field]: value.replace(',', '.') } }))
+    setDrafts((current) => ({ ...current, [setId]: { ...current[setId], [field]: value } }))
 
   const plain = {
     date: training.fecha,
@@ -56,6 +59,7 @@ export function SessionSheet({ session, routineName, nameById, onClose }) {
       sets: group.sets.map((set) => ({
         weight: Number(valueOf(set, 'peso')),
         reps: Number(valueOf(set, 'reps')),
+        ...(isTimedSet(set) && { seconds: secondsOf(set) }),
       })),
     })),
   }
@@ -135,26 +139,35 @@ export function SessionSheet({ session, routineName, nameById, onClose }) {
                         type="number"
                         inputMode="decimal"
                         value={valueOf(set, 'peso')}
-                        onChange={(event) => edit(set.id, 'peso', event.target.value)}
+                        onChange={(event) => edit(set.id, 'peso', event.target.value.replace(',', '.'))}
                         className="tabular h-11 w-full rounded-lg border border-gym-border px-3 pr-9 font-semibold"
                       />
                       <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-sm text-gym-text-muted">
                         kg
                       </span>
                     </label>
-                    <label className="relative">
-                      <span className="sr-only">{t('workout.repsOfSet', { number: index + 1 })}</span>
-                      <input
-                        type="number"
-                        inputMode="numeric"
-                        value={valueOf(set, 'reps')}
-                        onChange={(event) => edit(set.id, 'reps', event.target.value)}
-                        className="tabular h-11 w-full rounded-lg border border-gym-border px-3 pr-12 font-semibold"
+                    {isTimedSet(set) ? (
+                      <TimeInput
+                        seconds={secondsOf(set)}
+                        label={t('workout.timeOfSet', { number: index + 1 })}
+                        onChange={(value) => edit(set.id, 'segundos', value)}
+                        className="tabular h-11 w-full rounded-lg border border-gym-border px-3 font-semibold"
                       />
-                      <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-sm text-gym-text-muted">
-                        {t('workout.reps').toLowerCase()}
-                      </span>
-                    </label>
+                    ) : (
+                      <label className="relative">
+                        <span className="sr-only">{t('workout.repsOfSet', { number: index + 1 })}</span>
+                        <input
+                          type="number"
+                          inputMode="numeric"
+                          value={valueOf(set, 'reps')}
+                          onChange={(event) => edit(set.id, 'reps', event.target.value)}
+                          className="tabular h-11 w-full rounded-lg border border-gym-border px-3 pr-12 font-semibold"
+                        />
+                        <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-sm text-gym-text-muted">
+                          {t('workout.reps').toLowerCase()}
+                        </span>
+                      </label>
+                    )}
                   </div>
                 ))}
               </div>

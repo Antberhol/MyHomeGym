@@ -1,13 +1,17 @@
-import { Plus, StickyNote, Trash2 } from 'lucide-react'
+import { Plus, StickyNote, Timer, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { Button } from '../design-system'
 import { ExerciseThumbnail } from '../exercises/ExerciseThumbnail'
+import { isTimed } from '../../utils/timedSets'
 import { SetOptionsSheet } from './SetOptionsSheet'
 import { SetTable } from './SetTable'
 
 /**
  * Un ejercicio dentro del entreno: cabecera con foto y objetivo, tabla de series y nota.
  * Lo usan igual el entreno guiado y el libre; el libre además puede añadir y quitar series.
+ * En los ejercicios por tiempo, `clock` pone en marcha el cronómetro de la primera serie que quede por hacer:
+ * {runningIndex, busy, onStart, onCancel}. La serie en marcha se ve en SetClockOverlay.
  */
 export function ExerciseBlock({
   exercise,
@@ -22,11 +26,14 @@ export function ExerciseBlock({
   onRemoveSet,
   onRemoveExercise,
   media,
+  clock,
 }) {
   const { t } = useTranslation()
   const [optionsIndex, setOptionsIndex] = useState(null)
   const [noteOpen, setNoteOpen] = useState(Boolean(note))
   const optionsRow = optionsIndex === null ? null : rows[optionsIndex]
+  const timed = isTimed(exercise)
+  const next = rows.findIndex((row) => !row.done)
   const doneCount = rows.filter((row) => row.done).length
 
   return (
@@ -77,11 +84,25 @@ export function ExerciseBlock({
       <div className="px-3">
         <SetTable
           rows={rows}
+          timed={timed}
           onChange={onChangeSet}
-          onToggleDone={onToggleDone}
+          onToggleDone={(index) => {
+            // Marcada a mano, el cronómetro de esa serie sobra.
+            if (clock?.runningIndex === index) clock.onCancel()
+            onToggleDone(index)
+          }}
           onOpenOptions={setOptionsIndex}
         />
       </div>
+
+      {timed && clock && next !== -1 && clock.runningIndex === null && (
+        <div className="px-3 pt-3">
+          <Button variant="secondary" fullWidth disabled={clock.busy} onClick={() => clock.onStart(next)}>
+            <Timer size={18} />{' '}
+            {clock.busy ? t('workout.clockBusy') : t('workout.clockStart', { number: next + 1 })}
+          </Button>
+        </div>
+      )}
 
       <div className="flex flex-wrap gap-2 p-3 pt-2">
         {onAddSet && (

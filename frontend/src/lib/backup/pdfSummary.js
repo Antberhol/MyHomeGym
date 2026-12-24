@@ -2,7 +2,7 @@ import { jsPDF } from 'jspdf'
 import autoTable from 'jspdf-autotable'
 import i18n from '../../i18n'
 import { db } from '../db'
-import { SESSION_RECORD_EXERCISE, weightOfRepsRecord } from '../prs'
+import { SESSION_RECORD_EXERCISE, recordAmount } from '../prs'
 import { today } from './download'
 
 const newestFirst = (dateOf) => (a, b) => +new Date(dateOf(b)) - +new Date(dateOf(a))
@@ -72,14 +72,15 @@ export function buildSummary({ profile, trainings, prs, measurements, exercises,
         .slice()
         .sort(newestFirst((pr) => pr.fecha))
         .slice(0, 15)
-        .map((pr) => [
-          exerciseName.get(pr.ejercicioId) ?? t('pdf.unknownExercise'),
-          t(`progressPage.types.${pr.tipo}`),
-          pr.tipo === 'reps_mismo_peso'
-            ? `${pr.valor} ${t('progressPage.repsAt', { weight: number(weightOfRepsRecord(pr)) })}`
-            : kg(pr.valor),
-          date(pr.fecha),
-        ]),
+        .map((pr) => {
+          const { value, unit } = recordAmount(pr, t, lang)
+          return [
+            exerciseName.get(pr.ejercicioId) ?? t('pdf.unknownExercise'),
+            t(`progressPage.types.${pr.tipo}`),
+            `${value} ${unit}`.trim(),
+            date(pr.fecha),
+          ]
+        }),
     })
   }
 

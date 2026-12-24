@@ -3,6 +3,7 @@ import { EMPTY_LIST, useLiveQuery } from '../lib/liveQuery'
 import { routineAdminRepository } from '../repositories/routineAdminRepository'
 import { routineFolderRepository } from '../repositories/routineFolderRepository'
 import { newId } from '../lib/id'
+import { routineItemFor } from '../utils/routineTargets'
 
 const now = () => new Date().toISOString()
 
@@ -66,9 +67,7 @@ export function useRoutineData() {
           rutinaId: routineId,
           ejercicioId,
           orden: base + index,
-          series: 3,
-          repeticiones: '8-12',
-          descansoSegundos: 90,
+          ...routineItemFor(exerciseById.get(ejercicioId)),
         })),
       )
     },

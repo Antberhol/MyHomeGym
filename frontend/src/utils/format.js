@@ -1,3 +1,5 @@
+import { formatSeconds } from './timedSets'
+
 /** Formatos de fecha y cifras en el idioma de la interfaz. Nunca segundos ni formato americano. */
 
 const DAY_MS = 24 * 60 * 60 * 1000
@@ -52,6 +54,12 @@ export function formatNumber(value, lang, maxDecimals = 1) {
 export function formatVolume(kg, lang) {
   if (kg >= 10000) return { value: formatNumber(kg / 1000, lang, 1), unit: 't' }
   return { value: formatNumber(kg, lang, 0), unit: 'kg' }
+}
+
+/** Lo trabajado en un ejercicio: sus kilos o, si no los hay porque va por tiempo, sus minutos y segundos. */
+export function formatExerciseTotal({ volume, seconds }, lang) {
+  if (volume === 0 && seconds > 0) return { value: formatSeconds(seconds), unit: '' }
+  return { value: formatNumber(volume, lang, 0), unit: 'kg' }
 }
 
 export function capitalize(text) {

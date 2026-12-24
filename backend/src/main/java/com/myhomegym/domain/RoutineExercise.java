@@ -9,6 +9,7 @@ import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.PositiveOrZero;
 import jakarta.validation.constraints.Size;
 
@@ -33,6 +34,11 @@ public class RoutineExercise extends OwnedEntity {
 
     @Size(max = 40)
     private String repeticiones;
+
+    /** Objetivo de los ejercicios por tiempo; en los demás manda {@link #repeticiones}. */
+    @Positive
+    @Max(PerformedSet.MAX_SECONDS)
+    private Integer segundosObjetivo;
 
     private Double pesoSugerido;
 
@@ -89,6 +95,14 @@ public class RoutineExercise extends OwnedEntity {
 
     public void setRepeticiones(String repeticiones) {
         this.repeticiones = repeticiones;
+    }
+
+    public Integer getSegundosObjetivo() {
+        return segundosObjetivo;
+    }
+
+    public void setSegundosObjetivo(Integer segundosObjetivo) {
+        this.segundosObjetivo = segundosObjetivo;
     }
 
     public Double getPesoSugerido() {

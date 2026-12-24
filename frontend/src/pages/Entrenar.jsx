@@ -8,6 +8,7 @@ import { FreeWorkout } from '../components/workout/FreeWorkout'
 import { GuidedWorkout } from '../components/workout/GuidedWorkout'
 import { RestTimerOverlay } from '../components/workout/RestTimerOverlay'
 import { RoutineSelector } from '../components/workout/RoutineSelector'
+import { SetClockOverlay } from '../components/workout/SetClockOverlay'
 import { WorkoutControls } from '../components/workout/WorkoutControls'
 import { WorkoutSummary } from '../components/workout/WorkoutSummary'
 import { useActiveWorkoutController } from '../hooks/useActiveWorkoutController'
@@ -85,7 +86,7 @@ export function EntrenarPage() {
   const guided = w.selectedRoutineExercises.length > 0
 
   return (
-    <div className="pb-24">
+    <div className={w.runningSet ? 'pb-44' : 'pb-24'}>
       {toast}
       <WorkoutControls
         title={routine?.nombre ?? t('training.freeTraining')}
@@ -115,6 +116,8 @@ export function EntrenarPage() {
           onStartRest={w.startRestTimer}
           exerciseNotes={w.exerciseNotes}
           onUpdateExerciseNote={w.updateExerciseNote}
+          runningSet={w.runningSet}
+          clockFor={w.clockFor}
         />
       ) : (
         <FreeWorkout
@@ -129,6 +132,19 @@ export function EntrenarPage() {
           onStartRest={w.startRestTimer}
           exerciseNotes={w.exerciseNotes}
           onUpdateExerciseNote={w.updateExerciseNote}
+          clockFor={w.clockFor}
+        />
+      )}
+
+      {w.runningSet && (
+        <SetClockOverlay
+          key={w.runningSet.startedAt}
+          name={w.runningSet.name}
+          number={w.runningSet.index + 1}
+          startedAt={w.runningSet.startedAt}
+          target={w.runningSet.target}
+          onStop={w.stopRunningSet}
+          onCancel={w.cancelRunningSet}
         />
       )}
 

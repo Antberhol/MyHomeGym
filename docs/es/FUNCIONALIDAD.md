@@ -54,9 +54,9 @@ La primera vez que entras, la app te pide en tres pasos nombre (opcional), peso 
 ## Inicio
 
 1. **Hoy toca:** si tienes una rutina activa programada para hoy, la propone con un botón para empezarla. Si ya has entrenado hoy, lo dice y te ofrece otra sesión. Si no hay rutina para hoy, ofrece un entreno libre.
-2. **Tu mejor serie de la última sesión:** una barra cargada con los discos reales de esa serie (por lado), con el peso, el ejercicio y las repeticiones.
+2. **Tu mejor serie de la última sesión:** una barra cargada con los discos reales de esa serie (por lado), con el peso, el ejercicio y las repeticiones. Si solo hubo series por tiempo sin peso, la más larga.
 3. **Últimos 7 días:** entrenos, volumen, series, tiempo y racha.
-4. **Últimas sesiones:** al tocar una se abre su ficha, donde puedes corregir pesos y repeticiones, o copiarla como texto (para WhatsApp) o en CSV. También enseña las notas del entreno. Al guardar una corrección se recalculan el volumen de la sesión y los récords de esa sesión y de las siguientes: si un día apuntaste 100 kg por error, ese récord desaparece y el de la sesión siguiente vuelve a contar. Se guarda todo junto o nada.
+4. **Últimas sesiones:** al tocar una se abre su ficha, donde puedes corregir pesos, repeticiones y tiempos, o copiarla como texto (para WhatsApp) o en CSV. También enseña las notas del entreno. Al guardar una corrección se recalculan el volumen de la sesión y los récords de esa sesión y de las siguientes: si un día apuntaste 100 kg por error, ese récord desaparece y el de la sesión siguiente vuelve a contar. Se guarda todo junto o nada.
 5. **Tus récords:** los últimos récords, agrupados por ejercicio.
 
 **Racha:** días seguidos con al menos un entreno, contando desde hoy o desde ayer (si hoy aún no has entrenado, la racha sigue viva). También se calcula la racha en semanas (semanas de lunes a domingo).
@@ -67,7 +67,7 @@ La primera vez que entras, la app te pide en tres pasos nombre (opcional), peso 
 - **Borrar:** pide confirmación. Se borra la rutina con su lista de ejercicios en una sola operación. Los entrenos que ya hiciste con ella se conservan.
 - **Carpetas:** para agrupar rutinas. Una rutina se mueve de carpeta, o se saca a "Sin carpeta", al editarla. Si borras una carpeta, sus rutinas no se borran: pasan a "Sin carpeta".
 - **Plantillas de inicio:** Full Body 3 días, Push Pull Legs, Upper Lower 4 días y Fuerza 5x5. Con un toque crean una rutina con sus ejercicios, series, repeticiones y descansos.
-- **Detalle de rutina:** lista de ejercicios. Desde aquí se añaden (buscador con fotos, selección múltiple), se quitan y se reordenan arrastrando el asa de la izquierda. El nuevo orden se ve al momento y se guarda de una vez; si no se puede guardar, la app avisa y vuelve al orden anterior. Al tocar un ejercicio se ajustan sus series, sus repeticiones objetivo (un número, como 5, o un rango, como 8-12) y el descanso entre series.
+- **Detalle de rutina:** lista de ejercicios. Desde aquí se añaden (buscador con fotos, selección múltiple), se quitan y se reordenan arrastrando el asa de la izquierda. El nuevo orden se ve al momento y se guarda de una vez; si no se puede guardar, la app avisa y vuelve al orden anterior. Al tocar un ejercicio se ajustan sus series, sus repeticiones objetivo (un número, como 5, o un rango, como 8-12) y el descanso entre series. Si el ejercicio va por tiempo, el objetivo es un tiempo.
 
 ## Entrenar
 
@@ -77,9 +77,10 @@ La pantalla muestra primero la rutina de hoy, luego el resto de tus rutinas acti
 
 ### Entreno guiado (con rutina)
 
-- Un ejercicio cada vez, con su objetivo (series × repeticiones y descanso), la lista de ejercicios de la rutina y cuál viene después.
+- Un ejercicio cada vez, con su objetivo (series × repeticiones o tiempo, y descanso), la lista de ejercicios de la rutina y cuál viene después.
 - **Tabla de series:** para cada serie, lo que hiciste la última vez, los kilos y las repeticiones de hoy, y un botón para marcarla como hecha. Al marcarla arranca el descanso.
 - **Opciones de la serie:** tipo (normal, calentamiento, drop set o al fallo), esfuerzo RPE (de 6 a 10, en medios puntos), o quitarla. También se pueden añadir series.
+- **Series por tiempo:** las planchas, los isométricos, los estiramientos y el cardio se miden en minutos y segundos. Escribe solo cifras: `45` es 0:45 y `130` es 1:30. O pulsa *Cronometrar la serie*: una barra fija cuenta el tiempo, suena al llegar al objetivo y, al pararla, apunta la serie y empieza el descanso. Sigue contando aunque bloquees el móvil o cambies de pantalla, y si terminas el entreno sin pararla, la serie se guarda con lo que lleve.
 - **Sugerencia de peso (doble progresión):** si la última vez completaste el máximo de repeticiones del rango (o el número fijo, como en un 5x5) en todas las series de trabajo, la app propone subir 2,5 kg y lo aplica con un toque. Los calentamientos no cuentan para esta regla ni suben de peso.
 - **Notas** por ejercicio para esa sesión.
 
@@ -99,17 +100,18 @@ Añades ejercicios con el buscador según vas entrenando. Si ya hiciste ese ejer
 
 - El entreno y todas sus series se guardan juntos en una sola operación: o se guarda todo o nada.
 - La duración sale del cronómetro (sin pausas), salvo que la cambies a mano.
-- Las series con 0 repeticiones no se guardan. Las de 0 kg sí (ejercicios con el peso del cuerpo).
+- Las series con 0 repeticiones, o sin tiempo si van por tiempo, no se guardan. Las de 0 kg sí (ejercicios con el peso del cuerpo).
 - Si el servidor no responde al terminar, la app avisa y el entreno sigue abierto, con el cronómetro en marcha, para volver a pulsar Terminar. Puedes pulsarlo las veces que haga falta: el entreno se guarda una sola vez.
 - El **resumen** muestra duración, volumen, series, el desglose por ejercicio, tus notas y los récords batidos. Desde ahí puedes compartir una imagen de la sesión.
 
 ## Volumen, 1RM y récords
 
-- **Volumen de una serie** = kilos × repeticiones. Las series de calentamiento nunca cuentan en volúmenes, récords ni mapa muscular.
+- **Volumen de una serie** = kilos × repeticiones. Las series por tiempo no suman volumen. Las series de calentamiento nunca cuentan en volúmenes, récords ni mapa muscular.
 - **1RM estimado** con la fórmula de Epley: kilos × (1 + repeticiones / 30). Con una sola repetición, el 1RM es el propio peso.
 - **Récords personales**, que se comprueban al terminar cada entreno. Como mucho uno por tipo y ejercicio en cada sesión: si subes 60, 62,5 y 65 kg, cuenta un récord (65 kg), no tres.
   - *Peso máximo:* lo más pesado que has levantado en un ejercicio.
   - *Repeticiones con un mismo peso:* más repeticiones que nunca con esos kilos. La primera vez que usas un peso no cuenta: no hay marca que batir.
+  - *Tiempo con un mismo peso:* la serie más larga con esos kilos, o sin peso. Tampoco cuenta la primera vez.
   - *Mejor serie:* la serie con más volumen en ese ejercicio.
   - *Sesión:* el entreno con más volumen total.
 
@@ -119,13 +121,14 @@ Añades ejercicios con el buscador según vas entrenando. Si ya hiciste ese ejer
 - **Nombres** traducidos a mano. Músculos, material, nivel y categoría usan un vocabulario fijo traducido.
 - **Instrucciones:** se traducen automáticamente la primera vez que alguien abre la ficha y se guardan para siempre. Te tratan siempre de tú, como el resto de la app, aunque el traductor mezcle "tú" y "usted". Si el traductor falla, salen en inglés con un aviso.
 - **Buscar y filtrar:** por texto (en español o en el nombre original), por grupo muscular, por material y por nivel, o ver solo los tuyos. La rejilla carga de 40 en 40.
-- **Ejercicios propios:** nombre, grupo muscular, material e instrucciones (un paso por línea). Se pueden editar y borrar. Al borrar uno, se quita de las rutinas que lo usaban y se borra su nota; las series que ya hiciste con él se conservan en tu historial.
+- **Repeticiones o tiempo:** 122 ejercicios se miden por tiempo, revisados uno a uno.
+- **Ejercicios propios:** nombre, grupo muscular, si se mide en repeticiones o por tiempo, material e instrucciones (un paso por línea). Se pueden editar y borrar. Al borrar uno, se quita de las rutinas que lo usaban y se borra su nota; las series que ya hiciste con él se conservan en tu historial.
 - **Ficha:** fotos que se alternan como animación, músculos principales y secundarios, nivel, mecánica, tipo de fuerza, cómo se hace, tu historial (peso máximo, 1RM, sesiones recientes, gráfica) y una nota personal, que se guarda en el servidor y entra en la copia de seguridad. Las notas que antes vivían solo en el navegador se suben solas la primera vez que abres una ficha.
 
 ## Progreso
 
 - **Resumen:** entrenos de esta semana comparados con la anterior, volumen semanal (la semana en curso en otro color) y el mapa muscular de los últimos 30 días.
-- **Fuerza:** para cada ejercicio, el mejor 1RM, la última vez, el cambio y la curva del 1RM estimado (mejor serie de cada día).
+- **Fuerza:** para cada ejercicio, el mejor 1RM, la última vez, el cambio y la curva del 1RM estimado (mejor serie de cada día). En los ejercicios por tiempo, lo mismo con la serie más larga.
 - **Récords:** filtrables por tipo, con fecha y detalle.
 - **Cuerpo:** evolución del peso corporal y de los perímetros.
 
@@ -153,7 +156,7 @@ Nombre, peso, altura e IMC. **Mediciones** con fecha: peso y, opcionalmente, cin
   - *Copia completa en JSON* (perfil, ejercicios propios, rutinas, carpetas, entrenos, series, mediciones, récords y notas de ejercicio).
   - *Restaurar una copia:* añade lo que falte sin borrar lo que ya tienes; el perfil se sustituye por el de la copia. Se hace de una vez en el servidor: si la copia trae algún dato no válido, no se añade nada. Al acabar dice cuántos registros ha añadido y cuántos ya tenías.
   - *Entrenos en CSV* (exportar e importar) para Excel o Google Sheets, con los acentos correctos y las notas de varias líneas.
-  - *Importar de Hevy o Strong:* trae tu historial de esas apps. En Hevy, el fichero sale de *Profile > Settings > Export & Import Data*; en Strong, de *Settings > Export Strong Data*. Antes de guardar nada ves cuántos entrenos hay y a qué ejercicio corresponde cada nombre, y puedes cambiarlo. Los que no están en el catálogo se crean como ejercicios tuyos. Los récords se calculan en la fecha en que los conseguiste, y volver a importar el fichero no repite nada. No se importan el cardio ni las series por tiempo. MyHomeGym no tiene relación con ninguna de las dos apps.
+  - *Importar de Hevy o Strong:* trae tu historial de esas apps. En Hevy, el fichero sale de *Profile > Settings > Export & Import Data*; en Strong, de *Settings > Export Strong Data*. Antes de guardar nada ves cuántos entrenos hay y a qué ejercicio corresponde cada nombre, y puedes cambiarlo. Los que no están en el catálogo se crean como ejercicios tuyos. Los récords se calculan en la fecha en que los conseguiste, y volver a importar el fichero no repite nada. Las series por tiempo también vienen; las que solo miden distancia, no. Un entreno que ya importaste no se vuelve a leer. MyHomeGym no tiene relación con ninguna de las dos apps.
   - *Resumen en PDF* para imprimir, en el idioma de la app.
 - **Cuenta:** cambiar la contraseña, cerrar sesión (aquí o en los demás dispositivos), *Borrar todos mis datos* (con confirmación; borra todo excepto la cuenta) y *Borrar la cuenta* (con tu contraseña). Las copias automáticas del servidor conservan lo borrado hasta que se renuevan.
 
